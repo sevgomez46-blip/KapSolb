@@ -1,6 +1,3 @@
-﻿namespace KapSolb.Models.Enums
-{
-    public class NotificationType
-    {
-    }
-}
+﻿namespace KapSolb.Models.Enums;
+
+public enum NotificationType { Appointment, Medicine, Advisory, Trivia }
