@@ -1,5 +1,79 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
-@{
+﻿@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+    string Active(string controller, string? action = null) =>
+        currentController == controller && (action == null || currentAction == action) ? "active" : "";
+
+    // The red dot shows when a controller sets ViewData["HasUnreadNotifications"] = true
+    var hasUnread = ViewData["HasUnreadNotifications"] as bool? ?? false;
 }
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - KapSolb</title>
+    <link rel="icon" href="~/favicon.ico" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+    <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet" />
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/user.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="user-body">
+    <div class="user-shell">
+
+        <!-- ================= SIDEBAR ================= -->
+        <aside class="user-sidebar">
+            <a class="user-logo" asp-controller="User" asp-action="Dashboard">
+                <img src="~/images/logo.png" alt="KapSolb" />
+            </a>
+
+            <nav class="user-nav">
+                <a class="user-nav-link @Active("User", "Dashboard")" asp-controller="User" asp-action="Dashboard">Dashboard</a>
+                <a class="user-nav-link @Active("HealthTracker")" asp-controller="HealthTracker" asp-action="Bmi">Health Tracker</a>
+                <a class="user-nav-link @Active("Trivia")" asp-controller="Trivia" asp-action="Index">Trivia Game</a>
+                <a class="user-nav-link @Active("Appointment")" asp-controller="Appointment" asp-action="Index">Appointments</a>
+                <a class="user-nav-link @Active("Notification")" asp-controller="Notification" asp-action="Index">
+                    Notifications
+                    @if (hasUnread)
+                    {
+                        <span class="notif-dot"></span>
+                    }
+                </a>
+            </nav>
+
+            <div class="user-sidebar-bottom">
+                <div class="user-sidebar-tools">
+                    <a asp-controller="User" asp-action="Profile" title="My Profile">
+                        <img class="user-avatar" src="~/images/mascot/mascot-avatar.png" alt="Profile" />
+                    </a>
+                    <a class="user-settings" asp-controller="User" asp-action="Settings" title="Settings">
+                        <img src="~/images/icons/settings.png" alt="Settings" />
+                    </a>
+                </div>
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    <button type="submit" class="btn-user-logout">Log out</button>
+                </form>
+            </div>
+        </aside>
+
+        <!-- ================= PAGE CONTENT ================= -->
+        <main class="user-main">
+            <div class="user-content">
+                @RenderBody()
+            </div>
+        </main>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/user.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
