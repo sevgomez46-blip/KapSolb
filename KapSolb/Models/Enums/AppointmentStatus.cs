@@ -1,6 +1,3 @@
-﻿namespace KapSolb.Models.Enums
-{
-    public class AppointmentStatus
-    {
-    }
-}
+﻿namespace KapSolb.Models.Enums;
+
+public enum AppointmentStatus { Pending, Confirmed, Completed, Cancelled }

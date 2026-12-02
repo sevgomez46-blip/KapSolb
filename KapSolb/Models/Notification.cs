@@ -8,7 +8,7 @@ public class Notification
     public int NotificationId { get; set; }
 
     public int UserId { get; set; }
-    // public User? User { get; set; }   // <-- uncomment AFTER Gomez's User.cs is pulled
+    public User? User { get; set; }
 
     public NotificationType Type { get; set; }
 

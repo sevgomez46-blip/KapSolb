@@ -20,16 +20,15 @@ public class ApplicationDbContext : DbContext
     public DbSet<ClinicSetting> ClinicSettings { get; set; }
 
     // ---------- Resident side (Gomez) ----------
-    // Uncomment these AFTER pulling Gomez's models:
-    // public DbSet<User> Users { get; set; }
-    // public DbSet<PasswordReset> PasswordResets { get; set; }
-    // public DbSet<BmiRecord> BmiRecords { get; set; }
-    // public DbSet<CalorieRecord> CalorieRecords { get; set; }
-    // public DbSet<TriviaQuestion> TriviaQuestions { get; set; }
-    // public DbSet<TriviaScore> TriviaScores { get; set; }
-    // public DbSet<Appointment> Appointments { get; set; }
-    // public DbSet<AssistanceRequest> AssistanceRequests { get; set; }
-    // public DbSet<RequestItem> RequestItems { get; set; }
+    public DbSet<User> Users { get; set; }
+    public DbSet<PasswordReset> PasswordResets { get; set; }
+    public DbSet<BmiRecord> BmiRecords { get; set; }
+    public DbSet<CalorieRecord> CalorieRecords { get; set; }
+    public DbSet<TriviaQuestion> TriviaQuestions { get; set; }
+    public DbSet<TriviaScore> TriviaScores { get; set; }
+    public DbSet<Appointment> Appointments { get; set; }
+    public DbSet<AssistanceRequest> AssistanceRequests { get; set; }
+    public DbSet<RequestItem> RequestItems { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -38,10 +37,9 @@ public class ApplicationDbContext : DbContext
         modelBuilder.Entity<Admin>().HasIndex(a => a.IdNumber).IsUnique();
         modelBuilder.Entity<Admin>().HasIndex(a => a.Email).IsUnique();
 
-        // Uncomment these AFTER pulling Gomez's models:
-        // modelBuilder.Entity<User>().HasIndex(u => u.Email).IsUnique();
-        // modelBuilder.Entity<User>().HasIndex(u => u.BarangayHealthId).IsUnique();
-        // modelBuilder.Entity<Appointment>().HasIndex(a => a.Code).IsUnique();
-        // modelBuilder.Entity<AssistanceRequest>().HasIndex(r => r.Code).IsUnique();
+        modelBuilder.Entity<User>().HasIndex(u => u.Email).IsUnique();
+        modelBuilder.Entity<User>().HasIndex(u => u.BarangayHealthId).IsUnique();
+        modelBuilder.Entity<Appointment>().HasIndex(a => a.Code).IsUnique();
+        modelBuilder.Entity<AssistanceRequest>().HasIndex(r => r.Code).IsUnique();
     }
 }

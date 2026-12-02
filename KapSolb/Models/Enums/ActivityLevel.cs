@@ -1,6 +1,3 @@
-﻿namespace KapSolb.Models.Enums
-{
-    public class ActivityLevel
-    {
-    }
-}
+﻿namespace KapSolb.Models.Enums;
+
+public enum ActivityLevel { Sedentary, LightlyActive, ModeratelyActive, VeryActive, ExtraActive }
