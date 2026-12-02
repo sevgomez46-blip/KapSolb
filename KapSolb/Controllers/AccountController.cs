@@ -1,6 +1,6 @@
 ﻿namespace KapSolb.Controllers
 {
-    public class AccountControl
+    public class AccountController
     {
     }
 }
