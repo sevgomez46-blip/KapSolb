@@ -32,7 +32,7 @@ builder.Services.AddAuthentication(AuthenticationService.UserScheme)
     });
 
 // ---------- Services (each branch adds its own line here) ----------
-builder.Services.AddScoped<IEmailSmsService, IEmailSmsService>();
+builder.Services.AddScoped<IEmailSmsService, EmailSmsService>();
 builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();
 
 var app = builder.Build();
