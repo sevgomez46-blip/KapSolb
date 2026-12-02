@@ -7,7 +7,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="wwwroot\images\mascot\" />
     <Folder Include="wwwroot\images\team\" />
   </ItemGroup>
 
