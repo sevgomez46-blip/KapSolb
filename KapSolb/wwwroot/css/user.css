@@ -367,3 +367,59 @@
         font-size: 1.1rem;
     }
 }
+
+/* ===== Resident logout confirm (Figma: logout) ===== */
+.ul-modal .modal-dialog {
+    max-width: 340px;
+}
+
+.ul-modal .modal-content {
+    background: #FDECEF;
+    border: 3px solid #1E1E1E;
+    border-radius: 16px;
+    box-shadow: 7px 7px 0 #5F280E;
+    padding: 22px 20px 18px;
+    text-align: center;
+    color: #1E1E1E;
+    font-family: 'Comic Neue', 'Comic Sans MS', cursive;
+}
+
+.ul-modal p {
+    font-size: 1.15rem;
+    line-height: 1.5;
+    margin: 0 0 14px;
+}
+
+.ul-modal-actions {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+}
+
+    .ul-modal-actions form {
+        margin: 0;
+    }
+
+.ul-btn {
+    border: 2px solid #1E1E1E;
+    border-radius: 999px;
+    padding: 2px 26px;
+    font-family: inherit;
+    font-size: 1rem;
+    box-shadow: 2px 2px 0 #1E1E1E;
+    cursor: pointer;
+}
+
+.ul-btn-yes {
+    background: #C8202A;
+    color: #fff;
+}
+
+.ul-btn-no {
+    background: #D9D9D9;
+    color: #1E1E1E;
+}
+
+.ul-btn:hover {
+    filter: brightness(1.08);
+}

@@ -56,9 +56,7 @@
                         <img src="~/images/icons/settings.png" alt="Settings" />
                     </a>
                 </div>
-                <form asp-controller="Account" asp-action="Logout" method="post">
-                    <button type="submit" class="btn-user-logout">Log out</button>
-                </form>
+                <button type="button" class="btn-user-logout" data-bs-toggle="modal" data-bs-target="#userLogoutModal">Log out</button>
             </div>
         </aside>
 
@@ -68,6 +66,21 @@
                 @RenderBody()
             </div>
         </main>
+    </div>
+
+    <!-- ================= LOGOUT CONFIRM (Figma: logout) ================= -->
+    <div class="modal fade ul-modal" id="userLogoutModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <p>Are you sure you want to<br />Log Out?</p>
+                <div class="ul-modal-actions">
+                    <form asp-controller="Account" asp-action="Logout" method="post">
+                        <button type="submit" class="ul-btn ul-btn-yes">Yes</button>
+                    </form>
+                    <button type="button" class="ul-btn ul-btn-no" data-bs-dismiss="modal">No</button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
