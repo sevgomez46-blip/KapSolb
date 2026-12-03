@@ -19,7 +19,7 @@ namespace KapSolb.Controllers
         [HttpGet]
         public IActionResult Choose()
         {
-            return View();
+            return View("LoginChoices");
         }
 
         // ---------- LOG IN ----------
