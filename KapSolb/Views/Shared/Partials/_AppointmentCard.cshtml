@@ -1,0 +1,41 @@
+﻿@model KapSolb.ViewModels.AppointmentCardViewModel
+@{
+    var statusClass = "ap-status-" + Model.Status.ToLower();
+    var needsAction = Model.Status != "Confirmed";
+}
+
+<div class="ap-card @(Model.IsToday ? "highlight" : "")"
+     data-id="@Model.Id"
+     data-code="@Model.Code"
+     data-patient="@Model.PatientName"
+     data-service="@Model.ServiceName"
+     data-schedule="@Model.ScheduleText"
+     data-start="@Model.Start.ToString("yyyy-MM-ddTHH:mm")"
+     data-status="@Model.Status">
+
+    <div>
+        <div class="code">#@Model.Code</div>
+        <h3 class="name">@Model.PatientName</h3>
+        <div class="service">@Model.ServiceName • @Model.DoctorName</div>
+        <div class="when">@Model.ScheduleText</div>
+    </div>
+
+    <div class="ap-card-right">
+        <span class="ap-status @statusClass">@Model.Status</span>
+
+        <div class="ap-card-actions">
+            @if (needsAction)
+            {
+                <form method="post" asp-controller="AdminAppointment" asp-action="Approve">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <button type="submit" class="ap-btn ap-btn-green ap-btn-sm">Approve</button>
+                </form>
+                <button type="button" class="ap-btn ap-btn-yellow ap-btn-sm" data-reschedule>Reschedule</button>
+            }
+            else
+            {
+                <button type="button" class="ap-btn ap-btn-pink ap-btn-sm">View</button>
+            }
+        </div>
+    </div>
+</div>
