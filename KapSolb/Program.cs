@@ -22,7 +22,7 @@ builder.Services.AddAuthentication(AuthenticationService.UserScheme)
         options.Cookie.Name = "KapSolb.User";
         options.ExpireTimeSpan = TimeSpan.FromHours(8);
     })
-    .AddCookie(AuthenticationService.AdminScheme, options =>
+    .AddCookie(AuthenticationService.AdminCookie, options =>
     {
         options.LoginPath = "/AdminAccount/Login";
         options.LogoutPath = "/AdminAccount/Logout";
@@ -35,6 +35,7 @@ builder.Services.AddAuthentication(AuthenticationService.UserScheme)
 builder.Services.AddScoped<IEmailSmsService, EmailSmsService>();
 builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();
 builder.Services.AddScoped<IAdminAppointmentService, AdminAppointmentService>();
+builder.Services.AddScoped<IStockService, StockService>();
 
 var app = builder.Build();
 
