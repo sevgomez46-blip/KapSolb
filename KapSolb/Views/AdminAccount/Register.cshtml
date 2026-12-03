@@ -1,0 +1,54 @@
+﻿@model KapSolb.ViewModels.AdminRegisterViewModel
+@{
+    ViewData["Title"] = "Admin Sign Up";
+    Layout = "_AuthLayout";
+}
+
+<h1>Admin Sign Up</h1>
+
+<form asp-action="Register" method="post">
+    <div asp-validation-summary="ModelOnly" class="auth-error"></div>
+
+    <div class="row g-2">
+        <div class="col">
+            <label asp-for="FirstName" class="auth-label">First Name</label>
+            <input asp-for="FirstName" class="auth-input" placeholder="e.g., Juan" />
+            <span asp-validation-for="FirstName"></span>
+        </div>
+        <div class="col">
+            <label asp-for="LastName" class="auth-label">Last Name</label>
+            <input asp-for="LastName" class="auth-input" placeholder="e.g., Dela Cruz" />
+            <span asp-validation-for="LastName"></span>
+        </div>
+    </div>
+
+    <label asp-for="MiddleName" class="auth-label">Middle Name</label>
+    <input asp-for="MiddleName" class="auth-input" placeholder="Optional" />
+
+    <label asp-for="IdNumber" class="auth-label">ID Number</label>
+    <input asp-for="IdNumber" class="auth-input" placeholder="e.g., 87654321" />
+    <span asp-validation-for="IdNumber"></span>
+
+    <label asp-for="Email" class="auth-label">Email Address</label>
+    <input asp-for="Email" class="auth-input" placeholder="admin@barangay.gov.ph" />
+    <span asp-validation-for="Email"></span>
+
+    <label asp-for="ContactNo" class="auth-label">Contact Number</label>
+    <input asp-for="ContactNo" class="auth-input" placeholder="e.g., 09123456789" />
+    <span asp-validation-for="ContactNo"></span>
+
+    <label asp-for="Password" class="auth-label">Password</label>
+    <input asp-for="Password" class="auth-input" placeholder="At least 8 characters" />
+    <span asp-validation-for="Password"></span>
+
+    <label asp-for="ConfirmPassword" class="auth-label">Confirm Password</label>
+    <input asp-for="ConfirmPassword" class="auth-input" placeholder="Re-enter password" />
+    <span asp-validation-for="ConfirmPassword"></span>
+
+    <button type="submit" class="auth-btn">Create Account</button>
+    <a class="auth-back-link" asp-action="Login">← Back to Login</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

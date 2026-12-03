@@ -1,0 +1,38 @@
+﻿@model KapSolb.ViewModels.AdminLoginViewModel
+@{
+    ViewData["Title"] = "Admin Log in";
+    Layout = "_AuthLayout";
+}
+
+<h1>Admin Log in</h1>
+
+@if (TempData["Success"] != null)
+{
+    <div class="auth-success">@TempData["Success"]</div>
+}
+
+<form asp-action="Login" method="post">
+    <div asp-validation-summary="ModelOnly" class="auth-error"></div>
+
+    <label asp-for="Username" class="auth-label">Username</label>
+    <input asp-for="Username" class="auth-input" placeholder="admin@barangay.gov.ph" />
+    <span asp-validation-for="Username"></span>
+
+    <label asp-for="Password" class="auth-label">Password</label>
+    <input asp-for="Password" class="auth-input" placeholder="Password" />
+    <span asp-validation-for="Password"></span>
+
+    <div class="auth-row">
+        <label class="auth-check">
+            <input asp-for="RememberMe" />
+            <span>Remember me</span>
+        </label>
+        <a class="auth-forgot" asp-action="ForgotPassword">Forgot password?</a>
+    </div>
+
+    <button type="submit" class="auth-btn">Log in</button>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
