@@ -1,0 +1,41 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - KapSolb Admin</title>
+    <link rel="icon" href="~/favicon.ico" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+    <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet" />
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
+</head>
+<body class="auth-body">
+
+    <!-- background blobs + pills -->
+    <div class="auth-deco">
+        <div class="blob blob-dark"></div>
+        <div class="blob blob-pink-top"></div>
+        <div class="blob blob-pink-bottom"></div>
+        <img class="pill pill-top" src="~/images/auth/pill-yellow.png" alt="" />
+        <img class="pill pill-bottom" src="~/images/auth/pill-red.png" alt="" />
+    </div>
+
+    <main class="auth-center">
+        <img class="auth-logo" src="~/images/logo.png" alt="KapSolb" />
+        <p class="auth-tagline">Barangay Health Center • Admin Portal</p>
+
+        <div class="auth-card">
+            @RenderBody()
+        </div>
+    </main>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
