@@ -1,5 +1,37 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@model KapSolb.ViewModels.LoginViewModel
 @{
+    ViewData["Title"] = "Log In";
+    Layout = "_UserAuthLayout";
+    ViewData["AuthHeading"] = "HELLO!";
+    ViewData["AuthText"] = "Welcome to KapSolb: Barangay Healthcare Web Application";
+    ViewData["BackUrl"] = Url.Action("Choose", "Account");
+}
+
+<img class="ua-logo" src="~/images/user-auth/kapsolb-logo-big.png" alt="KapSolb!" />
+
+<form class="ua-form" asp-action="Login" method="post">
+    @if (TempData["Success"] != null)
+    {
+        <div class="ua-success">@TempData["Success"]</div>
+    }
+    <div asp-validation-summary="ModelOnly" class="ua-error"></div>
+
+    <label asp-for="Username" class="ua-label">E-mail or Number</label>
+    <input asp-for="Username" class="ua-input" placeholder="E-mail or Number" />
+    <span asp-validation-for="Username"></span>
+
+    <label asp-for="Password" class="ua-label">Password</label>
+    <input asp-for="Password" class="ua-input" placeholder="Password" />
+    <span asp-validation-for="Password"></span>
+
+    <button type="submit" class="ua-btn ua-btn-brown">Log In</button>
+
+    <div class="ua-links">
+        <a class="ua-link ua-link-plain" asp-action="ForgotPassword">Forgot password?</a><br />
+        Don't have an account? <a class="ua-link" asp-action="Register">Sign Up</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
 }
