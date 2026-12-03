@@ -34,6 +34,7 @@ builder.Services.AddAuthentication(AuthenticationService.UserScheme)
 // ---------- Services (each branch adds its own line here) ----------
 builder.Services.AddScoped<IEmailSmsService, EmailSmsService>();
 builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();
+builder.Services.AddScoped<IAdminAppointmentService, AdminAppointmentService>();
 
 var app = builder.Build();
 
