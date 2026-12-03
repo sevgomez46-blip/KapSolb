@@ -22,7 +22,7 @@ builder.Services.AddAuthentication(AuthenticationService.UserScheme)
         options.Cookie.Name = "KapSolb.User";
         options.ExpireTimeSpan = TimeSpan.FromHours(8);
     })
-    .AddCookie(AuthenticationService.AdminScheme, options =>
+    .AddCookie(AuthenticationService.AdminCookie, options =>
     {
         options.LoginPath = "/AdminAccount/Login";
         options.LogoutPath = "/AdminAccount/Logout";

@@ -13,9 +13,9 @@ public class AuthenticationService : Interfaces.IAuthenticationService
 {
     // Use in controllers:
     //   [Authorize(AuthenticationSchemes = AuthenticationService.UserScheme)]
-    //   [Authorize(AuthenticationSchemes = AuthenticationService.AdminScheme)]
+    //   [Authorize(AuthenticationSchemes = AuthenticationService.AdminCookie)]
     public const string UserScheme = "UserCookie";
-    public const string AdminScheme = "AdminCookie";
+    public const string AdminCookie = "AdminCookie";
 
     public const string UserType = "User";
     public const string AdminType = "Admin";
@@ -142,14 +142,14 @@ public class AuthenticationService : Interfaces.IAuthenticationService
             new Claim("IdNumber", admin.IdNumber)
         };
 
-        var principal = new ClaimsPrincipal(new ClaimsIdentity(claims, AdminScheme));
-        await httpContext.SignInAsync(AdminScheme, principal,
+        var principal = new ClaimsPrincipal(new ClaimsIdentity(claims, AdminCookie));
+        await httpContext.SignInAsync(AdminCookie, principal,
             new AuthenticationProperties { IsPersistent = rememberMe });
     }
 
     public Task SignOutAdminAsync(HttpContext httpContext)
     {
-        return httpContext.SignOutAsync(AdminScheme);
+        return httpContext.SignOutAsync(AdminCookie);
     }
 
     // =============== FORGOT PASSWORD ===============
