@@ -1,0 +1,369 @@
+﻿/* ===== Resident side + public pages (colors from the resident Figma) ===== */
+:root {
+    --u-brown: #5B2708;
+    --u-pink-bg: #FDECEF; /* sidebar */
+    --u-pink: #FBDAE1; /* selected menu, BMI card */
+    --u-pink-blob: #F7B9C4;
+    --u-red: #CB2323; /* log out, notification dot */
+    --u-cream: #FFF0C4; /* notification cards, calories card */
+    --u-yellow: #FED456;
+    --u-yellow-btn: #FAD682; /* Log In / Sign up */
+    --u-orange: #D58452; /* trivia card */
+    --u-gray: #D9D9D9; /* navbar pill, doctor card */
+    --u-footer: #FBEBEE;
+    --u-white: #FFFFFF;
+}
+
+/* =================== PUBLIC LAYOUT (_Layout) =================== */
+.public-body {
+    background: var(--u-white);
+    color: var(--u-brown);
+}
+
+.public-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--u-white);
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 10px 32px;
+    box-shadow: 0 2px 0 rgba(91, 39, 8, .08);
+}
+
+.public-logo img {
+    height: 58px;
+}
+
+.public-nav {
+    flex: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--u-gray);
+    border: 2px solid var(--u-brown);
+    border-radius: 999px;
+    padding: 6px 8px 6px 32px;
+}
+
+.public-nav-links {
+    display: flex;
+    gap: 32px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+    .public-nav-links a {
+        color: var(--u-brown);
+        font-weight: 700;
+        font-size: 1.1rem;
+        border-bottom: 2px solid transparent;
+        padding: 2px 0;
+    }
+
+        .public-nav-links a:hover,
+        .public-nav-links a.active {
+            border-bottom-color: var(--u-brown);
+        }
+
+.btn-login {
+    background: var(--u-yellow-btn);
+    color: var(--u-brown);
+    border: 2px solid var(--u-brown);
+    border-radius: 999px;
+    padding: 6px 24px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+    .btn-login:hover {
+        background: var(--u-yellow);
+        color: var(--u-brown);
+    }
+
+.public-main {
+    min-height: 70vh;
+}
+
+/* ----- Footer ----- */
+.public-footer {
+    background: var(--u-footer);
+    border-top: 2px solid var(--u-brown);
+    margin-top: 60px;
+    padding: 28px 40px 0;
+}
+
+.footer-grid {
+    max-width: 1300px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1.3fr 1fr;
+    gap: 24px;
+}
+
+.footer-logo {
+    height: 80px;
+}
+
+.footer-tagline {
+    font-weight: 700;
+    margin-top: 8px;
+}
+
+.public-footer h4 {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--u-brown);
+}
+
+.public-footer ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.public-footer li {
+    font-size: .9rem;
+    margin-bottom: 4px;
+}
+
+.public-footer a {
+    color: var(--u-brown);
+    text-decoration: underline;
+}
+
+.footer-hotline {
+    color: var(--u-red);
+    font-weight: 700;
+}
+
+.footer-copy {
+    margin: 24px -40px 0;
+    padding: 10px;
+    text-align: center;
+    background: var(--u-brown);
+    color: var(--u-white);
+    font-size: .9rem;
+}
+
+/* =================== RESIDENT LAYOUT (_UserLayout) =================== */
+.user-body {
+    background: var(--u-white);
+    color: var(--u-brown);
+}
+
+.user-shell {
+    display: flex;
+    min-height: 100vh;
+}
+
+.user-sidebar {
+    width: 270px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    background: var(--u-pink-bg);
+    border-right: 4px solid var(--u-brown);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 16px;
+}
+
+.user-logo img {
+    width: 190px;
+    margin-bottom: 36px;
+}
+
+.user-nav {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+}
+
+.user-nav-link {
+    position: relative;
+    font-size: 1.45rem;
+    color: var(--u-brown);
+    padding: 6px 22px;
+    border: 2px solid transparent;
+    border-radius: 999px;
+}
+
+    .user-nav-link:hover {
+        background: var(--u-pink);
+        color: var(--u-brown);
+    }
+
+    .user-nav-link.active {
+        background: var(--u-pink);
+        border-color: var(--u-brown);
+    }
+
+.notif-dot {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--u-red);
+}
+
+.user-sidebar-bottom {
+    margin-top: auto;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+}
+
+.user-sidebar-tools {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.user-avatar {
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    border: 2px solid var(--u-brown);
+    background: var(--u-white);
+    object-fit: cover;
+}
+
+.user-settings img {
+    width: 40px;
+}
+
+.btn-user-logout {
+    background: var(--u-red);
+    color: var(--u-white);
+    border: 2px solid #1E1E1E;
+    border-radius: 999px;
+    padding: 4px 42px;
+    font-family: var(--font-main);
+    font-size: 1.1rem;
+    box-shadow: 0 3px 0 #1E1E1E;
+    cursor: pointer;
+}
+
+    .btn-user-logout:active {
+        transform: translateY(2px);
+        box-shadow: 0 1px 0 #1E1E1E;
+    }
+
+.user-main {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    padding: 40px 48px;
+}
+    /* pink and yellow blobs like the Figma background */
+    .user-main::before,
+    .user-main::after {
+        content: "";
+        position: absolute;
+        z-index: 0;
+        border-radius: 50%;
+        pointer-events: none;
+    }
+
+    .user-main::before {
+        width: 520px;
+        height: 620px;
+        right: -180px;
+        bottom: -200px;
+        background: var(--u-pink-blob);
+        opacity: .6;
+    }
+
+    .user-main::after {
+        width: 460px;
+        height: 380px;
+        left: -120px;
+        bottom: -200px;
+        background: var(--u-yellow);
+        opacity: .5;
+    }
+
+.user-content {
+    position: relative;
+    z-index: 1;
+}
+
+/* =================== Resident cards and buttons (for pages later) =================== */
+.u-title {
+    font-size: 3rem;
+    font-weight: 700;
+    color: var(--u-brown);
+}
+
+.u-card {
+    border: 3px solid var(--u-brown);
+    border-radius: 22px;
+    padding: 16px 20px;
+    box-shadow: 4px 4px 0 var(--u-brown);
+}
+
+.u-card-pink {
+    background: var(--u-pink);
+}
+
+.u-card-cream {
+    background: var(--u-cream);
+}
+
+.u-card-orange {
+    background: var(--u-orange);
+}
+
+.u-card-gray {
+    background: var(--u-gray);
+}
+
+.u-btn {
+    display: inline-block;
+    background: var(--u-brown);
+    color: var(--u-white);
+    border: none;
+    border-radius: 999px;
+    padding: 6px 26px;
+    font-weight: 700;
+    box-shadow: 0 3px 0 #2B1204;
+}
+
+    .u-btn:hover {
+        color: var(--u-white);
+        opacity: .9;
+    }
+
+/* =================== Smaller screens =================== */
+@media (max-width: 900px) {
+    .footer-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .public-nav-links {
+        gap: 14px;
+    }
+
+    .user-sidebar {
+        width: 200px;
+    }
+
+    .user-nav-link {
+        font-size: 1.1rem;
+    }
+}
