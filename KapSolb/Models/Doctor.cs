@@ -8,7 +8,7 @@ public class Doctor
 
     [Required, StringLength(80)]
     public string FullName { get; set; } = "";
-
+    
     [Required, StringLength(30)]
     public string Position { get; set; } = "Doctor";   // Doctor, Nurse, BHW
 
