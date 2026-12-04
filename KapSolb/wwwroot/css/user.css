@@ -423,3 +423,128 @@
 .ul-btn:hover {
     filter: brightness(1.08);
 }
+
+/* ================== APPOINTMENTS (resident) ================== */
+.appt-page {
+    padding: 24px 40px;
+}
+
+.appt-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 32px;
+}
+
+.appt-title {
+    font-size: 4rem;
+    font-weight: 700;
+    color: var(--u-brown);
+    margin: 0;
+}
+
+.appt-my-btn {
+    background: var(--u-red);
+    color: var(--u-white);
+    font-size: 2rem;
+    padding: 4px 64px;
+    border-radius: 999px;
+    box-shadow: 6px 6px 0 var(--u-brown);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+    .appt-my-btn:hover {
+        color: var(--u-white);
+        filter: brightness(1.1);
+    }
+
+/* ---- Appointment cards ---- */
+.appt-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 32px;
+    position: relative; /* stays above the background blobs */
+    z-index: 1;
+}
+
+.appt-card {
+    display: flex;
+    flex-direction: column;
+    padding: 16px 32px 20px;
+    border: 4px solid var(--u-brown);
+    border-radius: 20px;
+    box-shadow: 8px 8px 0 var(--u-brown);
+    color: var(--u-brown);
+}
+
+.appt-card--pink {
+    background: var(--u-pink);
+}
+
+.appt-card--yellow {
+    background: var(--u-cream);
+}
+
+.appt-card--pink-dark {
+    background: var(--u-pink-blob);
+}
+
+.appt-card--yellow-dark {
+    background: var(--u-yellow);
+}
+
+.appt-card-title {
+    font-size: 1.9rem;
+    font-weight: 700;
+    margin: 0 0 8px;
+}
+
+.appt-card-list {
+    font-size: 1.3rem;
+    padding-left: 24px;
+    margin: 0 0 16px;
+    flex-grow: 1; /* pushes the button to the bottom */
+}
+
+.appt-card-btn {
+    align-self: center;
+    width: 60%;
+    min-width: 220px;
+    font-size: 1.4rem;
+    padding: 2px 16px;
+    border: 3px solid var(--u-brown);
+    border-radius: 999px;
+    color: var(--u-brown);
+    cursor: pointer;
+}
+
+    .appt-card-btn:hover {
+        filter: brightness(0.95);
+    }
+
+.appt-btn--pink {
+    background: var(--u-pink-blob);
+}
+
+.appt-btn--yellow {
+    background: var(--u-yellow);
+}
+
+.appt-btn--light-pink {
+    background: var(--u-pink);
+}
+
+.appt-btn--cream {
+    background: var(--u-cream);
+}
+
+/* 1 column on small screens */
+@media (max-width: 992px) {
+    .appt-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
