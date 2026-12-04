@@ -25,6 +25,10 @@
     {
         <div class="an-alert an-alert-success">@TempData["Success"]</div>
     }
+    @if (TempData["Error"] != null)
+    {
+        <div class="an-alert an-alert-error" style="background:#f8d7da;color:#842029;border:1px solid #f1aeb5;">@TempData["Error"]</div>
+    }
 
     <!-- Toolbar -->
     <form class="an-toolbar" method="get" asp-action="Index">
@@ -127,6 +131,7 @@
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
     <script>
+        // @@ts-nocheck
         (function () {
             // Type dropdown (custom, like Figma)
             const dd = document.getElementById('anTypeDd');
