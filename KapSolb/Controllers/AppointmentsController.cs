@@ -112,11 +112,16 @@ namespace KapSolb.Controllers
             await _db.SaveChangesAsync();
 
             appt.Code = $"APT-{DateTime.Now.Year}-{appt.AppointmentId:D3}";
+            await NotificationHelper.AddAsync(_db, userId, NotificationType.Appointment,
+                "Appointment booked",
+                $"Your appointment {appt.Code} on {day:MMM d, yyyy} ({appt.TimeSlot}) is pending confirmation.",
+                appt.AppointmentId);
             await _db.SaveChangesAsync();
 
             TempData["Success"] = $"Appointment booked! Reference: {appt.Code}";
             return RedirectToAction(nameof(Mine));
         }
+
         // GET /Appointments/Mine  (real appointments + requests, newest first)
         public async Task<IActionResult> Mine()
         {
@@ -214,6 +219,10 @@ namespace KapSolb.Controllers
             }
 
             a.Status = AppointmentStatus.Cancelled;
+            await NotificationHelper.AddAsync(_db, userId, NotificationType.Appointment,
+                "Appointment cancelled",
+                $"You cancelled appointment {a.Code}.",
+                a.AppointmentId);
             await _db.SaveChangesAsync();
 
             TempData["Success"] = $"Appointment {a.Code} has been cancelled.";

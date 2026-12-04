@@ -127,7 +127,7 @@ namespace KapSolb.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // POST /Profile/Delete
+        // POST /Profile/Delete   (the button is on the Settings page)
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(DeleteAccountViewModel model)
@@ -139,7 +139,7 @@ namespace KapSolb.Controllers
             if (!ModelState.IsValid)
             {
                 TempData["Error"] = "Please enter your password to confirm.";
-                return RedirectToAction(nameof(Index));
+                return RedirectToAction("Index", "Settings");
             }
 
             // Same check as login
@@ -147,7 +147,7 @@ namespace KapSolb.Controllers
             if (check == null || check.UserId != userId)
             {
                 TempData["Error"] = "Incorrect password. Your account was not deleted.";
-                return RedirectToAction(nameof(Index));
+                return RedirectToAction("Index", "Settings");
             }
 
             // Delete everything that belongs to this resident, all or nothing

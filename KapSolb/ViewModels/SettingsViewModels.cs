@@ -5,6 +5,11 @@ namespace KapSolb.ViewModels
     // GET /Settings + POST /Settings/SaveNotifications
     public class SettingsViewModel
     {
+        // Account & Security box (read-only)
+        public string Email { get; set; } = "";
+        public string BarangayHealthId { get; set; } = "";
+
+        // Notification Preferences
         public bool NotifyAppointments { get; set; }
         public bool NotifyMedicine { get; set; }
         public bool NotifyAdvisories { get; set; }

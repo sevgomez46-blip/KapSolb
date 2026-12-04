@@ -29,6 +29,8 @@ namespace KapSolb.Controllers
             if (user == null) return RedirectToAction("Login", "Account");
 
             var vm = new SettingsViewModel();
+            vm.Email = user.Email;
+            vm.BarangayHealthId = user.BarangayHealthId;
             vm.NotifyAppointments = user.NotifyAppointments;
             vm.NotifyMedicine = user.NotifyMedicine;
             vm.NotifyAdvisories = user.NotifyAdvisories;
