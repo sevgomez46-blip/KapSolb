@@ -7,8 +7,12 @@
         public string ResidentName { get; set; } = "";
         public string BarangayHealthId { get; set; } = "";
 
-        // For the dropdowns
+        // Booking dropdown (no assistance services)
         public List<ServiceOptionViewModel> Services { get; set; } = new();
+
+        // Request form dropdown (only "Medicine & Assistance")
+        public List<ServiceOptionViewModel> AssistanceServices { get; set; } = new();
+
         public List<string> TimeSlotOptions { get; set; } = new()
         {
             "Morning (8:00 AM - 11:00 AM)",
