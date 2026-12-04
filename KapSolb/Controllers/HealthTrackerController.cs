@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 namespace KapSolb.Controllers
 {
     [Authorize(AuthenticationSchemes = AuthenticationService.UserScheme)]
-    public class HealthTrackerController : Controller
+    public partial class HealthTrackerController : Controller
     {
         private readonly ApplicationDbContext _db;
 
