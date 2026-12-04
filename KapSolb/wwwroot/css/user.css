@@ -1103,3 +1103,253 @@ textarea.bk-input {
     padding: 1.25rem 1.35rem;
     background: var(--u-yellow, #FED530);
 }
+
+/* =========================================================
+   Figma Redesign — Request Assistance Modal (#requestModal)
+   ========================================================= */
+.req-figma-modal .modal-dialog {
+    max-width: 680px;
+}
+
+.req-figma-modal .modal-content {
+    background: var(--u-pink, #FFC4C9);
+    border: 3px solid var(--u-brown, #66331A);
+    border-radius: 26px;
+    box-shadow: 6px 6px 0 var(--u-brown, #66331A);
+    overflow: visible;
+    color: var(--u-dark, #2B1810);
+}
+
+.req-figma-modal .bk-header {
+    position: relative;
+    background: var(--u-yellow, #FED530);
+    border-bottom: 3px solid var(--u-brown, #66331A);
+    border-radius: 23px 23px 0 0;
+    padding: 1rem 3.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+    .req-figma-modal .bk-header h2 {
+        margin: 0;
+        font-size: clamp(1.5rem, 2.8vw, 2rem);
+        font-weight: 800;
+        color: var(--u-brown, #66331A);
+        text-align: center;
+    }
+
+.req-figma-modal .bk-close {
+    position: absolute;
+    right: 1.15rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: var(--u-red, #E43A3A);
+    border: 2.5px solid var(--u-brown, #66331A);
+    box-shadow: 2px 3px 0 var(--u-brown, #66331A);
+    color: var(--u-dark, #2B1810);
+    font-size: 1.3rem;
+    font-weight: 900;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+}
+
+.req-figma-body {
+    position: relative;
+    background: var(--u-pink, #FFC4C9);
+    border-radius: 0 0 23px 23px;
+    padding: 1.3rem 1.75rem 1.45rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+.req-figma-modal .bk-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.req-figma-modal .bk-field {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+    .req-figma-modal .bk-field label {
+        font-size: 1.05rem;
+        font-weight: 800;
+        color: var(--u-brown, #66331A);
+        margin: 0;
+    }
+
+.req-figma-modal .bk-input {
+    width: 100%;
+    background: #FFF3F5;
+    border: 2px solid var(--u-brown, #66331A);
+    border-radius: 999px;
+    padding: 0.5rem 1rem;
+    font-size: 0.96rem;
+    font-weight: 600;
+    color: var(--u-dark, #2B1810);
+    outline: none;
+}
+
+    .req-figma-modal .bk-input:focus {
+        background: #ffffff;
+        box-shadow: 0 0 0 3px rgba(102, 51, 26, 0.18);
+    }
+
+.req-figma-modal .req-select-wrap {
+    position: relative;
+}
+
+.req-figma-modal .req-select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 2.4rem;
+    cursor: pointer;
+}
+
+.req-figma-modal .req-select-wrap::after {
+    content: "▼";
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.82rem;
+    color: var(--u-pink, #FFC4C9);
+    -webkit-text-stroke: 1.4px var(--u-brown, #66331A);
+    pointer-events: none;
+}
+
+.req-figma-modal .req-textarea {
+    border-radius: 18px;
+    padding: 0.65rem 1rem;
+    min-height: 92px;
+    resize: vertical;
+}
+
+.req-figma-actions {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 0.45rem;
+    padding: 0;
+    background: transparent;
+    border: none;
+}
+
+.req-figma-modal .bk-btn {
+    min-width: 170px;
+    padding: 0.58rem 1.5rem;
+    border-radius: 999px;
+    border: 2.5px solid var(--u-brown, #66331A);
+    box-shadow: 4px 4px 0 var(--u-brown, #66331A);
+    font-size: 1.08rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.12s ease;
+}
+
+    .req-figma-modal .bk-btn:hover {
+        transform: translateY(-1px);
+    }
+
+.req-figma-modal .bk-btn-cancel {
+    background: #DCDCDC;
+    color: var(--u-brown, #66331A);
+}
+
+.req-figma-modal .bk-btn-confirm {
+    background: var(--u-red, #E43A3A);
+    color: #ffffff;
+}
+
+/* Decorative edge doodles */
+.req-doodle {
+    position: absolute;
+    pointer-events: none;
+    z-index: 3;
+}
+
+.req-doodle--sparkle-tl {
+    top: 4px;
+    left: 8px;
+}
+
+.req-doodle--cross-1 {
+    top: 76px;
+    left: 74px;
+}
+
+.req-doodle--pill-left {
+    top: 158px;
+    left: 6px;
+}
+
+.req-doodle--cross-2 {
+    top: 236px;
+    left: -6px;
+}
+
+.req-doodle--pill-right {
+    top: 256px;
+    right: -8px;
+}
+
+.req-doodle--pill-bl {
+    top: 312px;
+    left: -8px;
+}
+
+.req-doodle--cross-3 {
+    top: 326px;
+    right: 6px;
+}
+
+.req-doodle--sparkle-bl {
+    bottom: 52px;
+    left: 8px;
+}
+
+.req-doodle--sparkle-br {
+    bottom: 50px;
+    right: 8px;
+}
+
+.req-doodle-mascot {
+    position: absolute;
+    top: 108px;
+    right: -18px;
+    width: 72px;
+    height: auto;
+    pointer-events: none;
+    z-index: 4;
+}
+
+@media (max-width: 600px) {
+    .req-figma-modal .bk-row {
+        grid-template-columns: 1fr;
+    }
+
+    .req-figma-actions {
+        flex-direction: column-reverse;
+    }
+
+    .req-figma-modal .bk-btn {
+        width: 100%;
+    }
+}
