@@ -1,0 +1,405 @@
+﻿/* ===== Admin Appointments page ===== */
+:root {
+    --ap-brown: #3B1E12;
+    --ap-muted: #7A5A4A;
+    --ap-cream: #FFF6E3;
+    --ap-card-yellow: #F8E3A6;
+    --ap-green: #5FA35A;
+    --ap-yellow: #F2B632;
+    --ap-red: #D63A3A;
+    --ap-pink: #F4A6B6;
+    --ap-stat-green: #CFE8C6;
+    --ap-stat-orange: #F6B48A;
+}
+
+.ap-page {
+    color: var(--ap-brown);
+    padding-bottom: 260px;
+}
+
+    .ap-page > *:not(.ap-deco) {
+        position: relative;
+        z-index: 1;
+    }
+
+/* header */
+.ap-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+    .ap-header h1 {
+        font-size: 1.9rem;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .ap-header p {
+        margin: 2px 0 0;
+        font-size: .85rem;
+        color: var(--ap-muted);
+    }
+
+/* search + filter row */
+.ap-toolbar {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+}
+
+.ap-spacer {
+    flex: 1;
+}
+
+.ap-search {
+    position: relative;
+    width: 240px;
+}
+
+    .ap-search input {
+        width: 100%;
+        border: 2px solid var(--ap-brown);
+        border-radius: 999px;
+        padding: 7px 14px 7px 38px;
+        background: #fff;
+        font-family: inherit;
+        color: var(--ap-brown);
+    }
+
+.ap-search-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.ap-select {
+    width: 180px;
+    border: 2px solid var(--ap-brown);
+    border-radius: 999px;
+    padding: 7px 14px;
+    background: var(--ap-cream);
+    font-family: inherit;
+    color: var(--ap-brown);
+}
+
+/* buttons */
+.ap-btn {
+    display: inline-block;
+    border: 2px solid var(--ap-brown);
+    border-radius: 999px;
+    padding: 7px 22px;
+    font-family: inherit;
+    font-size: 1rem;
+    line-height: 1.2;
+    color: #fff;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 0 2px 0 var(--ap-brown);
+}
+
+    .ap-btn:hover {
+        filter: brightness(1.06);
+        color: #fff;
+    }
+
+.ap-btn-green {
+    background: var(--ap-green);
+}
+
+.ap-btn-brown {
+    background: var(--ap-brown);
+}
+
+.ap-btn-red {
+    background: var(--ap-red);
+}
+
+.ap-btn-yellow, .ap-btn-yellow:hover {
+    background: var(--ap-yellow);
+    color: var(--ap-brown);
+}
+
+.ap-btn-pink, .ap-btn-pink:hover {
+    background: var(--ap-pink);
+    color: var(--ap-brown);
+}
+
+.ap-btn-sm {
+    padding: 3px 14px;
+    font-size: .85rem;
+}
+
+/* 4 stat cards */
+.ap-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.ap-stat {
+    border: 2px solid var(--ap-brown);
+    border-radius: 14px;
+    padding: 12px 16px;
+}
+
+    .ap-stat h3 {
+        font-size: 1rem;
+        font-weight: 400;
+        margin: 0;
+    }
+
+    .ap-stat .num {
+        font-size: 2.4rem;
+        font-weight: 700;
+        line-height: 1.3;
+    }
+
+    .ap-stat small {
+        font-size: .75rem;
+        color: var(--ap-muted);
+    }
+
+.ap-stat-pink {
+    background: var(--ap-pink);
+}
+
+.ap-stat-yellow {
+    background: var(--ap-yellow);
+}
+
+.ap-stat-green {
+    background: var(--ap-stat-green);
+}
+
+.ap-stat-orange {
+    background: var(--ap-stat-orange);
+}
+
+/* Appointment Card component */
+.ap-section-title {
+    font-size: 1.15rem;
+    margin: 0 0 10px;
+}
+
+.ap-cards {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+}
+
+.ap-card {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--ap-cream);
+    border: 3px solid var(--ap-brown);
+    border-radius: 18px;
+    padding: 14px 20px;
+    box-shadow: 0 3px 0 var(--ap-brown);
+    cursor: pointer;
+}
+
+    .ap-card.highlight {
+        background: var(--ap-card-yellow);
+    }
+
+    .ap-card .code {
+        font-size: .9rem;
+        color: var(--ap-muted);
+    }
+
+    .ap-card .name {
+        font-size: 1.4rem;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .ap-card .service {
+        font-weight: 700;
+        font-size: .95rem;
+    }
+
+    .ap-card .when {
+        font-size: .95rem;
+    }
+
+.ap-card-right {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 10px;
+}
+
+.ap-card-actions {
+    display: flex;
+    gap: 6px;
+}
+
+    .ap-card-actions form {
+        margin: 0;
+    }
+
+.ap-empty {
+    color: var(--ap-muted);
+}
+
+/* status pills */
+.ap-status {
+    display: inline-block;
+    border: 2px solid var(--ap-brown);
+    border-radius: 999px;
+    padding: 1px 16px;
+    font-weight: 700;
+    font-size: .85rem;
+    text-transform: uppercase;
+}
+
+.ap-status-pending {
+    background: var(--ap-yellow);
+    color: var(--ap-brown);
+}
+
+.ap-status-confirmed {
+    background: var(--ap-green);
+    color: #fff;
+}
+
+.ap-status-rescheduled {
+    background: var(--ap-stat-orange);
+    color: var(--ap-brown);
+}
+
+/* messages */
+.ap-alert {
+    border: 2px solid;
+    border-radius: 10px;
+    padding: 6px 12px;
+    margin-bottom: 12px;
+    font-weight: 700;
+}
+
+.ap-alert-success {
+    background: #E3F4DC;
+    color: #2E6B28;
+    border-color: #2E6B28;
+}
+
+.ap-alert-error {
+    background: #FDE2E2;
+    color: #C62121;
+    border-color: #C62121;
+}
+
+/* bottom waves + mascot */
+.ap-deco {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 0;
+    pointer-events: none;
+}
+
+    .ap-deco img {
+        width: 100%;
+        display: block;
+    }
+
+/* pop-ups */
+.ap-modal .modal-dialog {
+    max-width: 470px;
+}
+
+.ap-modal .modal-content {
+    background: var(--ap-cream);
+    border: 3px solid var(--ap-brown);
+    border-radius: 18px;
+    padding: 20px 24px;
+    color: var(--ap-brown);
+    box-shadow: 0 4px 0 var(--ap-brown);
+}
+
+.ap-modal h2 {
+    font-size: 1.7rem;
+    font-weight: 700;
+    margin: 0 0 10px;
+}
+
+.ap-detail {
+    margin: 6px 0;
+}
+
+    .ap-detail b {
+        margin-right: 6px;
+    }
+
+.ap-modal label {
+    display: block;
+    font-weight: 700;
+    margin: 10px 0 4px;
+}
+
+.ap-input {
+    width: 100%;
+    border: 2px solid var(--ap-brown);
+    border-radius: 12px;
+    padding: 7px 14px;
+    background: #fff;
+    font-family: inherit;
+    color: var(--ap-brown);
+}
+
+select.ap-input {
+    background: var(--ap-cream);
+    border-radius: 999px;
+}
+
+.ap-modal label.ap-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 400;
+    margin: 14px 0 4px;
+}
+
+.ap-check input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--ap-yellow);
+}
+
+.ap-modal-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+}
+
+    .ap-modal-actions form {
+        margin: 0;
+    }
+
+.ap-modal .field-validation-error {
+    display: block;
+    color: #C62121;
+    font-size: .85rem;
+    margin-top: 2px;
+}
+
+@media (max-width: 1100px) {
+    .ap-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .ap-cards {
+        grid-template-columns: 1fr;
+    }
+}

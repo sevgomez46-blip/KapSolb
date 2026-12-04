@@ -1,0 +1,15 @@
+﻿<div class="modal fade" id="logoutModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered k-modal-dialog">
+        <div class="modal-content k-modal">
+            <h2>Log out?</h2>
+            <p>Are you sure you want to log out of the Admin Portal?</p>
+
+            <div class="k-modal-actions">
+                <form asp-controller="AdminAccount" asp-action="Logout" method="post">
+                    <button type="submit" class="k-btn k-btn-primary k-btn-sm">Log out</button>
+                </form>
+                <button type="button" class="k-btn k-btn-approve k-btn-sm" data-bs-dismiss="modal">Stay logged in</button>
+            </div>
+        </div>
+    </div>
+</div>

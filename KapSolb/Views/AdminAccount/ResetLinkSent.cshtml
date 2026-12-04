@@ -1,0 +1,13 @@
+﻿@{
+    ViewData["Title"] = "Check Your Email";
+    Layout = "_AuthLayout";
+    var email = ViewData["Email"] as string ?? "admin@barangay.gov.ph";
+}
+
+<h1>Check Your Email</h1>
+<p class="lead-text">
+    We sent a password reset link to @email.
+    Please check your inbox and follow the instructions.
+</p>
+
+<a class="auth-btn" asp-action="Login">Back to Login</a>

@@ -1,0 +1,21 @@
+﻿@{
+    ViewData["Title"] = "Welcome";
+    Layout = "_UserAuthLayout";
+    ViewData["AuthHeading"] = "Hello! Ka-KapSolb!";
+    ViewData["BackUrl"] = Url.Action("Index", "Home");
+}
+
+<img class="ua-logo" src="~/images/user-auth/kapsolb-logo-big.png" alt="KapSolb!" />
+
+<div class="ua-form ua-choose">
+    <p class="ua-small">Please click your destination.</p>
+
+    <a class="ua-btn ua-btn-pink" asp-controller="Account" asp-action="Login">Patient</a>
+    <a class="ua-btn ua-btn-yellow" asp-controller="AdminAccount" asp-action="Login">Admin</a>
+
+    <p class="ua-small">
+        By using this, you understood and agree to the
+        <a class="ua-link" href="#">Terms of Agreement</a> and
+        <a class="ua-link" asp-controller="Home" asp-action="Privacy">Privacy Policy</a> of KapSolb
+    </p>
+</div>
