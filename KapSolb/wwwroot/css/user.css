@@ -765,3 +765,206 @@ textarea.bk-input {
 .dir-actions {
     justify-content: flex-end;
 }
+
+/* =========================================================
+   My Appointments Page (/Appointments/Mine)
+   ========================================================= */
+.mine-alert {
+    padding: 0.75rem 1rem;
+    border-radius: 14px;
+    border: 2px solid var(--u-brown, #66331A);
+    font-weight: 700;
+    margin-bottom: 1rem;
+}
+
+.mine-alert--success {
+    background: #d8f3dc;
+    color: #1b4332;
+}
+
+.mine-alert--error {
+    background: #ffd6d6;
+    color: #7f1d1d;
+}
+
+.mine-empty {
+    background: var(--u-cream, #FFE4B2);
+    border: 2.5px solid var(--u-brown, #66331A);
+    border-radius: 22px;
+    box-shadow: 0 4px 0 var(--u-brown, #66331A);
+    padding: 2rem 1.5rem;
+    text-align: center;
+    color: var(--u-dark, #2B1810);
+    font-weight: 700;
+}
+
+.mine-empty p {
+    margin: 0 0 1rem;
+}
+
+.mine-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.mine-card {
+    border: 2.5px solid var(--u-brown, #66331A);
+    border-radius: 22px;
+    box-shadow: 0 4px 0 var(--u-brown, #66331A);
+    padding: 1.15rem 1.35rem;
+    color: var(--u-dark, #2B1810);
+}
+
+.mine-card--pink {
+    background: var(--u-pink, #FFC4C9);
+}
+
+.mine-card--yellow {
+    background: var(--u-yellow, #FED530);
+}
+
+.mine-card--cream {
+    background: var(--u-cream, #FFE4B2);
+}
+
+.mine-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.45rem;
+}
+
+.mine-code {
+    font-weight: 800;
+    font-size: 0.92rem;
+    letter-spacing: 0.02em;
+    color: var(--u-brown, #66331A);
+}
+
+.mine-status {
+    display: inline-block;
+    padding: 0.22rem 0.75rem;
+    border-radius: 999px;
+    border: 2px solid var(--u-brown, #66331A);
+    font-size: 0.82rem;
+    font-weight: 800;
+}
+
+.mine-status--pending {
+    background: #fff3b0;
+    color: #5c3d00;
+}
+
+.mine-status--confirmed,
+.mine-status--approved {
+    background: #c7f9cc;
+    color: #14532d;
+}
+
+.mine-status--rescheduled {
+    background: #dbeafe;
+    color: #1e3a8a;
+}
+
+.mine-status--ready {
+    background: #fde68a;
+    color: #78350f;
+}
+
+.mine-status--completed {
+    background: #e5e7eb;
+    color: #374151;
+}
+
+.mine-status--cancelled {
+    background: #fecaca;
+    color: #7f1d1d;
+}
+
+.mine-title {
+    font-size: 1.15rem;
+    font-weight: 800;
+    margin: 0 0 0.25rem;
+    color: var(--u-dark, #2B1810);
+}
+
+.mine-meta {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--u-brown, #66331A);
+    margin: 0 0 0.45rem;
+}
+
+.mine-summary {
+    background: rgba(255, 255, 255, 0.55);
+    border: 1.5px solid var(--u-brown, #66331A);
+    border-radius: 12px;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.92rem;
+    margin: 0 0 0.85rem;
+}
+
+.mine-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    margin-top: 0.75rem;
+}
+
+.mine-delete-form {
+    margin: 0;
+}
+
+.mine-btn {
+    padding: 0.45rem 1rem;
+    border-radius: 999px;
+    border: 2px solid var(--u-brown, #66331A);
+    box-shadow: 0 2px 0 var(--u-brown, #66331A);
+    font-weight: 800;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: transform 0.1s ease;
+}
+
+.mine-btn:active {
+    transform: translateY(2px);
+    box-shadow: none;
+}
+
+.mine-btn--details {
+    background: var(--u-cream, #FFE4B2);
+    color: var(--u-dark, #2B1810);
+}
+
+.mine-card--cream .mine-btn--details {
+    background: #ffffff;
+}
+
+.mine-btn--cancel {
+    background: #ffe0e0;
+    color: #8b1e1e;
+}
+
+.mine-btn--delete {
+    background: var(--u-red, #E43A3A);
+    color: #ffffff;
+}
+
+@media (max-width: 576px) {
+    .mine-card {
+        padding: 1rem;
+    }
+
+    .mine-actions .mine-btn,
+    .mine-delete-form {
+        width: 100%;
+    }
+
+    .mine-delete-form .mine-btn {
+        width: 100%;
+    }
+}
