@@ -26,7 +26,7 @@
 /* left art */
 .ua-left {
     position: relative;
-    background: #FBE3E8 url('../images/user-auth/auth-left.png') right center / cover no-repeat;
+    background: #fff url('../images/user-auth/auth-left.png') right center / cover no-repeat;
 }
 
 .ua-back {
