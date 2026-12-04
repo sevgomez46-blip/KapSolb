@@ -1,0 +1,66 @@
+﻿<div class="modal fade bk-modal" id="requestModal" tabindex="-1" aria-labelledby="requestModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <form asp-controller="Requests" asp-action="Create" method="post">
+
+                <div class="bk-header">
+                    <h2 id="requestModalTitle">Request Assistance</h2>
+                    <button type="button" class="bk-close" data-bs-dismiss="modal" aria-label="Close">X</button>
+                </div>
+
+                <div class="bk-body">
+                    <div class="bk-field">
+                        <label for="reqType">Assistance Type</label>
+                        <select name="AssistanceType" id="reqType" class="bk-input" required>
+                            <option value="FreeMaintenanceMedicines">Free Maintenance Medicines</option>
+                            <option value="PhilHealthKonsultaRegistration">PhilHealth Konsulta Registration</option>
+                            <option value="MedicalCertificateReferral">Medical Certificate / Referral</option>
+                        </select>
+                    </div>
+
+                    <div class="bk-field">
+                        <label for="reqDetails">Specific Medicine / Request Details</label>
+                        <input type="text" name="RequestDetails" id="reqDetails" class="bk-input" placeholder="e.g., Losartan 50mg (30 tablets)" required />
+                    </div>
+
+                    <div class="bk-row">
+                        <div class="bk-field">
+                            <label for="reqClaimMethod">Claim Method</label>
+                            <select name="ClaimMethod" id="reqClaimMethod" class="bk-input" required>
+                                <option value="PersonalPickup">Personal Pickup</option>
+                                <option value="AuthorizedRepresentative">Authorized Representative</option>
+                                <option value="BhwHomeDelivery">BHW Home Delivery</option>
+                            </select>
+                        </div>
+                        <div class="bk-field">
+                            <label for="reqClaimDate">Preferred Date to Claim</label>
+                            <input type="date" name="PreferredClaimDate" id="reqClaimDate" class="bk-input" required />
+                        </div>
+                    </div>
+
+                    <div class="bk-row">
+                        <div class="bk-field">
+                            <label for="reqName">Resident Name</label>
+                            <input type="text" id="reqName" class="bk-input" placeholder="Full Name" readonly />
+                        </div>
+                        <div class="bk-field">
+                            <label for="reqHealthId">Barangay Health ID</label>
+                            <input type="text" id="reqHealthId" class="bk-input" placeholder="#01-1234" readonly />
+                        </div>
+                    </div>
+
+                    <div class="bk-field">
+                        <label for="reqNotes">Additional Notes / Prescription Ref. (Optional)</label>
+                        <textarea name="Notes" id="reqNotes" class="bk-input" placeholder="Optional"></textarea>
+                    </div>
+                </div>
+
+                <div class="bk-actions">
+                    <button type="button" class="bk-btn bk-btn-cancel" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="bk-btn bk-btn-confirm">Submit Request</button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
