@@ -1,0 +1,936 @@
+﻿/* =========================================================
+   KapSolb — User Shell & Health Tracker Calculators
+   ========================================================= */
+:root {
+    --ks-cream: #FFE4B2;
+    --ks-cream-soft: #FFF8E7;
+    --ks-yellow: #FED530;
+    --ks-pink: #F9B9C3;
+    --ks-pink-soft: #FAD0D6;
+    --ks-coral: #F08282;
+    --ks-red: #D92B2B;
+    --ks-gray: #DCDCDC;
+    --ks-brown: #66331A;
+    --ks-dark: #2B1810;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body.ks-shell-body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: #FFFDF7;
+    background-image: radial-gradient(circle at 24% 8%, rgba(254, 213, 48, 0.45) 0 18%, transparent 19%), radial-gradient(circle at 86% 24%, rgba(249, 185, 195, 0.45) 0 22%, transparent 23%), radial-gradient(circle at 30% 94%, rgba(249, 185, 195, 0.45) 0 22%, transparent 23%), radial-gradient(circle at 90% 90%, rgba(254, 213, 48, 0.42) 0 20%, transparent 21%);
+    color: var(--ks-dark);
+    font-family: "Comic Sans MS", "Trebuchet MS", "Segoe UI", sans-serif;
+}
+
+.ks-app-shell {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* =========================================================
+   Left Sidebar
+   ========================================================= */
+.ks-sidebar {
+    width: 225px;
+    flex-shrink: 0;
+    background: var(--ks-pink);
+    border-right: 3px solid var(--ks-brown);
+    padding: 1.15rem 1rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    z-index: 30;
+}
+
+.ks-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    text-decoration: none;
+    margin-bottom: 1.65rem;
+}
+
+.ks-brand-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--ks-red);
+    border: 2px solid var(--ks-dark);
+    color: var(--ks-yellow);
+    font-weight: 900;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 2px 2px 0 var(--ks-dark);
+}
+
+.ks-brand-word {
+    font-size: 1.55rem;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+    text-shadow: 1.5px 1.5px 0 var(--ks-dark);
+}
+
+.ks-brand-kap {
+    color: #FFFDF7;
+}
+
+.ks-brand-solb {
+    color: var(--ks-yellow);
+}
+
+.ks-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+.ks-nav-group {
+    position: relative;
+}
+
+.ks-nav-link {
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.55rem 0.9rem;
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background: transparent;
+    color: var(--ks-dark);
+    font-size: 1.05rem;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+    .ks-nav-link:hover {
+        color: var(--ks-dark);
+        background: rgba(255, 255, 255, 0.45);
+    }
+
+    .ks-nav-link.is-active {
+        background: #FFF8EE;
+        border-color: var(--ks-brown);
+        box-shadow: 0 2px 0 var(--ks-brown);
+    }
+
+.ks-notif-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ks-red);
+    margin-left: 3px;
+    margin-bottom: 10px;
+}
+
+/* Health Tracker Floating Switcher Card */
+.ks-ht-popover {
+    position: absolute;
+    left: calc(100% + 14px);
+    top: -6px;
+    width: 245px;
+    background: #FFFDF7;
+    border: 2.5px solid var(--ks-brown);
+    border-radius: 18px;
+    box-shadow: 4px 4px 0 var(--ks-brown);
+    padding: 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    z-index: 60;
+}
+
+    .ks-ht-popover[hidden] {
+        display: none;
+    }
+
+.ks-ht-pop-btn {
+    display: block;
+    text-align: center;
+    padding: 0.55rem 0.85rem;
+    border-radius: 999px;
+    background: var(--ks-coral);
+    border: 2px solid var(--ks-brown);
+    box-shadow: 2px 3px 0 var(--ks-brown);
+    color: var(--ks-dark);
+    font-weight: 800;
+    font-size: 0.92rem;
+    text-decoration: none;
+}
+
+    .ks-ht-pop-btn:hover,
+    .ks-ht-pop-btn.is-current {
+        background: var(--ks-yellow);
+        color: var(--ks-dark);
+    }
+
+.ks-sidebar-bottom {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.65rem;
+}
+
+.ks-profile-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.ks-avatar-circle {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 2px solid var(--ks-dark);
+    background: var(--ks-red);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.ks-gear-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    border-radius: 50%;
+    transition: transform 0.15s ease;
+}
+
+    .ks-gear-btn:hover {
+        transform: rotate(25deg);
+    }
+
+.ks-logout-btn {
+    width: 100%;
+    text-align: center;
+    padding: 0.35rem 1rem;
+    border-radius: 999px;
+    background: var(--ks-red);
+    border: 2px solid var(--ks-dark);
+    box-shadow: 0 3px 0 var(--ks-dark);
+    color: var(--ks-dark);
+    font-weight: 800;
+    font-size: 0.95rem;
+    text-decoration: none;
+}
+
+    .ks-logout-btn:hover {
+        color: #ffffff;
+    }
+
+/* =========================================================
+   Main Workspace & Cards
+   ========================================================= */
+.ks-main-area {
+    flex: 1;
+    padding: 1.35rem 1.75rem 2rem;
+    max-width: 1120px;
+    margin: 0 auto;
+}
+
+.ht-workspace {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+}
+
+.ht-card {
+    position: relative;
+    border: 2.5px solid var(--ks-brown);
+    border-radius: 22px;
+    box-shadow: 4px 5px 0 var(--ks-brown);
+    padding: 1.1rem 1.45rem;
+}
+
+.ht-card--yellow {
+    background: var(--ks-yellow);
+}
+
+.ht-card--coral {
+    background: var(--ks-coral);
+}
+
+.ht-card--pink {
+    background: var(--ks-pink);
+}
+
+.ht-card--cream {
+    background: var(--ks-cream);
+}
+
+.ht-card-heading {
+    margin: 0 0 0.75rem;
+    font-size: clamp(1.35rem, 2.2vw, 1.7rem);
+    font-weight: 800;
+    color: var(--ks-dark);
+}
+
+.ht-doodle--tr {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    pointer-events: none;
+}
+
+/* Buttons */
+.ht-btn {
+    min-width: 138px;
+    padding: 0.45rem 1.35rem;
+    border-radius: 999px;
+    border: 2px solid var(--ks-brown);
+    box-shadow: 2px 3px 0 var(--ks-brown);
+    font-size: 1.05rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.1s ease;
+}
+
+    .ht-btn:hover {
+        transform: translateY(-1px);
+    }
+
+.ht-btn--red {
+    background: var(--ks-red);
+    color: #FFFDF7;
+}
+
+.ht-btn--gray {
+    background: var(--ks-gray);
+    color: var(--ks-dark);
+}
+
+/* Underline Inputs & Radios */
+.ht-underline-field {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 0.45rem;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--ks-dark);
+    margin: 0;
+}
+
+    .ht-underline-field input {
+        width: 90px;
+        border: none;
+        border-bottom: 2px solid var(--ks-brown);
+        background: transparent;
+        text-align: center;
+        font-size: 1.05rem;
+        font-weight: 800;
+        color: var(--ks-dark);
+        padding: 0 0.25rem 2px;
+        outline: none;
+    }
+
+.ht-underline-field--measure input {
+    width: 110px;
+}
+
+.ht-unit-tag {
+    font-style: normal;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: rgba(43, 24, 16, 0.65);
+    border-bottom: 2px solid var(--ks-brown);
+    padding: 0 4px 2px;
+}
+
+.ht-gender-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.85rem;
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.ht-radio {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    cursor: pointer;
+    margin: 0;
+}
+
+    .ht-radio input {
+        display: none;
+    }
+
+.ht-radio-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid var(--ks-brown);
+    background: #FFFDF7;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ht-radio input:checked + .ht-radio-dot::after {
+    content: "";
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--ks-brown);
+}
+
+/* Custom Units Dropdown Pill */
+.ht-unit-dropdown {
+    position: relative;
+    display: inline-block;
+}
+
+.ht-unit-pill {
+    min-width: 122px;
+    padding: 0.28rem 0.95rem;
+    border-radius: 999px;
+    background: var(--ks-cream-soft);
+    border: 2px solid var(--ks-brown);
+    color: var(--ks-dark);
+    font-size: 1rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    cursor: pointer;
+}
+
+.ht-caret {
+    font-size: 0.78rem;
+    color: #9A7B6A;
+}
+
+.ht-unit-menu {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    min-width: 195px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    z-index: 40;
+}
+
+    .ht-unit-menu[hidden] {
+        display: none;
+    }
+
+.ht-unit-opt {
+    padding: 0.32rem 0.9rem;
+    border-radius: 999px;
+    background: var(--ks-cream-soft);
+    border: 2px solid var(--ks-brown);
+    box-shadow: 0 2px 0 var(--ks-brown);
+    color: var(--ks-dark);
+    font-size: 0.92rem;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+}
+
+    .ht-unit-opt:hover {
+        background: var(--ks-pink);
+    }
+
+/* =========================================================
+   BMI Calculator Specific Layout
+   ========================================================= */
+.ht-bmi-grid {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+}
+
+.ht-bmi-inputs {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+.ht-inline-row {
+    display: flex;
+    align-items: center;
+    gap: 1.75rem;
+    flex-wrap: wrap;
+}
+
+.ht-bmi-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-right: 1.75rem;
+}
+
+.ht-mid-grid {
+    display: grid;
+    grid-template-columns: 0.85fr 1.35fr;
+    gap: 1.15rem;
+}
+
+.ht-badge-title {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.85rem;
+}
+
+    .ht-badge-title h2,
+    .ht-badge-title h3 {
+        margin: 0;
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: var(--ks-dark);
+    }
+
+.ht-icon-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--ks-cream-soft);
+    border: 2px solid var(--ks-brown);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ht-result-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.ht-line-item {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.5rem;
+    font-size: 1.08rem;
+    font-weight: 700;
+}
+
+    .ht-line-item strong {
+        flex: 1;
+        border-bottom: 2px solid var(--ks-brown);
+        min-height: 1.45rem;
+        padding-left: 0.4rem;
+        font-weight: 800;
+    }
+
+/* BMI Reference Silhouettes */
+.ht-ref-title {
+    margin: 0 0 0.75rem;
+    text-align: center;
+    font-size: 1.3rem;
+    font-weight: 800;
+}
+
+.ht-ref-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.55rem;
+}
+
+.ht-ref-item {
+    background: #FFFDF7;
+    border: 2px solid var(--ks-brown);
+    border-radius: 14px;
+    padding: 0.55rem 0.35rem;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    transition: transform 0.15s ease, background 0.15s ease;
+}
+
+    .ht-ref-item.is-active {
+        background: var(--ks-yellow);
+        transform: translateY(-3px);
+        box-shadow: 0 3px 0 var(--ks-brown);
+    }
+
+.ht-sil {
+    width: 38px;
+    height: 76px;
+}
+
+.ht-sil--blue {
+    fill: #4FA3D1;
+}
+
+.ht-sil--green {
+    fill: #8BC34A;
+}
+
+.ht-sil--orange {
+    fill: #FF9800;
+}
+
+.ht-sil--red {
+    fill: #E53935;
+}
+
+.ht-sil--purple {
+    fill: #9C27B0;
+}
+
+.ht-ref-range {
+    font-size: 0.78rem;
+    font-weight: 800;
+    margin-top: 0.25rem;
+}
+
+.ht-ref-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+/* Monthly Statistics & Summary */
+.ht-stats-layout {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    gap: 1.25rem;
+    align-items: stretch;
+}
+
+.ht-stats-title {
+    margin: 0 0 0.75rem;
+    text-align: center;
+    font-size: 1.35rem;
+    font-weight: 800;
+}
+
+.ht-chart-area {
+    display: flex;
+    align-items: stretch;
+    gap: 0.65rem;
+    height: 190px;
+}
+
+.ht-y-axis {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    font-weight: 800;
+    padding-bottom: 1.35rem;
+}
+
+.ht-bars-wrap {
+    position: relative;
+    flex: 1;
+    border-left: 2px solid var(--ks-brown);
+    border-bottom: 2px solid var(--ks-brown);
+    margin-bottom: 1.35rem;
+    padding: 0 0.5rem;
+}
+
+.ht-normal-line {
+    position: absolute;
+    left: 0;
+    right: -68px;
+    top: 48%;
+    border-top: 2px dotted var(--ks-brown);
+    pointer-events: none;
+}
+
+    .ht-normal-line span {
+        position: absolute;
+        right: 0;
+        top: -14px;
+        font-size: 0.72rem;
+        font-weight: 800;
+        line-height: 1.15;
+        text-align: center;
+    }
+
+.ht-bars {
+    height: 100%;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: flex-end;
+    gap: 0.45rem;
+}
+
+.ht-bar-col {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    position: relative;
+}
+
+.ht-bar-fill {
+    width: 100%;
+    max-width: 16px;
+    border-radius: 3px 3px 0 0;
+    transition: height 0.25s ease;
+}
+
+.ht-bar-month {
+    position: absolute;
+    bottom: -1.3rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+
+.ht-summary-box {
+    position: relative;
+    background: var(--ks-cream-soft);
+    border: 2.5px solid var(--ks-brown);
+    border-radius: 18px;
+    padding: 0.9rem 5.2rem 0.9rem 1rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.ht-summary-metrics {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+}
+
+.ht-summary-item {
+    display: flex;
+    flex-direction: column;
+    font-size: 0.95rem;
+    font-weight: 700;
+}
+
+    .ht-summary-item strong {
+        font-size: 1rem;
+        font-weight: 800;
+        padding-left: 1.5rem;
+    }
+
+.ht-summary-mascot {
+    position: absolute;
+    right: 10px;
+    bottom: 8px;
+    pointer-events: none;
+}
+
+/* =========================================================
+   Calories Intake Goal Calculator Specific Layout
+   ========================================================= */
+.ht-cal-top {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+.ht-cal-row {
+    display: flex;
+    align-items: center;
+    gap: 1.75rem;
+    flex-wrap: wrap;
+}
+
+.ht-underline-field--stacked {
+    align-items: flex-end;
+}
+
+.ht-stacked-label {
+    font-size: 0.95rem;
+    line-height: 1.1;
+    font-weight: 800;
+}
+
+.ht-cal-select-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.ht-select-label {
+    font-size: 1.05rem;
+    font-weight: 800;
+    margin: 0;
+}
+
+.ht-pink-select-wrap {
+    position: relative;
+}
+
+.ht-pink-select {
+    width: 100%;
+    appearance: none;
+    -webkit-appearance: none;
+    background: var(--ks-pink-soft);
+    border: 2px solid var(--ks-brown);
+    border-radius: 999px;
+    padding: 0.42rem 2.2rem 0.42rem 1rem;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--ks-dark);
+    cursor: pointer;
+    outline: none;
+}
+
+.ht-pink-select-wrap::after {
+    content: "▼";
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.8rem;
+    color: #9A7B6A;
+    pointer-events: none;
+}
+
+.ht-cal-actions {
+    display: flex;
+    justify-content: center;
+    gap: 1.25rem;
+    margin-top: 0.35rem;
+}
+
+.ht-cal-result-title {
+    margin: 0 0 1rem;
+    text-align: center;
+    font-size: 1.45rem;
+    font-weight: 800;
+}
+
+.ht-cal-result-grid {
+    display: grid;
+    grid-template-columns: 0.95fr 1.25fr;
+    gap: 1.5rem;
+    align-items: center;
+}
+
+.ht-cal-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.85rem;
+}
+
+.ht-cal-big-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.65rem;
+}
+
+.ht-cal-big-num {
+    min-width: 135px;
+    min-height: 2.6rem;
+    border-bottom: 2.5px solid var(--ks-brown);
+    font-size: 2.25rem;
+    font-weight: 900;
+    line-height: 1;
+    padding-bottom: 4px;
+}
+
+.ht-cal-big-unit {
+    font-size: 1.25rem;
+    font-weight: 800;
+    line-height: 1.15;
+    text-align: left;
+}
+
+.ht-cal-caption {
+    margin: 0;
+    max-width: 260px;
+    font-size: 0.96rem;
+    font-weight: 700;
+}
+
+.ht-cal-breakdown {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+}
+
+.ht-break-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.45rem;
+    font-size: 0.98rem;
+    font-weight: 700;
+}
+
+.ht-break-line {
+    flex: 1;
+    border-bottom: 2px solid var(--ks-brown);
+    text-align: center;
+    min-height: 1.35rem;
+}
+
+    .ht-break-line strong {
+        font-weight: 800;
+    }
+
+.ht-break-unit {
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+/* =========================================================
+   Responsive Breakpoints
+   ========================================================= */
+@media (max-width: 960px) {
+    .ht-mid-grid,
+    .ht-stats-layout,
+    .ht-cal-result-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .ht-bmi-actions {
+        flex-direction: row;
+        padding-right: 0;
+    }
+}
+
+@media (max-width: 740px) {
+    .ks-app-shell {
+        flex-direction: column;
+    }
+
+    .ks-sidebar {
+        width: 100%;
+        height: auto;
+        position: static;
+        border-right: none;
+        border-bottom: 3px solid var(--ks-brown);
+    }
+
+    .ks-nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .ks-nav-link {
+        width: auto;
+    }
+
+    .ks-ht-popover {
+        left: 0;
+        top: calc(100% + 6px);
+    }
+
+    .ht-ref-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
