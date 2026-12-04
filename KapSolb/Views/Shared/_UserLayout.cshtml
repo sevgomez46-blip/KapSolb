@@ -1,0 +1,90 @@
+﻿@{
+    var currentController = ViewContext.RouteData.Values["Controller"]?.ToString() ?? "";
+    var currentAction = ViewContext.RouteData.Values["Action"]?.ToString() ?? "";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - KapSolb</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/health-tracker.css" asp-append-version="true" />
+</head>
+<body class="ks-shell-body">
+    <div class="ks-app-shell">
+        <aside class="ks-sidebar" id="ksSidebar">
+            <div class="ks-sidebar-blob" aria-hidden="true"></div>
+
+            <div class="ks-sidebar-top">
+                <a class="ks-brand" asp-controller="Home" asp-action="Index">
+                    <img src="~/images/mascot/kapsolb-logo.png"
+                         alt="KapSolb!"
+                         class="ks-brand-img" />
+                </a>
+
+                <nav class="ks-nav" aria-label="Main Navigation">
+                    <a class="ks-nav-link @(currentController == "Home" ? "is-active" : "")"
+                       asp-controller="Home" asp-action="Index">Dashboard</a>
+
+                    <div class="ks-nav-group">
+                        <button type="button"
+                                class="ks-nav-link ks-nav-toggle @(currentController == "HealthTracker" ? "is-active" : "")"
+                                id="htMenuToggle"
+                                aria-expanded="false"
+                                aria-controls="htSubmenu">
+                            Health Tracker
+                        </button>
+
+                        <div class="ks-ht-popover" id="htSubmenu" hidden>
+                            <a class="ks-ht-pop-btn @(currentAction == "Bmi" ? "is-current" : "")"
+                               asp-controller="HealthTracker" asp-action="Bmi">
+                                BMI Calculator
+                            </a>
+                            <a class="ks-ht-pop-btn @(currentAction == "CalorieIntake" ? "is-current" : "")"
+                               asp-controller="HealthTracker" asp-action="CalorieIntake">
+                                Calories Intake Calculator
+                            </a>
+                        </div>
+                    </div>
+
+                    <a class="ks-nav-link" href="#">Trivia Game</a>
+                    <a class="ks-nav-link" href="#">Appointments</a>
+                    <a class="ks-nav-link" href="#">
+                        Notifications<span class="ks-notif-dot" aria-hidden="true"></span>
+                    </a>
+                </nav>
+            </div>
+
+            <div class="ks-sidebar-bottom">
+                <div class="ks-profile-row">
+                    <div class="ks-avatar-circle" title="Resident Profile">
+                        <img src="~/images/health tracker/default profile.png"
+                             alt="User Profile"
+                             class="ks-avatar-img" />
+                    </div>
+
+                    <a class="ks-gear-btn" href="#" title="Account Settings" aria-label="Account Settings">
+                        <img src="~/images/health tracker/settings icon.png"
+                             alt="Settings"
+                             class="ks-gear-img" />
+                    </a>
+                </div>
+
+                <a class="ks-logout-btn" asp-controller="Home" asp-action="Index">Log out</a>
+            </div>
+        </aside>
+
+        <main class="ks-main-area" role="main">
+            @RenderBody()
+        </main>
+    </div>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/health-tracker.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
