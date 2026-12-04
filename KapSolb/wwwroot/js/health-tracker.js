@@ -83,7 +83,7 @@
             { m: "Sep", v: 17.2 },
             { m: "Oct", v: 28.0 },
             { m: "Nov", v: 29.8 },
-            { m: "Dec", v: 19.2 }
+            { m: "Dec", v: 18.4 }
         ];
 
         function getBmiCategory(bmi) {

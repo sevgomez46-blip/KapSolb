@@ -1,17 +1,18 @@
 ﻿/* =========================================================
-   KapSolb — User Shell & Health Tracker Calculators
+   KapSolb — 1:1 Figma-Matched User Health Tracker (1440 x 1024)
    ========================================================= */
 :root {
-    --ks-cream: #FFE4B2;
-    --ks-cream-soft: #FFF8E7;
-    --ks-yellow: #FED530;
-    --ks-pink: #F9B9C3;
-    --ks-pink-soft: #FAD0D6;
-    --ks-coral: #F08282;
-    --ks-red: #D92B2B;
-    --ks-gray: #DCDCDC;
-    --ks-brown: #66331A;
-    --ks-dark: #2B1810;
+    --ks-cream: #F9E5B9;
+    --ks-cream-inner: #F6DFB0;
+    --ks-yellow: #F9D142;
+    --ks-pink-sidebar: #FCEAE8;
+    --ks-pink-blob: #F7C7CD;
+    --ks-pink-card: #F6BCC3;
+    --ks-coral: #E66C6C;
+    --ks-red: #B81D1D;
+    --ks-gray: #D9D9D9;
+    --ks-dark: #4B2E1E;
+    --ks-shadow-soft: 2px 3px 4px rgba(55, 28, 14, 0.36);
 }
 
 * {
@@ -21,10 +22,11 @@
 body.ks-shell-body {
     margin: 0;
     min-height: 100vh;
-    background-color: #FFFDF7;
-    background-image: radial-gradient(circle at 24% 8%, rgba(254, 213, 48, 0.45) 0 18%, transparent 19%), radial-gradient(circle at 86% 24%, rgba(249, 185, 195, 0.45) 0 22%, transparent 23%), radial-gradient(circle at 30% 94%, rgba(249, 185, 195, 0.45) 0 22%, transparent 23%), radial-gradient(circle at 90% 90%, rgba(254, 213, 48, 0.42) 0 20%, transparent 21%);
+    background-color: #FFFFFF;
+    /* Crisp organic pastel shapes matching Figma canvas */
+    background-image: radial-gradient(circle at 24% 8%, #FDE68A 0 14%, transparent 14.3%), radial-gradient(circle at 92% 40%, #FAD0D5 0 18%, transparent 18.3%), radial-gradient(circle at 25% 47%, #FAD0D5 0 2.6%, transparent 2.8%), radial-gradient(circle at 25% 84%, #FDE68A 0 3.2%, transparent 3.4%), radial-gradient(circle at 60% 72%, #FDE68A 0 24%, transparent 24.3%), radial-gradient(circle at 86% 86%, #FAD0D5 0 18%, transparent 18.3%);
     color: var(--ks-dark);
-    font-family: "Comic Sans MS", "Trebuchet MS", "Segoe UI", sans-serif;
+    font-family: "Comic Neue", "Fredoka", "Comic Sans MS", sans-serif;
 }
 
 .ks-app-shell {
@@ -36,61 +38,58 @@ body.ks-shell-body {
    Left Sidebar
    ========================================================= */
 .ks-sidebar {
-    width: 225px;
+    width: 222px;
     flex-shrink: 0;
-    background: var(--ks-pink);
-    border-right: 3px solid var(--ks-brown);
-    padding: 1.15rem 1rem 1.25rem;
+    background: var(--ks-pink-sidebar);
+    border-right: 1.2px solid var(--ks-dark);
+    box-shadow: 2px 0 6px rgba(55, 28, 14, 0.25);
+    padding: 1rem 1rem 1.25rem;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     position: sticky;
     top: 0;
     height: 100vh;
+    overflow: hidden;
     z-index: 30;
+}
+
+.ks-sidebar-blob {
+    position: absolute;
+    left: -38px;
+    top: 36%;
+    width: 245px;
+    height: 360px;
+    border-radius: 52% 48% 60% 40% / 45% 55% 45% 55%;
+    background: var(--ks-pink-blob);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.ks-sidebar-top,
+.ks-sidebar-bottom {
+    position: relative;
+    z-index: 1;
 }
 
 .ks-brand {
     display: flex;
     align-items: center;
-    gap: 0.45rem;
+    justify-content: center;
     text-decoration: none;
     margin-bottom: 1.65rem;
 }
 
-.ks-brand-badge {
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    background: var(--ks-red);
-    border: 2px solid var(--ks-dark);
-    color: var(--ks-yellow);
-    font-weight: 900;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 2px 2px 0 var(--ks-dark);
-}
-
-.ks-brand-word {
-    font-size: 1.55rem;
-    font-weight: 900;
-    letter-spacing: -0.5px;
-    text-shadow: 1.5px 1.5px 0 var(--ks-dark);
-}
-
-.ks-brand-kap {
-    color: #FFFDF7;
-}
-
-.ks-brand-solb {
-    color: var(--ks-yellow);
+.ks-brand-img {
+    max-width: 192px;
+    height: auto;
+    display: block;
 }
 
 .ks-nav {
     display: flex;
     flex-direction: column;
-    gap: 0.85rem;
+    gap: 1.15rem;
 }
 
 .ks-nav-group {
@@ -102,12 +101,12 @@ body.ks-shell-body {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 0.55rem 0.9rem;
+    padding: 0.48rem 0.9rem;
     border-radius: 999px;
-    border: 2px solid transparent;
+    border: 1.2px solid transparent;
     background: transparent;
     color: var(--ks-dark);
-    font-size: 1.05rem;
+    font-size: 1.15rem;
     font-weight: 700;
     text-decoration: none;
     cursor: pointer;
@@ -116,13 +115,12 @@ body.ks-shell-body {
 
     .ks-nav-link:hover {
         color: var(--ks-dark);
-        background: rgba(255, 255, 255, 0.45);
+        background: rgba(255, 255, 255, 0.35);
     }
 
     .ks-nav-link.is-active {
-        background: #FFF8EE;
-        border-color: var(--ks-brown);
-        box-shadow: 0 2px 0 var(--ks-brown);
+        background: rgba(255, 255, 255, 0.25);
+        border-color: var(--ks-dark);
     }
 
 .ks-notif-dot {
@@ -130,21 +128,20 @@ body.ks-shell-body {
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: var(--ks-red);
+    background: #E53935;
     margin-left: 3px;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
 }
 
-/* Health Tracker Floating Switcher Card */
 .ks-ht-popover {
     position: absolute;
-    left: calc(100% + 14px);
+    left: calc(100% + 12px);
     top: -6px;
     width: 245px;
     background: #FFFDF7;
-    border: 2.5px solid var(--ks-brown);
+    border: 1.4px solid var(--ks-dark);
     border-radius: 18px;
-    box-shadow: 4px 4px 0 var(--ks-brown);
+    box-shadow: var(--ks-shadow-soft);
     padding: 0.85rem;
     display: flex;
     flex-direction: column;
@@ -159,14 +156,14 @@ body.ks-shell-body {
 .ks-ht-pop-btn {
     display: block;
     text-align: center;
-    padding: 0.55rem 0.85rem;
+    padding: 0.5rem 0.85rem;
     border-radius: 999px;
     background: var(--ks-coral);
-    border: 2px solid var(--ks-brown);
-    box-shadow: 2px 3px 0 var(--ks-brown);
+    border: 1.2px solid var(--ks-dark);
+    box-shadow: 1px 2px 3px rgba(55, 28, 14, 0.32);
     color: var(--ks-dark);
-    font-weight: 800;
-    font-size: 0.92rem;
+    font-weight: 700;
+    font-size: 0.96rem;
     text-decoration: none;
 }
 
@@ -186,50 +183,57 @@ body.ks-shell-body {
 .ks-profile-row {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: 0.85rem;
 }
 
 .ks-avatar-circle {
-    width: 48px;
-    height: 48px;
+    width: 66px;
+    height: 66px;
     border-radius: 50%;
-    border: 2px solid var(--ks-dark);
-    background: var(--ks-red);
+    border: 1px solid var(--ks-dark);
+    background: #FFFDF7;
     display: flex;
     align-items: center;
     justify-content: center;
     overflow: hidden;
 }
 
+.ks-avatar-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
 .ks-gear-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 4px;
-    border-radius: 50%;
-    transition: transform 0.15s ease;
+    padding: 2px;
 }
 
-    .ks-gear-btn:hover {
-        transform: rotate(25deg);
-    }
+.ks-gear-img {
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+    display: block;
+}
 
 .ks-logout-btn {
-    width: 100%;
+    width: 76%;
     text-align: center;
-    padding: 0.35rem 1rem;
+    padding: 0.22rem 1rem;
     border-radius: 999px;
     background: var(--ks-red);
-    border: 2px solid var(--ks-dark);
-    box-shadow: 0 3px 0 var(--ks-dark);
-    color: var(--ks-dark);
-    font-weight: 800;
-    font-size: 0.95rem;
+    border: 1.2px solid #1E0E07;
+    box-shadow: 1px 2px 3px rgba(30, 14, 7, 0.45);
+    color: #1E0E07;
+    font-weight: 700;
+    font-size: 0.92rem;
     text-decoration: none;
 }
 
     .ks-logout-btn:hover {
-        color: #ffffff;
+        color: #FFFDF7;
     }
 
 /* =========================================================
@@ -237,23 +241,23 @@ body.ks-shell-body {
    ========================================================= */
 .ks-main-area {
     flex: 1;
-    padding: 1.35rem 1.75rem 2rem;
-    max-width: 1120px;
+    padding: 1.1rem 1.65rem 1.65rem;
+    max-width: 1160px;
     margin: 0 auto;
 }
 
 .ht-workspace {
     display: flex;
     flex-direction: column;
-    gap: 1.15rem;
+    gap: 1rem;
 }
 
 .ht-card {
     position: relative;
-    border: 2.5px solid var(--ks-brown);
-    border-radius: 22px;
-    box-shadow: 4px 5px 0 var(--ks-brown);
-    padding: 1.1rem 1.45rem;
+    border: 1.25px solid var(--ks-dark);
+    border-radius: 18px;
+    box-shadow: var(--ks-shadow-soft);
+    padding: 0.95rem 1.4rem;
 }
 
 .ht-card--yellow {
@@ -265,7 +269,7 @@ body.ks-shell-body {
 }
 
 .ht-card--pink {
-    background: var(--ks-pink);
+    background: var(--ks-pink-card);
 }
 
 .ht-card--cream {
@@ -273,35 +277,53 @@ body.ks-shell-body {
 }
 
 .ht-card-heading {
-    margin: 0 0 0.75rem;
-    font-size: clamp(1.35rem, 2.2vw, 1.7rem);
-    font-weight: 800;
+    margin: 0 0 0.5rem;
+    font-size: clamp(1.36rem, 2vw, 1.62rem);
+    font-weight: 700;
     color: var(--ks-dark);
 }
 
 .ht-doodle--tr {
     position: absolute;
-    top: 8px;
-    right: 12px;
+    top: 6px;
+    right: 14px;
     pointer-events: none;
 }
 
-/* Buttons */
-.ht-btn {
-    min-width: 138px;
-    padding: 0.45rem 1.35rem;
-    border-radius: 999px;
-    border: 2px solid var(--ks-brown);
-    box-shadow: 2px 3px 0 var(--ks-brown);
-    font-size: 1.05rem;
-    font-weight: 800;
-    cursor: pointer;
-    transition: transform 0.1s ease;
+.ht-doodle--edge-tl {
+    position: absolute;
+    top: -22px;
+    left: -14px;
+    pointer-events: none;
+    z-index: 5;
 }
 
-    .ht-btn:hover {
-        transform: translateY(-1px);
-    }
+.ht-doodle--tl {
+    position: absolute;
+    top: 8px;
+    left: 14px;
+    pointer-events: none;
+}
+
+.ht-doodle--bl {
+    position: absolute;
+    bottom: 6px;
+    left: -16px;
+    pointer-events: none;
+    z-index: 5;
+}
+
+/* Sleek Figma Action Pills */
+.ht-btn {
+    min-width: 144px;
+    padding: 0.26rem 1.25rem;
+    border-radius: 999px;
+    border: 1.2px solid var(--ks-dark);
+    box-shadow: 1px 2px 3px rgba(55, 28, 14, 0.35);
+    font-size: 1.04rem;
+    font-weight: 700;
+    cursor: pointer;
+}
 
 .ht-btn--red {
     background: var(--ks-red);
@@ -313,48 +335,88 @@ body.ks-shell-body {
     color: var(--ks-dark);
 }
 
-/* Underline Inputs & Radios */
+/* =========================================================
+   BMI Top Yellow Card (4-Row Figma Alignment)
+   ========================================================= */
+.ht-bmi-grid {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+}
+
+.ht-bmi-inputs {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.52rem;
+    padding-left: 1rem;
+}
+
+.ht-inline-row {
+    display: flex;
+    align-items: center;
+    gap: 2.2rem;
+    flex-wrap: wrap;
+}
+
+.ht-units-row {
+    display: flex;
+    align-items: center;
+}
+
 .ht-underline-field {
     display: inline-flex;
     align-items: flex-end;
     gap: 0.45rem;
-    font-size: 1.1rem;
+    font-size: 1.12rem;
     font-weight: 700;
     color: var(--ks-dark);
     margin: 0;
 }
 
-    .ht-underline-field input {
-        width: 90px;
-        border: none;
-        border-bottom: 2px solid var(--ks-brown);
-        background: transparent;
-        text-align: center;
-        font-size: 1.05rem;
-        font-weight: 800;
-        color: var(--ks-dark);
-        padding: 0 0.25rem 2px;
-        outline: none;
-    }
+.ht-line-input-box {
+    display: inline-flex;
+    align-items: flex-end;
+    border-bottom: 1.3px solid var(--ks-dark);
+    padding-bottom: 1px;
+}
 
-.ht-underline-field--measure input {
-    width: 110px;
+.ht-line-input-box--age {
+    width: 112px;
+}
+
+.ht-line-input-box--measure {
+    width: 225px;
+}
+
+.ht-line-input-box input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    text-align: center;
+    font-size: 1.06rem;
+    font-weight: 700;
+    color: var(--ks-dark);
+    padding: 0 0.25rem;
+    outline: none;
 }
 
 .ht-unit-tag {
     font-style: normal;
-    font-size: 0.92rem;
+    font-size: 0.88rem;
     font-weight: 700;
-    color: rgba(43, 24, 16, 0.65);
-    border-bottom: 2px solid var(--ks-brown);
-    padding: 0 4px 2px;
+    color: rgba(75, 46, 30, 0.45);
+    padding-left: 4px;
+    white-space: nowrap;
 }
 
 .ht-gender-group {
     display: inline-flex;
     align-items: center;
-    gap: 0.85rem;
-    font-size: 1.1rem;
+    gap: 0.9rem;
+    font-size: 1.12rem;
     font-weight: 700;
 }
 
@@ -371,11 +433,11 @@ body.ks-shell-body {
     }
 
 .ht-radio-dot {
-    width: 18px;
-    height: 18px;
+    width: 17px;
+    height: 17px;
     border-radius: 50%;
-    border: 2px solid var(--ks-brown);
-    background: #FFFDF7;
+    border: 1.2px solid var(--ks-dark);
+    background: var(--ks-gray);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -383,27 +445,26 @@ body.ks-shell-body {
 
 .ht-radio input:checked + .ht-radio-dot::after {
     content: "";
-    width: 9px;
-    height: 9px;
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
-    background: var(--ks-brown);
+    background: var(--ks-dark);
 }
 
-/* Custom Units Dropdown Pill */
 .ht-unit-dropdown {
     position: relative;
     display: inline-block;
 }
 
 .ht-unit-pill {
-    min-width: 122px;
-    padding: 0.28rem 0.95rem;
+    min-width: 172px;
+    padding: 0.14rem 0.95rem;
     border-radius: 999px;
-    background: var(--ks-cream-soft);
-    border: 2px solid var(--ks-brown);
+    background: var(--ks-gray);
+    border: 1.2px solid var(--ks-dark);
     color: var(--ks-dark);
     font-size: 1rem;
-    font-weight: 800;
+    font-weight: 700;
     display: inline-flex;
     align-items: center;
     justify-content: space-between;
@@ -413,17 +474,17 @@ body.ks-shell-body {
 
 .ht-caret {
     font-size: 0.78rem;
-    color: #9A7B6A;
+    color: #6B6B6B;
 }
 
 .ht-unit-menu {
     position: absolute;
-    top: calc(100% + 4px);
+    top: calc(100% + 2px);
     left: 0;
-    min-width: 195px;
+    min-width: 205px;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 2px;
     z-index: 40;
 }
 
@@ -432,11 +493,11 @@ body.ks-shell-body {
     }
 
 .ht-unit-opt {
-    padding: 0.32rem 0.9rem;
+    padding: 0.28rem 0.9rem;
     border-radius: 999px;
-    background: var(--ks-cream-soft);
-    border: 2px solid var(--ks-brown);
-    box-shadow: 0 2px 0 var(--ks-brown);
+    background: #FFFDF7;
+    border: 1.2px solid var(--ks-dark);
+    box-shadow: 1px 2px 3px rgba(55, 28, 14, 0.25);
     color: var(--ks-dark);
     font-size: 0.92rem;
     font-weight: 700;
@@ -445,229 +506,208 @@ body.ks-shell-body {
 }
 
     .ht-unit-opt:hover {
-        background: var(--ks-pink);
+        background: var(--ks-pink-card);
     }
-
-/* =========================================================
-   BMI Calculator Specific Layout
-   ========================================================= */
-.ht-bmi-grid {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: 1.25rem;
-    flex-wrap: wrap;
-}
-
-.ht-bmi-inputs {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 0.85rem;
-}
-
-.ht-inline-row {
-    display: flex;
-    align-items: center;
-    gap: 1.75rem;
-    flex-wrap: wrap;
-}
 
 .ht-bmi-actions {
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
-    padding-right: 1.75rem;
+    padding-right: 0.75rem;
 }
 
+/* =========================================================
+   Middle Row: Your Current BMI + BMI Reference
+   ========================================================= */
 .ht-mid-grid {
     display: grid;
-    grid-template-columns: 0.85fr 1.35fr;
-    gap: 1.15rem;
+    grid-template-columns: 0.94fr 1.26fr;
+    gap: 1rem;
 }
 
 .ht-badge-title {
     display: flex;
     align-items: center;
-    gap: 0.6rem;
-    margin-bottom: 0.85rem;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
 }
 
     .ht-badge-title h2,
     .ht-badge-title h3 {
         margin: 0;
-        font-size: 1.25rem;
-        font-weight: 800;
+        font-size: 1.28rem;
+        font-weight: 700;
         color: var(--ks-dark);
     }
 
-.ht-icon-badge {
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
-    background: var(--ks-cream-soft);
-    border: 2px solid var(--ks-brown);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+.ht-scale-img {
+    width: 54px;
+    height: 54px;
+    object-fit: contain;
+    flex-shrink: 0;
 }
 
 .ht-result-lines {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: 0.85rem;
 }
 
 .ht-line-item {
     display: flex;
     align-items: flex-end;
     gap: 0.5rem;
-    font-size: 1.08rem;
+    font-size: 1.12rem;
     font-weight: 700;
 }
 
     .ht-line-item strong {
         flex: 1;
-        border-bottom: 2px solid var(--ks-brown);
+        border-bottom: 1.3px solid var(--ks-dark);
         min-height: 1.45rem;
-        padding-left: 0.4rem;
-        font-weight: 800;
+        text-align: center;
+        font-weight: 700;
     }
 
-/* BMI Reference Silhouettes */
 .ht-ref-title {
-    margin: 0 0 0.75rem;
+    margin: 0 0 0.6rem;
     text-align: center;
-    font-size: 1.3rem;
-    font-weight: 800;
+    font-size: 1.32rem;
+    font-weight: 700;
 }
 
 .ht-ref-grid {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 0.55rem;
+    gap: 0.5rem;
 }
 
 .ht-ref-item {
-    background: #FFFDF7;
-    border: 2px solid var(--ks-brown);
+    border: 1px solid #6E4B3A;
     border-radius: 14px;
-    padding: 0.55rem 0.35rem;
+    padding: 0.45rem 0.25rem 0.4rem;
     text-align: center;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: space-between;
-    transition: transform 0.15s ease, background 0.15s ease;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
-    .ht-ref-item.is-active {
-        background: var(--ks-yellow);
-        transform: translateY(-3px);
-        box-shadow: 0 3px 0 var(--ks-brown);
-    }
-
-.ht-sil {
-    width: 38px;
-    height: 76px;
+.ht-ref-item--blue {
+    background: #DCEEF8;
 }
 
-.ht-sil--blue {
-    fill: #4FA3D1;
+.ht-ref-item--green {
+    background: #DFF2D8;
 }
 
-.ht-sil--green {
-    fill: #8BC34A;
+.ht-ref-item--orange {
+    background: #FCE8D5;
 }
 
-.ht-sil--orange {
-    fill: #FF9800;
+.ht-ref-item--red {
+    background: #FADBD8;
 }
 
-.ht-sil--red {
-    fill: #E53935;
+.ht-ref-item--purple {
+    background: #EFE0F5;
 }
 
-.ht-sil--purple {
-    fill: #9C27B0;
+.ht-ref-item.is-active {
+    transform: translateY(-3px);
+    box-shadow: 0 3px 5px rgba(55, 28, 14, 0.35);
+    outline: 1.8px solid var(--ks-dark);
+}
+
+.ht-sil-img {
+    width: 56px;
+    height: 98px;
+    object-fit: contain;
+    display: block;
 }
 
 .ht-ref-range {
     font-size: 0.78rem;
-    font-weight: 800;
-    margin-top: 0.25rem;
+    font-weight: 700;
+    margin-top: 0.2rem;
 }
 
 .ht-ref-label {
-    font-size: 0.75rem;
+    font-size: 0.74rem;
     font-weight: 700;
 }
 
-/* Monthly Statistics & Summary */
+/* =========================================================
+   Bottom Cream Monthly Statistics & Summary Card
+   ========================================================= */
 .ht-stats-layout {
     display: grid;
-    grid-template-columns: 1.45fr 1fr;
-    gap: 1.25rem;
+    grid-template-columns: 1.42fr 1.08fr;
+    gap: 1.15rem;
     align-items: stretch;
 }
 
 .ht-stats-title {
     margin: 0 0 0.75rem;
     text-align: center;
-    font-size: 1.35rem;
-    font-weight: 800;
+    font-size: 1.38rem;
+    font-weight: 700;
 }
 
 .ht-chart-area {
     display: flex;
     align-items: stretch;
-    gap: 0.65rem;
-    height: 190px;
+    gap: 0.6rem;
+    height: 220px;
+    padding-right: 4.5rem;
 }
 
 .ht-y-axis {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    font-size: 0.85rem;
-    font-weight: 800;
+    font-size: 0.86rem;
+    font-weight: 700;
     padding-bottom: 1.35rem;
 }
 
 .ht-bars-wrap {
     position: relative;
     flex: 1;
-    border-left: 2px solid var(--ks-brown);
-    border-bottom: 2px solid var(--ks-brown);
+    border-left: 1.3px solid var(--ks-dark);
+    border-bottom: 1.3px solid var(--ks-dark);
     margin-bottom: 1.35rem;
-    padding: 0 0.5rem;
+    padding: 0 0.45rem;
 }
 
 .ht-normal-line {
     position: absolute;
     left: 0;
-    right: -68px;
+    right: 0;
     top: 48%;
-    border-top: 2px dotted var(--ks-brown);
+    border-top: 1.8px dotted var(--ks-dark);
     pointer-events: none;
 }
 
-    .ht-normal-line span {
-        position: absolute;
-        right: 0;
-        top: -14px;
-        font-size: 0.72rem;
-        font-weight: 800;
-        line-height: 1.15;
-        text-align: center;
-    }
+.ht-normal-label {
+    position: absolute;
+    right: -4.25rem;
+    top: calc(48% - 17px);
+    width: 3.95rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 1.15;
+    text-align: center;
+    pointer-events: none;
+}
 
 .ht-bars {
     height: 100%;
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
     align-items: flex-end;
-    gap: 0.45rem;
+    gap: 0.5rem;
 }
 
 .ht-bar-col {
@@ -681,8 +721,9 @@ body.ks-shell-body {
 
 .ht-bar-fill {
     width: 100%;
-    max-width: 16px;
-    border-radius: 3px 3px 0 0;
+    max-width: 15px;
+    border: 0.8px solid rgba(75, 46, 30, 0.55);
+    border-bottom: none;
     transition: height 0.25s ease;
 }
 
@@ -693,45 +734,62 @@ body.ks-shell-body {
     font-weight: 700;
 }
 
+/* Flat Inset Summary Card + Full-Scale Mascot */
 .ht-summary-box {
     position: relative;
-    background: var(--ks-cream-soft);
-    border: 2.5px solid var(--ks-brown);
+    background: var(--ks-cream-inner);
+    border: 1.25px solid var(--ks-dark);
     border-radius: 18px;
-    padding: 0.9rem 5.2rem 0.9rem 1rem;
+    padding: 0.8rem 9.8rem 1rem 1rem;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    overflow: hidden;
 }
+
+    .ht-summary-box .ht-badge-title h3 {
+        font-size: 1.42rem;
+    }
 
 .ht-summary-metrics {
     display: flex;
     flex-direction: column;
-    gap: 0.55rem;
+    gap: 0.8rem;
 }
 
 .ht-summary-item {
     display: flex;
     flex-direction: column;
-    font-size: 0.95rem;
+    font-size: 1rem;
     font-weight: 700;
 }
 
     .ht-summary-item strong {
-        font-size: 1rem;
-        font-weight: 800;
-        padding-left: 1.5rem;
+        display: block;
+        width: 100%;
+        border-bottom: 1.2px solid var(--ks-dark);
+        min-height: 1.35rem;
+        font-size: 1.02rem;
+        font-weight: 700;
+        padding-left: 0.4rem;
     }
 
-.ht-summary-mascot {
+.ht-summary-mascot-wrap {
     position: absolute;
-    right: 10px;
-    bottom: 8px;
+    right: -2px;
+    bottom: -2px;
+    width: 182px;
     pointer-events: none;
 }
 
+.ht-summary-mascot-img {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
 /* =========================================================
-   Calories Intake Goal Calculator Specific Layout
+   Calories Intake Page Shared Styles
    ========================================================= */
 .ht-cal-top {
     display: flex;
@@ -746,57 +804,76 @@ body.ks-shell-body {
     flex-wrap: wrap;
 }
 
-.ht-underline-field--stacked {
-    align-items: flex-end;
-}
-
 .ht-stacked-label {
-    font-size: 0.95rem;
+    font-size: 0.96rem;
     line-height: 1.1;
-    font-weight: 800;
+    font-weight: 700;
 }
 
 .ht-cal-select-group {
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
+    gap: 0.28rem;
 }
 
 .ht-select-label {
-    font-size: 1.05rem;
-    font-weight: 800;
-    margin: 0;
+    font-size: 1.08rem;
+    font-weight: 700;
 }
 
-.ht-pink-select-wrap {
+.ht-pill-select {
     position: relative;
+    width: 100%;
 }
 
-.ht-pink-select {
+.ht-pill-select-btn {
     width: 100%;
-    appearance: none;
-    -webkit-appearance: none;
-    background: var(--ks-pink-soft);
-    border: 2px solid var(--ks-brown);
+    background: var(--ks-pink-card);
+    border: 1.25px solid var(--ks-dark);
     border-radius: 999px;
-    padding: 0.42rem 2.2rem 0.42rem 1rem;
+    padding: 0.42rem 1.1rem;
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--ks-dark);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    text-align: left;
+}
+
+.ht-pill-select-menu {
+    position: absolute;
+    top: calc(100% + 2px);
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    z-index: 45;
+}
+
+    .ht-pill-select-menu[hidden] {
+        display: none;
+    }
+
+.ht-pill-opt {
+    width: 100%;
+    background: var(--ks-pink-card);
+    border: 1.25px solid var(--ks-dark);
+    border-radius: 999px;
+    box-shadow: 1px 2px 3px rgba(55, 28, 14, 0.28);
+    padding: 0.38rem 1.1rem;
     font-size: 1rem;
     font-weight: 700;
     color: var(--ks-dark);
+    text-align: left;
     cursor: pointer;
-    outline: none;
 }
 
-.ht-pink-select-wrap::after {
-    content: "▼";
-    position: absolute;
-    right: 1rem;
-    top: 50%;
-    transform: translateY(-50%);
-    font-size: 0.8rem;
-    color: #9A7B6A;
-    pointer-events: none;
-}
+    .ht-pill-opt:hover {
+        background: var(--ks-coral);
+    }
 
 .ht-cal-actions {
     display: flex;
@@ -808,8 +885,8 @@ body.ks-shell-body {
 .ht-cal-result-title {
     margin: 0 0 1rem;
     text-align: center;
-    font-size: 1.45rem;
-    font-weight: 800;
+    font-size: 1.48rem;
+    font-weight: 700;
 }
 
 .ht-cal-result-grid {
@@ -836,16 +913,16 @@ body.ks-shell-body {
 .ht-cal-big-num {
     min-width: 135px;
     min-height: 2.6rem;
-    border-bottom: 2.5px solid var(--ks-brown);
-    font-size: 2.25rem;
-    font-weight: 900;
+    border-bottom: 1.5px solid var(--ks-dark);
+    font-size: 2.35rem;
+    font-weight: 700;
     line-height: 1;
     padding-bottom: 4px;
 }
 
 .ht-cal-big-unit {
-    font-size: 1.25rem;
-    font-weight: 800;
+    font-size: 1.28rem;
+    font-weight: 700;
     line-height: 1.15;
     text-align: left;
 }
@@ -853,7 +930,7 @@ body.ks-shell-body {
 .ht-cal-caption {
     margin: 0;
     max-width: 260px;
-    font-size: 0.96rem;
+    font-size: 0.98rem;
     font-weight: 700;
 }
 
@@ -867,29 +944,22 @@ body.ks-shell-body {
     display: flex;
     align-items: flex-end;
     gap: 0.45rem;
-    font-size: 0.98rem;
+    font-size: 1rem;
     font-weight: 700;
 }
 
 .ht-break-line {
     flex: 1;
-    border-bottom: 2px solid var(--ks-brown);
+    border-bottom: 1.3px solid var(--ks-dark);
     text-align: center;
     min-height: 1.35rem;
 }
 
-    .ht-break-line strong {
-        font-weight: 800;
-    }
-
 .ht-break-unit {
-    font-weight: 800;
+    font-weight: 700;
     white-space: nowrap;
 }
 
-/* =========================================================
-   Responsive Breakpoints
-   ========================================================= */
 @media (max-width: 960px) {
     .ht-mid-grid,
     .ht-stats-layout,
@@ -900,37 +970,5 @@ body.ks-shell-body {
     .ht-bmi-actions {
         flex-direction: row;
         padding-right: 0;
-    }
-}
-
-@media (max-width: 740px) {
-    .ks-app-shell {
-        flex-direction: column;
-    }
-
-    .ks-sidebar {
-        width: 100%;
-        height: auto;
-        position: static;
-        border-right: none;
-        border-bottom: 3px solid var(--ks-brown);
-    }
-
-    .ks-nav {
-        flex-direction: row;
-        flex-wrap: wrap;
-    }
-
-    .ks-nav-link {
-        width: auto;
-    }
-
-    .ks-ht-popover {
-        left: 0;
-        top: calc(100% + 6px);
-    }
-
-    .ht-ref-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
