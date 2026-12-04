@@ -78,7 +78,6 @@
                         <button type="button"
                                 class="mine-btn mine-btn--details js-details"
                                 data-details-url="@detailsUrl"
-                                data-is-request="@item.IsRequest.ToString().ToLower()"
                                 data-code="@item.Code"
                                 data-title="@item.Title"
                                 data-date="@item.Date.ToString("MMM dd, yyyy")"
@@ -112,3 +111,24 @@
     }
 
 </div>
+
+<!-- View Details Modal -->
+<div class="modal fade" id="detailsModal" tabindex="-1" aria-labelledby="detailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content appt-modal">
+            <div class="appt-modal-header">
+                <h2 class="appt-modal-title" id="detailsModalLabel">Appointment Details</h2>
+                <button type="button" class="appt-modal-close" data-bs-dismiss="modal" aria-label="Close">&times;</button>
+            </div>
+            <div class="appt-modal-body" id="detailsModalBody">
+                <p class="text-center fw-bold mb-0">Loading details...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@await Html.PartialAsync("_CancelModal")
+
+@section Scripts {
+    <script src="~/js/user-appointments.js" asp-append-version="true"></script>
+}

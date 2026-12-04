@@ -83,3 +83,72 @@
         });
     }
 })();
+
+// View Details modal (My Appointments)
+const detailsModalEl = document.getElementById("detailsModal");
+if (detailsModalEl) {
+    document.body.appendChild(detailsModalEl);
+    const detailsModal = new bootstrap.Modal(detailsModalEl);
+    const detailsBody = document.getElementById("detailsModalBody");
+
+    document.querySelectorAll(".js-details").forEach(btn => {
+        btn.addEventListener("click", async () => {
+            const url = btn.dataset.detailsUrl;
+            detailsBody.innerHTML = `<p class="text-center fw-bold mb-0">Loading details...</p>`;
+            detailsModal.show();
+
+            try {
+                const res = await fetch(url, { headers: { "X-Requested-With": "XMLHttpRequest" } });
+                if (res.ok) {
+                    detailsBody.innerHTML = await res.text();
+                    return;
+                }
+            } catch (_) {
+                // Fall back to card data attributes below
+            }
+
+            detailsBody.innerHTML = `
+                <div class="details-card">
+                    <div class="details-top">
+                        <span class="mine-code">#${btn.dataset.code || ""}</span>
+                        <span class="mine-status mine-status--pending">${btn.dataset.status || ""}</span>
+                    </div>
+                    <div class="details-grid">
+                        <div class="details-row">
+                            <span class="details-label">Service</span>
+                            <span class="details-value">${btn.dataset.title || ""}</span>
+                        </div>
+                        <div class="details-row">
+                            <span class="details-label">Date</span>
+                            <span class="details-value">${btn.dataset.date || ""}</span>
+                        </div>
+                        <div class="details-row">
+                            <span class="details-label">Time / Pickup</span>
+                            <span class="details-value">${btn.dataset.time || ""}</span>
+                        </div>
+                    </div>
+                    <div class="details-notes">
+                        <span class="details-label">Notes / Request Details</span>
+                        <p class="details-notes-box">${btn.dataset.summary || "No additional notes provided."}</p>
+                    </div>
+                </div>`;
+        });
+    });
+}
+
+// Cancel Confirmation modal (My Appointments)
+const cancelModalEl = document.getElementById("cancelModal");
+if (cancelModalEl) {
+    document.body.appendChild(cancelModalEl);
+    const cancelModal = new bootstrap.Modal(cancelModalEl);
+    const cancelCodeText = document.getElementById("cancelCodeText");
+    const cancelForm = document.getElementById("cancelForm");
+
+    document.querySelectorAll(".js-cancel").forEach(btn => {
+        btn.addEventListener("click", () => {
+            if (cancelCodeText) cancelCodeText.textContent = "#" + (btn.dataset.code || "");
+            if (cancelForm) cancelForm.action = btn.dataset.cancelUrl || "";
+            cancelModal.show();
+        });
+    });
+}

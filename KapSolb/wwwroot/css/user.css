@@ -968,3 +968,138 @@ textarea.bk-input {
         width: 100%;
     }
 }
+
+/* =========================================================
+   Details & Cancel Modals (/Appointments/Mine)
+   ========================================================= */
+.details-card {
+    background: var(--u-cream, #FFE4B2);
+    border: 2px solid var(--u-brown, #66331A);
+    border-radius: 18px;
+    padding: 1rem 1.1rem;
+    color: var(--u-dark, #2B1810);
+}
+
+.details-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    padding-bottom: 0.65rem;
+    margin-bottom: 0.75rem;
+    border-bottom: 1.5px solid var(--u-brown, #66331A);
+}
+
+.details-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.details-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    font-size: 0.94rem;
+}
+
+.details-label {
+    font-weight: 800;
+    color: var(--u-brown, #66331A);
+    font-size: 0.88rem;
+}
+
+.details-value {
+    font-weight: 700;
+    color: var(--u-dark, #2B1810);
+    text-align: right;
+}
+
+.details-notes {
+    margin-top: 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.details-notes-box {
+    background: #ffffff;
+    border: 1.5px solid var(--u-brown, #66331A);
+    border-radius: 12px;
+    padding: 0.6rem 0.75rem;
+    font-size: 0.92rem;
+    margin: 0;
+}
+
+.cancel-msg {
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: var(--u-dark, #2B1810);
+    margin: 0 0 1.15rem;
+}
+
+.cancel-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+}
+
+/* =========================================================
+   Shared Modal Frame (Details & Cancel Modals)
+   ========================================================= */
+.appt-modal {
+    background: var(--u-yellow, #FED530);
+    border: 2.5px solid var(--u-brown, #66331A);
+    border-radius: 22px;
+    box-shadow: 0 6px 0 var(--u-brown, #66331A);
+    overflow: hidden;
+    color: var(--u-dark, #2B1810);
+}
+
+.appt-modal-header {
+    position: relative;
+    background: var(--u-pink, #FFC4C9);
+    border-bottom: 2.5px solid var(--u-brown, #66331A);
+    padding: 0.95rem 3.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.appt-modal-title {
+    margin: 0;
+    font-size: 1.4rem;
+    font-weight: 800;
+    text-align: center;
+    color: var(--u-dark, #2B1810);
+}
+
+.appt-modal-close {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--u-red, #E43A3A);
+    border: 2.5px solid var(--u-brown, #66331A);
+    color: var(--u-dark, #2B1810);
+    font-size: 1.4rem;
+    font-weight: 900;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+}
+
+.appt-modal-body {
+    padding: 1.25rem 1.35rem;
+    background: var(--u-yellow, #FED530);
+}
