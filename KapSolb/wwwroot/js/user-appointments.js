@@ -51,6 +51,7 @@
             modal.show();
         });
     });
+
     // Request Assistance modal
     const reqModalEl = document.getElementById("requestModal");
     if (reqModalEl) {
@@ -65,6 +66,19 @@
         document.querySelectorAll(".js-request").forEach(function (btn) {
             btn.addEventListener("click", function () {
                 reqModal.show();
+            });
+        });
+    }
+
+    // Directory modal
+    const dirModalEl = document.getElementById("directoryModal");
+    if (dirModalEl) {
+        document.body.appendChild(dirModalEl);
+        const dirModal = new bootstrap.Modal(dirModalEl);
+
+        document.querySelectorAll(".js-directory").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+                dirModal.show();
             });
         });
     }
