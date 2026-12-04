@@ -1,0 +1,235 @@
+﻿@model KapSolb.ViewModels.MedicineStocksViewModel
+@{
+    ViewData["Title"] = "Medicine Stocks";
+    Layout = "_AdminLayout";
+    var showModal = ViewData["ShowModal"] as string ?? "";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/stocks.css" asp-append-version="true" />
+}
+
+<div class="st-page">
+
+    <!-- Header -->
+    <div class="st-header">
+        <div>
+            <h1>Medicine Stocks</h1>
+            <p>Track supplies, stock levels, and expiry dates</p>
+        </div>
+        <button type="button" class="st-btn st-btn-green" data-bs-toggle="modal" data-bs-target="#stNewModal">+ Add Medicine</button>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="st-alert st-alert-success">@TempData["Success"]</div>
+    }
+
+    <!-- Search + category -->
+    <form class="st-toolbar" method="get" asp-action="Index">
+        <div class="st-search">
+            <svg class="st-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <circle cx="11" cy="11" r="7" />
+                <line x1="16.5" y1="16.5" x2="21" y2="21" />
+            </svg>
+            <input type="text" name="search" value="@Model.Search" placeholder="Search..." />
+        </div>
+
+        <!-- Category dropdown (Figma: Dropdown Overlay / Stock Category) -->
+        <div class="st-dd" id="stCategoryDd">
+            <input type="hidden" name="category" value="@Model.Category" />
+            <button type="button" class="st-dd-toggle">
+                <span>@(string.IsNullOrEmpty(Model.Category) ? "All Categories" : Model.Category)</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                    <polyline points="6 9 12 15 18 9" />
+                </svg>
+            </button>
+            <ul class="st-dd-menu">
+                <li data-value="" class="@(string.IsNullOrEmpty(Model.Category) ? "active" : "")">All Categories</li>
+                @foreach (var c in Model.Categories)
+                {
+                    <li data-value="@c" class="@(Model.Category == c ? "active" : "")">@c</li>
+                }
+            </ul>
+        </div>
+
+        <span class="st-spacer"></span>
+        @if (Model.Restock)
+        {
+            <a class="st-btn st-btn-brown" asp-action="Index">Show All</a>
+        }
+        else
+        {
+            <a class="st-btn st-btn-brown" asp-action="Index" asp-route-restock="true">Needs Restock</a>
+        }
+    </form>
+
+    <!-- 4 stat cards -->
+    <div class="st-stats">
+        <div class="st-stat st-stat-pink">
+            <h3>Critical</h3>
+            <div class="num">@Model.CriticalCount</div>
+            <small>restock right away</small>
+        </div>
+        <div class="st-stat st-stat-yellow">
+            <h3>Low Stock</h3>
+            <div class="num">@Model.LowCount</div>
+            <small>running low</small>
+        </div>
+        <div class="st-stat st-stat-green">
+            <h3>In Stock</h3>
+            <div class="num">@Model.InStockCount</div>
+            <small>enough supply</small>
+        </div>
+        <div class="st-stat st-stat-orange">
+            <h3>Expiring Soon</h3>
+            <div class="num">@Model.ExpiringCount</div>
+            <small>within 60 days</small>
+        </div>
+    </div>
+
+    <!-- Inventory -->
+    <h2 class="st-section-title">Medicine inventory</h2>
+
+    @if (!Model.Rows.Any())
+    {
+        <p class="st-empty">No medicines found.</p>
+    }
+    else
+    {
+        <div class="st-rows">
+            @foreach (var m in Model.Rows)
+            {
+                <partial name="~/Views/Shared/Partials/_StockRow.cshtml" model="m" />
+            }
+        </div>
+    }
+
+    <p class="st-sync">Last inventory sync: @Model.LastSyncText</p>
+
+    <!-- Bottom waves + mascot -->
+    <div class="st-deco">
+        <img src="~/images/stocks/bottom-deco.png" alt="" />
+    </div>
+</div>
+
+<!-- ===== Update Stock pop-up ===== -->
+<div class="modal fade st-modal" id="stUpdateModal" tabindex="-1" aria-hidden="true" data-show="@(showModal == "update" ? "true" : "false")">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <h2>Update Stock</h2>
+
+            <form method="post" asp-action="Update">
+                <label asp-for="UpdateStock.MedicineId">Medicine</label>
+                <select asp-for="UpdateStock.MedicineId" class="st-input">
+                    <option value="">Choose a medicine</option>
+                    @foreach (var m in Model.AllMedicines)
+                    {
+                        <option value="@m.Id" data-qty="@m.Quantity" data-expiry="@m.ExpiryDate.ToString("yyyy-MM-dd")">@m.Name</option>
+                    }
+                </select>
+                <span asp-validation-for="UpdateStock.MedicineId"></span>
+
+                <label asp-for="UpdateStock.Quantity">Quantity (pcs)</label>
+                <input asp-for="UpdateStock.Quantity" class="st-input" min="0" />
+                <span asp-validation-for="UpdateStock.Quantity"></span>
+
+                <label asp-for="UpdateStock.ExpiryDate">Expiry Date</label>
+                <input asp-for="UpdateStock.ExpiryDate" class="st-input" />
+                <span asp-validation-for="UpdateStock.ExpiryDate"></span>
+
+                <div class="st-modal-actions">
+                    <button type="submit" class="st-btn st-btn-green">Save Stock</button>
+                    <button type="button" class="st-btn st-btn-red" data-bs-dismiss="modal">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ===== Add Medicine pop-up ===== -->
+<div class="modal fade st-modal" id="stNewModal" tabindex="-1" aria-hidden="true" data-show="@(showModal == "new" ? "true" : "false")">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <h2>Add Medicine</h2>
+
+            <form method="post" asp-action="Create">
+                <label asp-for="NewMedicine.Name">Medicine Name</label>
+                <input asp-for="NewMedicine.Name" class="st-input" placeholder="e.g. Losartan 50mg" />
+                <span asp-validation-for="NewMedicine.Name"></span>
+
+                <label asp-for="NewMedicine.Category">Category</label>
+                <select asp-for="NewMedicine.Category" class="st-input" asp-items="@(new SelectList(Model.Categories))">
+                    <option value="">Choose a category</option>
+                </select>
+                <span asp-validation-for="NewMedicine.Category"></span>
+
+                <label asp-for="NewMedicine.Quantity">Quantity (pcs)</label>
+                <input asp-for="NewMedicine.Quantity" class="st-input" min="0" />
+                <span asp-validation-for="NewMedicine.Quantity"></span>
+
+                <label asp-for="NewMedicine.ExpiryDate">Expiry Date</label>
+                <input asp-for="NewMedicine.ExpiryDate" class="st-input" />
+                <span asp-validation-for="NewMedicine.ExpiryDate"></span>
+
+                <div class="st-modal-actions">
+                    <button type="submit" class="st-btn st-btn-green">Save</button>
+                    <button type="button" class="st-btn st-btn-red" data-bs-dismiss="modal">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const updateEl = document.getElementById('stUpdateModal');
+            const updateModal = bootstrap.Modal.getOrCreateInstance(updateEl);
+            const medSelect = document.getElementById('UpdateStock_MedicineId');
+            const qtyInput = document.getElementById('UpdateStock_Quantity');
+            const expInput = document.getElementById('UpdateStock_ExpiryDate');
+
+            // Fill quantity + expiry from the chosen medicine
+            function fillFromSelected() {
+                const opt = medSelect.options[medSelect.selectedIndex];
+                if (opt && opt.dataset.qty !== undefined) {
+                    qtyInput.value = opt.dataset.qty;
+                    expInput.value = opt.dataset.expiry;
+                }
+            }
+            medSelect.addEventListener('change', fillFromSelected);
+
+            // "Update" button on each row
+            document.querySelectorAll('[data-update]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    medSelect.value = btn.dataset.id;
+                    fillFromSelected();
+                    updateModal.show();
+                });
+            });
+
+            // Re-open a pop-up if its form had errors
+            if (updateEl.dataset.show === 'true') updateModal.show();
+            const newEl = document.getElementById('stNewModal');
+            if (newEl.dataset.show === 'true') bootstrap.Modal.getOrCreateInstance(newEl).show();
+
+            // Category dropdown (custom, like Figma)
+            const dd = document.getElementById('stCategoryDd');
+            const ddInput = dd.querySelector('input[name="category"]');
+            dd.querySelector('.st-dd-toggle').addEventListener('click', function () {
+                dd.classList.toggle('open');
+            });
+            dd.querySelectorAll('.st-dd-menu li').forEach(function (item) {
+                item.addEventListener('click', function () {
+                    ddInput.value = item.dataset.value;
+                    dd.closest('form').submit();
+                });
+            });
+            document.addEventListener('click', function (e) {
+                if (!dd.contains(e.target)) dd.classList.remove('open');
+            });
+        })();
+    </script>
+}

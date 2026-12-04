@@ -1,36 +1,69 @@
-namespace KapSolb
-{
-    public class Program
+using KapSolb.Data;
+using KapSolb.Services;
+using KapSolb.Services.Interfaces;
+using Microsoft.EntityFrameworkCore;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// ---------- MVC ----------
+builder.Services.AddControllersWithViews();
+
+// ---------- Database (SQL Server + EF Core) ----------
+builder.Services.AddDbContext<ApplicationDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+// ---------- Login: two separate cookies, one for residents and one for admins ----------
+builder.Services.AddAuthentication(AuthenticationService.UserScheme)
+    .AddCookie(AuthenticationService.UserScheme, options =>
     {
-        public static void Main(string[] args)
-        {
-            var builder = WebApplication.CreateBuilder(args);
+        options.LoginPath = "/Account/Login";
+        options.LogoutPath = "/Account/Logout";
+        options.AccessDeniedPath = "/Account/Login";
+        options.Cookie.Name = "KapSolb.User";
+        options.ExpireTimeSpan = TimeSpan.FromHours(8);
+    })
+    .AddCookie(AuthenticationService.AdminCookie, options =>
+    {
+        options.LoginPath = "/AdminAccount/Login";
+        options.LogoutPath = "/AdminAccount/Logout";
+        options.AccessDeniedPath = "/AdminAccount/Login";
+        options.Cookie.Name = "KapSolb.Admin";
+        options.ExpireTimeSpan = TimeSpan.FromHours(8);
+    });
 
-            // Add services to the container.
-            builder.Services.AddControllersWithViews();
+// ---------- Services (each branch adds its own line here) ----------
+builder.Services.AddScoped<IEmailSmsService, EmailSmsService>();
+builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();
+builder.Services.AddScoped<IAdminAppointmentService, AdminAppointmentService>();
+builder.Services.AddScoped<IStockService, StockService>();
 
-            var app = builder.Build();
+var app = builder.Build();
 
-            // Configure the HTTP request pipeline.
-            if (!app.Environment.IsDevelopment())
-            {
-                app.UseExceptionHandler("/Home/Error");
-                // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
-                app.UseHsts();
-            }
-
-            app.UseHttpsRedirection();
-            app.UseRouting();
-
-            app.UseAuthorization();
-
-            app.MapStaticAssets();
-            app.MapControllerRoute(
-                name: "default",
-                pattern: "{controller=Home}/{action=Index}/{id?}")
-                .WithStaticAssets();
-
-            app.Run();
-        }
-    }
+// ---------- Create/update the database and add sample data ----------
+// Works only AFTER you run Add-Migration InitialCreate.
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    db.Database.Migrate();
+    DbInitializer.Seed(db);
 }
+
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler("/Home/Error");
+    app.UseHsts();
+}
+
+app.UseHttpsRedirection();
+app.UseStaticFiles();
+
+app.UseRouting();
+
+app.UseAuthentication();   // must be BEFORE UseAuthorization
+app.UseAuthorization();
+
+app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller=Home}/{action=Index}/{id?}");
+
+app.Run();
