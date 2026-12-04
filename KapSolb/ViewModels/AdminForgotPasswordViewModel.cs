@@ -4,9 +4,14 @@ namespace KapSolb.ViewModels
 {
     public class AdminForgotPasswordViewModel
     {
-        [Required(ErrorMessage = "Enter your e-mail address.")]
-        [EmailAddress(ErrorMessage = "Enter a valid e-mail address.")]
-        [Display(Name = "Email Address")]
-        public string Email { get; set; } = string.Empty;
+        [Required(ErrorMessage = "Enter your ID number.")]
+        [RegularExpression(@"^\d{8}$", ErrorMessage = "ID number must be 8 digits.")]
+        [Display(Name = "ID Number")]
+        public string IdNumber { get; set; } = "";
+
+        [Required(ErrorMessage = "Enter your contact number.")]
+        [RegularExpression(@"^09\d{9}$", ErrorMessage = "Use the format 09123456789.")]
+        [Display(Name = "Contact Number")]
+        public string ContactNo { get; set; } = "";
     }
 }
