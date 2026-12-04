@@ -1,4 +1,5 @@
-﻿@{
+﻿@model KapSolb.ViewModels.AppointmentsIndexViewModel
+@{
     ViewData["Title"] = "Appointments";
     Layout = "_UserLayout";
 }
@@ -9,6 +10,15 @@
         <h1 class="appt-title">Appointments</h1>
         <a class="appt-my-btn" href="/Appointments/Mine">My Appointments</a>
     </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="mine-alert mine-alert--success">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="mine-alert mine-alert--error">@TempData["Error"]</div>
+    }
 
     <div class="appt-grid">
 
@@ -21,7 +31,7 @@
                 <li>Senior citizen monitoring</li>
                 <li>Dental schedules</li>
             </ul>
-            <button type="button" class="appt-card-btn appt-btn--pink js-book" data-category="CheckUp">
+            <button type="button" class="appt-card-btn appt-btn--pink js-book" data-category="Check-Ups &amp; Consultations">
                 Make Appointment
             </button>
         </div>
@@ -35,7 +45,7 @@
                 <li>Flu / pneumonia shots</li>
                 <li>Anti-rabies (animal bite)</li>
             </ul>
-            <button type="button" class="appt-card-btn appt-btn--yellow js-book" data-category="Vaccination">
+            <button type="button" class="appt-card-btn appt-btn--yellow js-book" data-category="Immunization &amp; Vaccination">
                 Make Appointment
             </button>
         </div>
@@ -49,7 +59,7 @@
                 <li>Nutrition programs <small>(Operation Timbang)</small></li>
                 <li>Deworming</li>
             </ul>
-            <button type="button" class="appt-card-btn appt-btn--yellow js-book" data-category="MaternalChild">
+            <button type="button" class="appt-card-btn appt-btn--yellow js-book" data-category="Maternal &amp; Child Health">
                 Make Appointment
             </button>
         </div>
@@ -62,7 +72,7 @@
                 <li>TB-DOTS screening</li>
                 <li>Dengue / seasonal diseases</li>
             </ul>
-            <button type="button" class="appt-card-btn appt-btn--pink js-book" data-category="DiseaseScreening">
+            <button type="button" class="appt-card-btn appt-btn--pink js-book" data-category="Disease Screening">
                 Make Appointment
             </button>
         </div>
@@ -96,11 +106,10 @@
     </div>
 </div>
 
-<partial name="_BookModal" />
-<partial name="_RequestModal" />
+<partial name="_BookModal" model="Model" />
+<partial name="_RequestModal" model="Model" />
 <partial name="_DirectoryModal" />
 
 @section Scripts {
     <script src="~/js/user-appointments.js" asp-append-version="true"></script>
 }
-

@@ -1,4 +1,6 @@
-﻿<div class="modal fade bk-modal" id="bookModal" tabindex="-1" aria-labelledby="bookModalTitle" aria-hidden="true">
+﻿@model KapSolb.ViewModels.AppointmentsIndexViewModel
+
+<div class="modal fade bk-modal" id="bookModal" tabindex="-1" aria-labelledby="bookModalTitle" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content">
             <form asp-controller="Appointments" asp-action="Book" method="post">
@@ -9,8 +11,6 @@
                 </div>
 
                 <div class="bk-body">
-                    <input type="hidden" name="Category" id="bkCategory" />
-
                     <div class="bk-field">
                         <label for="bkCategoryLabel">Service Category</label>
                         <input type="text" id="bkCategoryLabel" class="bk-input" readonly />
@@ -18,19 +18,31 @@
 
                     <div class="bk-field">
                         <label for="bkService">Specific Service</label>
-                        <select name="SpecificService" id="bkService" class="bk-input" required></select>
+                        <select name="Book.ServiceId" id="bkService" class="bk-input" required>
+                            @foreach (var svc in Model.Services.Where(s => s.Category != "Medicine Assistance"))
+                            {
+                                <option value="@svc.ServiceId" data-category="@svc.Category">@svc.ServiceName</option>
+                            }
+                        </select>
                     </div>
 
                     <div class="bk-row">
                         <div class="bk-field">
                             <label for="bkDate">Preferred Date</label>
-                            <input type="date" name="PreferredDate" id="bkDate" class="bk-input" required />
+                            <input type="date"
+                                   name="Book.PreferredDate"
+                                   id="bkDate"
+                                   class="bk-input"
+                                   value="@(Model.Book.PreferredDate == default ? DateTime.Today.ToString("yyyy-MM-dd") : Model.Book.PreferredDate.ToString("yyyy-MM-dd"))"
+                                   required />
                         </div>
                         <div class="bk-field">
                             <label for="bkTime">Preferred Time Slot</label>
-                            <select name="TimeSlot" id="bkTime" class="bk-input" required>
-                                <option value="Morning">Morning (8:00 AM - 11:00 AM)</option>
-                                <option value="Afternoon">Afternoon (1:00 PM - 4:00 PM)</option>
+                            <select name="Book.TimeSlot" id="bkTime" class="bk-input" required>
+                                @foreach (var slot in Model.TimeSlotOptions)
+                                {
+                                    <option value="@slot" selected="@(Model.Book.TimeSlot == slot)">@slot</option>
+                                }
                             </select>
                         </div>
                     </div>
@@ -38,17 +50,17 @@
                     <div class="bk-row">
                         <div class="bk-field">
                             <label for="bkName">Patient Name</label>
-                            <input type="text" id="bkName" class="bk-input" placeholder="Full Name" readonly />
+                            <input type="text" id="bkName" class="bk-input" value="@Model.ResidentName" placeholder="Full Name" readonly />
                         </div>
                         <div class="bk-field">
                             <label for="bkHealthId">Barangay Health ID</label>
-                            <input type="text" id="bkHealthId" class="bk-input" placeholder="#01-1234" readonly />
+                            <input type="text" id="bkHealthId" class="bk-input" value="@Model.BarangayHealthId" placeholder="#01-1234" readonly />
                         </div>
                     </div>
 
                     <div class="bk-field">
                         <label for="bkNotes">Notes / Symptoms (Optional)</label>
-                        <textarea name="Notes" id="bkNotes" class="bk-input" placeholder="Optional"></textarea>
+                        <textarea name="Book.Notes" id="bkNotes" class="bk-input" placeholder="Optional">@Model.Book.Notes</textarea>
                     </div>
                 </div>
 
