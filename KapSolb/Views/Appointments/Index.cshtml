@@ -1,0 +1,115 @@
+﻿@model KapSolb.ViewModels.AppointmentsIndexViewModel
+@{
+    ViewData["Title"] = "Appointments";
+    Layout = "_UserLayout";
+}
+
+<div class="appt-page">
+
+    <div class="appt-header">
+        <h1 class="appt-title">Appointments</h1>
+        <a class="appt-my-btn" href="/Appointments/Mine">My Appointments</a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="mine-alert mine-alert--success">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="mine-alert mine-alert--error">@TempData["Error"]</div>
+    }
+
+    <div class="appt-grid">
+
+        <!-- Check-Ups -->
+        <div class="appt-card appt-card--pink">
+            <h2 class="appt-card-title">Check-Ups &amp; Consultations</h2>
+            <ul class="appt-card-list">
+                <li>General check-up</li>
+                <li>Prenatal care</li>
+                <li>Senior citizen monitoring</li>
+                <li>Dental schedules</li>
+            </ul>
+            <button type="button" class="appt-card-btn appt-btn--pink js-book" data-category="Check-Ups &amp; Consultations">
+                Make Appointment
+            </button>
+        </div>
+
+        <!-- Vaccination -->
+        <div class="appt-card appt-card--yellow">
+            <h2 class="appt-card-title">Vaccination &amp; Immunization</h2>
+            <ul class="appt-card-list">
+                <li>Infant / child vaccine</li>
+                <li>Booster shots</li>
+                <li>Flu / pneumonia shots</li>
+                <li>Anti-rabies (animal bite)</li>
+            </ul>
+            <button type="button" class="appt-card-btn appt-btn--yellow js-book" data-category="Immunization &amp; Vaccination">
+                Make Appointment
+            </button>
+        </div>
+
+        <!-- Maternal & Child -->
+        <div class="appt-card appt-card--yellow">
+            <h2 class="appt-card-title">Maternal &amp; Child Health</h2>
+            <ul class="appt-card-list">
+                <li>Prenatal tracking</li>
+                <li>Family planning counseling</li>
+                <li>Nutrition programs <small>(Operation Timbang)</small></li>
+                <li>Deworming</li>
+            </ul>
+            <button type="button" class="appt-card-btn appt-btn--yellow js-book" data-category="Maternal &amp; Child Health">
+                Make Appointment
+            </button>
+        </div>
+
+        <!-- Disease Screening -->
+        <div class="appt-card appt-card--pink">
+            <h2 class="appt-card-title">Disease Screening &amp; Prevention</h2>
+            <ul class="appt-card-list">
+                <li>Blood pressure / blood sugar monitoring (hypertension &amp; diabetes)</li>
+                <li>TB-DOTS screening</li>
+                <li>Dengue / seasonal diseases</li>
+            </ul>
+            <button type="button" class="appt-card-btn appt-btn--pink js-book" data-category="Disease Screening">
+                Make Appointment
+            </button>
+        </div>
+
+        <!-- Medicine & Assistance -->
+        <div class="appt-card appt-card--pink-dark">
+            <h2 class="appt-card-title">Medicine &amp; Assistance</h2>
+            <ul class="appt-card-list">
+                <li>Free maintenance medicines</li>
+                <li>PhilHealth Konsulta registration</li>
+                <li>Medical certificate / referral requests</li>
+            </ul>
+            <button type="button" class="appt-card-btn appt-btn--light-pink js-request">
+                Request Assistance
+            </button>
+        </div>
+
+        <!-- Directory -->
+        <div class="appt-card appt-card--yellow-dark">
+            <h2 class="appt-card-title">Health Center Schedule &amp; Directory</h2>
+            <ul class="appt-card-list">
+                <li>Clinic hours &amp; doctor-on-duty days</li>
+                <li>Emergency hotlines</li>
+                <li>Barangay Health Worker (BHW) assignments per purok/sitio</li>
+            </ul>
+            <button type="button" class="appt-card-btn appt-btn--cream js-directory">
+                View Directory
+            </button>
+        </div>
+
+    </div>
+</div>
+
+<partial name="_BookModal" model="Model" />
+<partial name="_RequestModal" model="Model" />
+<partial name="_DirectoryModal" />
+
+@section Scripts {
+    <script src="~/js/user-appointments.js" asp-append-version="true"></script>
+}
