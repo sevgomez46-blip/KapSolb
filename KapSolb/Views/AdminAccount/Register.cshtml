@@ -1,0 +1,57 @@
+﻿@model KapSolb.ViewModels.AdminRegisterViewModel
+@{
+    ViewData["Title"] = "Admin Sign Up";
+    Layout = "_AuthLayout";
+    ViewData["AuthHeading"] = "JOIN US!";
+    ViewData["AuthText"] = "Create your admin account to access KapSolb Barangay Healthcare Services.";
+    ViewData["BackUrl"] = Url.Action("Login", "AdminAccount");
+}
+
+<img class="ua-logo-sm" src="~/images/user-auth/kapsolb-logo-big.png" alt="KapSolb!" />
+<span class="ua-pill">No account yet? Let's get you signed up!</span>
+
+<form class="ua-form ua-form-compact" asp-action="Register" method="post">
+    <div asp-validation-summary="ModelOnly" class="ua-error"></div>
+
+    <label asp-for="FirstName" class="ua-label">First Name</label>
+    <input asp-for="FirstName" class="ua-input" placeholder="e.g., Juan" />
+    <span asp-validation-for="FirstName"></span>
+
+    <label asp-for="MiddleName" class="ua-label">Middle Name</label>
+    <input asp-for="MiddleName" class="ua-input" placeholder="Optional" />
+    <span asp-validation-for="MiddleName"></span>
+
+    <label asp-for="LastName" class="ua-label">Last Name</label>
+    <input asp-for="LastName" class="ua-input" placeholder="e.g., Dela Cruz" />
+    <span asp-validation-for="LastName"></span>
+
+    <label asp-for="IdNumber" class="ua-label">ID Number</label>
+    <input asp-for="IdNumber" class="ua-input" placeholder="e.g., 87654321" maxlength="8" inputmode="numeric" />
+    <span asp-validation-for="IdNumber"></span>
+
+    <label asp-for="Email" class="ua-label">E-mail</label>
+    <input asp-for="Email" class="ua-input" placeholder="e.g., juandelacruz@gmail.com" />
+    <span asp-validation-for="Email"></span>
+
+    <label asp-for="ContactNo" class="ua-label">Contact number</label>
+    <input asp-for="ContactNo" class="ua-input" placeholder="e.g., 09123456789" />
+    <span asp-validation-for="ContactNo"></span>
+
+    <label asp-for="Password" class="ua-label">Password</label>
+    <input asp-for="Password" class="ua-input" placeholder="Password" />
+    <span asp-validation-for="Password"></span>
+
+    <label asp-for="ConfirmPassword" class="ua-label">Confirm Password</label>
+    <input asp-for="ConfirmPassword" class="ua-input" placeholder="Re-enter password" />
+    <span asp-validation-for="ConfirmPassword"></span>
+
+    <button type="submit" class="ua-btn ua-btn-red">Create Account</button>
+
+    <div class="ua-links">
+        Already have an account? <a class="ua-link" asp-action="Login">Log In</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

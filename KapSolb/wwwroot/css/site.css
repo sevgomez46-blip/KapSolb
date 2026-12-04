@@ -1,31 +1,271 @@
-html {
-  font-size: 14px;
+/* ===== KapSolb theme (colors taken from the admin Figma) ===== */
+:root {
+    --brown: #3A1F12;
+    --brown-light: #5A3828;
+    --cream: #FDF0CE; /* main page background */
+    --card: #FFF8E7; /* inside cards, sidebar text */
+    --pink: #F4A7B9;
+    --pink-light: #F7B9C4;
+    --yellow: #F2B632;
+    --green: #66A860;
+    --green-light: #CFE8C4;
+    --peach: #F7B58E;
+    --red: #D8393B;
+    --muted: #6B5341; /* small notes */
+    --white: #FFFFFF;
+    --text: #3A1F12;
+    --radius: 16px;
+    --font-main: 'Comic Neue', 'Segoe UI', sans-serif; /* change if Figma uses another font */
 }
 
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
+html, body {
+    margin: 0;
+    font-family: var(--font-main);
+    color: var(--text);
+    background: var(--cream);
 }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+h1, h2, h3 {
+    font-weight: 700;
+    color: var(--brown);
+    margin-top: 0;
 }
 
-html {
-  position: relative;
-  min-height: 100%;
+a {
+    color: inherit;
+    text-decoration: none;
 }
 
-body {
-  margin-bottom: 60px;
+.text-muted-k {
+    color: var(--muted);
+    font-size: .8rem;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+/* ===== Page header (title + date pill) ===== */
+.k-page-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 18px;
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+    .k-page-header h1 {
+        font-size: 2.2rem;
+        margin: 0;
+    }
+
+.k-pill {
+    background: var(--pink);
+    border: 2px solid var(--brown);
+    border-radius: 999px;
+    padding: 2px 14px;
+    font-size: .95rem;
+}
+
+/* ===== Buttons ===== */
+.k-btn {
+    display: inline-block;
+    border: 2px solid var(--brown);
+    border-radius: 999px;
+    padding: 8px 22px;
+    font-family: var(--font-main);
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+    box-shadow: 0 3px 0 var(--brown);
+    transition: transform .1s;
+}
+
+    .k-btn:active {
+        transform: translateY(2px);
+        box-shadow: 0 1px 0 var(--brown);
+    }
+
+.k-btn-block {
+    display: block;
+    width: 100%;
+}
+
+.k-btn-sm {
+    padding: 2px 12px;
+    font-size: .75rem;
+    font-weight: 400;
+    box-shadow: none;
+    border-width: 1.5px;
+}
+
+.k-btn-primary {
+    background: var(--brown);
+    color: var(--card);
+}
+
+.k-btn-yellow {
+    background: var(--yellow);
+    color: var(--brown);
+}
+
+.k-btn-pink {
+    background: var(--pink);
+    color: var(--brown);
+}
+
+.k-btn-approve {
+    background: var(--green);
+    color: var(--white);
+}
+
+.k-btn-reschedule {
+    background: var(--yellow);
+    color: var(--brown);
+}
+
+.k-btn-cancel {
+    background: var(--red);
+    color: var(--white);
+}
+
+.k-btn-view {
+    background: var(--pink);
+    color: var(--brown);
+}
+
+/* ===== Cards ===== */
+.k-card {
+    background: var(--card);
+    border: 2px solid var(--brown);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+}
+
+.k-card-title {
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin: 0 0 12px;
+}
+
+.k-item { /* appointment rows inside a card */
+    background: var(--card);
+    border: 2px solid var(--brown);
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-bottom: 10px;
+}
+
+/* ===== Stat cards (top 4 boxes) ===== */
+.stat-card {
+    border: 2px solid var(--brown);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    min-height: 120px;
+}
+
+    .stat-card .stat-label {
+        font-size: .9rem;
+        margin: 0;
+    }
+
+    .stat-card .stat-number {
+        font-size: 2.6rem;
+        font-weight: 700;
+        margin: 4px 0 2px;
+        line-height: 1;
+    }
+
+    .stat-card .stat-note {
+        font-size: .75rem;
+        color: var(--muted);
+        margin: 0;
+    }
+
+.stat-pink {
+    background: var(--pink);
+}
+
+.stat-yellow {
+    background: var(--yellow);
+}
+
+.stat-green {
+    background: var(--green-light);
+}
+
+.stat-peach {
+    background: var(--peach);
+}
+
+/* ===== Status badges ===== */
+.k-badge {
+    display: inline-block;
+    border: 1.5px solid var(--brown);
+    border-radius: 999px;
+    padding: 1px 12px;
+    font-size: .7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.badge-pending {
+    background: var(--yellow);
+    color: var(--brown);
+}
+
+.badge-confirmed {
+    background: var(--green);
+    color: var(--white);
+}
+
+.badge-completed {
+    background: var(--green-light);
+    color: var(--brown);
+}
+
+.badge-cancelled {
+    background: var(--red);
+    color: var(--white);
+}
+
+.badge-instock {
+    background: var(--green-light);
+    color: var(--brown);
+}
+
+.badge-low {
+    background: var(--yellow);
+    color: var(--brown);
+}
+
+.badge-critical {
+    background: var(--red);
+    color: var(--white);
+}
+
+/* ===== Form inputs ===== */
+.k-input, .k-select, .k-textarea {
+    width: 100%;
+    border: 2px solid var(--brown);
+    border-radius: 999px;
+    padding: 8px 16px;
+    font-family: var(--font-main);
+    background: var(--white);
+    color: var(--text);
+}
+
+.k-textarea {
+    border-radius: 14px;
+    min-height: 90px;
+}
+
+    .k-input:focus, .k-select:focus, .k-textarea:focus {
+        outline: 3px solid var(--pink);
+    }
+
+.k-label {
+    font-weight: 700;
+    margin-bottom: 4px;
+    display: block;
+}
+
+.field-validation-error, .text-danger {
+    color: var(--red);
+    font-size: .85rem;
 }
