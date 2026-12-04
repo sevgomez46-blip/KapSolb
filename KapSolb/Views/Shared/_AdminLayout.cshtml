@@ -1,0 +1,90 @@
+﻿@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    string Active(string name) => currentController == name ? "active" : "";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - KapSolb Admin</title>
+    <link rel="icon" href="~/favicon.ico" />
+
+    <!-- Font (change "Comic+Neue" if Figma uses another font) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet" />
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="admin-body">
+    <div class="admin-shell">
+
+        <!-- ================= SIDEBAR ================= -->
+        <aside class="admin-sidebar">
+
+            <!-- Logo -->
+            <a class="admin-logo" asp-controller="Admin" asp-action="Dashboard">
+                <img src="~/images/logo.png" alt="KapSolb" />
+            </a>
+
+            <!-- Menu -->
+            <nav class="admin-nav">
+                <a class="admin-nav-link @Active("Admin")" asp-controller="Admin" asp-action="Dashboard">
+                    <img src="~/images/icons/dashboard.png" alt="" />
+                    <span>Dashboard</span>
+                </a>
+                <a class="admin-nav-link @Active("Announcement")" asp-controller="Announcement" asp-action="Index">
+                    <img src="~/images/icons/announcements.png" alt="" />
+                    <span>Announcements / Advisories</span>
+                </a>
+                <a class="admin-nav-link @Active("Doctor")" asp-controller="Doctor" asp-action="Index">
+                    <img src="~/images/icons/doctors.png" alt="" />
+                    <span>Doctors Availability</span>
+                </a>
+                <a class="admin-nav-link @Active("AdminAppointment")" asp-controller="AdminAppointment" asp-action="Index">
+                    <img src="~/images/icons/appointments.png" alt="" />
+                    <span>Appointments</span>
+                </a>
+                <a class="admin-nav-link @Active("Stock")" asp-controller="Stock" asp-action="Index">
+                    <img src="~/images/icons/stocks.png" alt="" />
+                    <span>Stocks</span>
+                </a>
+                <a class="admin-nav-link @Active("Statistics")" asp-controller="Statistics" asp-action="Index">
+                    <img src="~/images/icons/statistics.png" alt="" />
+                    <span>Statistics</span>
+                </a>
+            </nav>
+
+            <!-- Bottom: theme toggle, mascot, log out -->
+            <div class="admin-sidebar-bottom">
+                <hr />
+                <div class="admin-sidebar-tools">
+                    <button type="button" class="theme-toggle" id="themeToggle" title="Light / Dark mode">
+                        <img src="~/images/icons/sun.png" alt="Theme" />
+                    </button>
+                    <img class="admin-avatar" src="~/images/mascot/mascot-avatar.png" alt="" />
+                </div>
+                <button type="button" class="btn-logout" data-bs-toggle="modal" data-bs-target="#logoutModal">Log out</button>
+            </div>
+        </aside>
+
+        <!-- ================= PAGE CONTENT ================= -->
+        <main class="admin-main">
+            @RenderBody()
+        </main>
+    </div>
+
+    <!-- Logout Confirm pop-up -->
+    <partial name="~/Views/Shared/Modals/_LogoutModal.cshtml" />
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/admin.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

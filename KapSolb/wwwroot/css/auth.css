@@ -1,0 +1,56 @@
+﻿/* ===== Admin Log In / Sign Up / Forgot / Reset (new Figma design) =====
+   Uses user-auth.css (same layout as the resident pages) + these brown-side changes.
+   The old card design (blobs, pills, auth-card) is no longer used. */
+
+.ua-admin .ua-right {
+    background: #6B3F22;
+    color: #F5EDE4;
+}
+
+.ua-admin .ua-label {
+    color: #F5EDE4;
+}
+
+.ua-admin .ua-input {
+    border: 2px solid #111;
+    box-shadow: 4px 4px 0 #111;
+}
+
+.ua-admin .ua-btn {
+    border: 2px solid #111;
+    box-shadow: 5px 5px 0 #111;
+}
+
+.ua-admin .ua-btn-pink {
+    background: #F7C6D3;
+    color: #1E1E1E;
+}
+
+.ua-admin .ua-title {
+    color: #F7C6D3;
+}
+
+.ua-admin .ua-lead,
+.ua-admin .ua-links,
+.ua-admin .ua-small {
+    color: #F5EDE4;
+}
+
+.ua-admin .ua-link,
+.ua-admin .ua-link:hover {
+    color: #FFD452;
+}
+
+.ua-admin .ua-pill {
+    color: #1E1E1E;
+    border-color: #111;
+}
+
+.ua-admin .ua-right .field-validation-error {
+    color: #FFB4B4;
+}
+
+/* Brown behind the see-through strip of auth-left.png, so there's no white gap next to the mascot */
+.ua-admin .ua-left {
+    background-color: #6B3F22;
+}

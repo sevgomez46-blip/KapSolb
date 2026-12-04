@@ -1,0 +1,157 @@
+﻿.admin-body {
+    background: var(--brown);
+}
+
+.admin-shell {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* ----- Sidebar ----- */
+.admin-sidebar {
+    width: 250px;
+    flex-shrink: 0;
+    background: var(--brown);
+    color: var(--card);
+    display: flex;
+    flex-direction: column;
+    padding: 20px 16px;
+}
+
+.admin-logo img {
+    width: 140px;
+    display: block;
+    margin: 0 auto 24px;
+}
+
+.admin-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.admin-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    border-radius: 999px;
+    color: var(--card);
+    font-size: 1rem;
+    border: 2px solid transparent;
+}
+
+    .admin-nav-link img {
+        width: 20px;
+        height: 20px;
+    }
+
+    .admin-nav-link:hover {
+        background: var(--brown-light);
+        color: var(--card);
+    }
+
+    .admin-nav-link.active {
+        background: var(--pink);
+        color: var(--brown);
+        border-color: var(--card);
+    }
+
+        .admin-nav-link.active img {
+            filter: brightness(0.2);
+        }
+/* dark icon on pink, like Figma */
+
+.admin-sidebar-bottom {
+    margin-top: auto;
+}
+
+    .admin-sidebar-bottom hr {
+        border: 0;
+        border-top: 1.5px solid var(--card);
+        opacity: .8;
+    }
+
+.admin-sidebar-tools {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 10px 4px 14px;
+}
+
+.theme-toggle {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+}
+
+    .theme-toggle img {
+        width: 24px;
+    }
+
+.admin-avatar {
+    width: 50px;
+}
+
+.btn-logout {
+    width: 100%;
+    background: transparent;
+    color: var(--card);
+    border: 2px solid var(--card);
+    border-radius: 999px;
+    padding: 9px;
+    font-family: var(--font-main);
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+    .btn-logout:hover {
+        background: var(--brown-light);
+    }
+
+/* ----- Main area (cream panel) ----- */
+.admin-main {
+    flex: 1;
+    margin: 12px 12px 12px 0;
+    background: var(--cream);
+    border-radius: 24px;
+    padding: 24px 28px;
+    position: relative;
+    overflow: hidden;
+}
+/* ===== Logout Confirm pop-up ===== */
+.k-modal-dialog {
+    max-width: 380px;
+}
+
+.k-modal {
+    background: var(--card);
+    border: 3px solid var(--yellow);
+    border-radius: 16px;
+    padding: 18px 22px;
+    color: var(--brown);
+}
+
+    .k-modal h2 {
+        font-size: 1.6rem;
+        font-weight: 700;
+        margin: 0 0 6px;
+        color: var(--brown);
+    }
+
+    .k-modal p {
+        font-size: 1rem;
+        margin: 0 0 16px;
+        color: var(--brown);
+    }
+
+.k-modal-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+    .k-modal-actions form {
+        margin: 0;
+    }
