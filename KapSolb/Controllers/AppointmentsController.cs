@@ -1,41 +1,83 @@
 ﻿using System.Security.Claims;
-using KapSolb.Services;          // ← change if AuthenticationService is in another namespace
+using KapSolb.Data;
+using KapSolb.Models;
+using KapSolb.Models.Enums;
+using KapSolb.Services;
 using KapSolb.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace KapSolb.Controllers
 {
     [Authorize(AuthenticationSchemes = AuthenticationService.UserScheme)]
     public class AppointmentsController : Controller
     {
+        private readonly ApplicationDbContext _db;
+
+        public AppointmentsController(ApplicationDbContext db)
+        {
+            _db = db;
+        }
+
         private int CurrentUserId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
         private string CurrentName => User.FindFirstValue(ClaimTypes.Name) ?? "";
         private string CurrentHealthId => User.FindFirstValue("HealthId") ?? "";
 
         // GET /Appointments
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
-            var book = new BookAppointmentViewModel { PreferredDate = DateTime.Today };
-            var request = new RequestAssistanceViewModel { PreferredClaimDate = DateTime.Today };
-            return View(BuildIndex(book, request));
+            var book = new BookAppointmentViewModel();
+            book.PreferredDate = DateTime.Today;
+
+            var request = new RequestAssistanceViewModel();
+            request.PreferredClaimDate = DateTime.Today;
+
+            var vm = await BuildIndexAsync(book, request);
+            return View(vm);
         }
 
         // POST /Appointments/Book
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Book([Bind(Prefix = "Book")] BookAppointmentViewModel model)
+        public async Task<IActionResult> Book([Bind(Prefix = "Book")] BookAppointmentViewModel model)
         {
-            var index = BuildIndex(model, null);
+            int userId = CurrentUserId;
+            var index = await BuildIndexAsync(model, null);
 
             if (model.PreferredDate.Date < DateTime.Today)
-                ModelState.AddModelError("Book.PreferredDate", "Preferred date cannot be in the past.");
+            {
+                ModelState.AddModelError("Book.PreferredDate", "Date cannot be in the past.");
+            }
 
             if (!index.TimeSlotOptions.Contains(model.TimeSlot))
+            {
                 ModelState.AddModelError("Book.TimeSlot", "Please choose a valid time slot.");
+            }
 
             if (!index.Services.Any(s => s.ServiceId == model.ServiceId))
+            {
                 ModelState.AddModelError("Book.ServiceId", "Please choose a valid service.");
+            }
+
+            // Only one active booking per service + date + time slot
+            DateTime day = model.PreferredDate.Date;
+            DateTime nextDay = day.AddDays(1);
+
+            bool alreadyBooked = await _db.Appointments.AnyAsync(a =>
+                a.UserId == userId &&
+                a.ServiceId == model.ServiceId &&
+                a.AppointmentDate >= day &&
+                a.AppointmentDate < nextDay &&
+                a.TimeSlot == model.TimeSlot &&
+                (a.Status == AppointmentStatus.Pending ||
+                 a.Status == AppointmentStatus.Confirmed ||
+                 a.Status == AppointmentStatus.Rescheduled));
+
+            if (alreadyBooked)
+            {
+                ModelState.AddModelError("Book.TimeSlot", "You already booked this service for that slot.");
+            }
 
             if (!ModelState.IsValid)
             {
@@ -43,58 +85,163 @@ namespace KapSolb.Controllers
                 return View("Index", index);
             }
 
-            // TODO (service): save to database, generate APT code
-            TempData["Success"] = "Appointment booked! Reference: APT-2026-015";
+            var user = await _db.Users.FindAsync(userId);
+            if (user == null) return RedirectToAction("Login", "Account");
+
+            string patientName = (user.FirstName + " " + user.LastName).Trim();
+            if (patientName.Length > 100) patientName = patientName.Substring(0, 100);
+
+            var appt = new Appointment();
+            appt.UserId = userId;
+            appt.PatientName = patientName;
+            appt.ContactNo = user.ContactNo;
+            appt.ServiceId = model.ServiceId;
+            appt.AppointmentDate = day;
+            appt.TimeSlot = model.TimeSlot;
+            appt.Status = AppointmentStatus.Pending;
+
+            if (!string.IsNullOrWhiteSpace(model.Notes))
+            {
+                appt.Notes = model.Notes.Trim();
+            }
+
+            // Unique temporary code (Code must be unique); replaced right after saving
+            appt.Code = Guid.NewGuid().ToString("N").Substring(0, 20);
+
+            _db.Appointments.Add(appt);
+            await _db.SaveChangesAsync();
+
+            appt.Code = $"APT-{DateTime.Now.Year}-{appt.AppointmentId:D3}";
+            await _db.SaveChangesAsync();
+
+            TempData["Success"] = $"Appointment booked! Reference: {appt.Code}";
             return RedirectToAction(nameof(Mine));
         }
-
-        // GET /Appointments/Mine
-        public IActionResult Mine()
+        // GET /Appointments/Mine  (real appointments + requests, newest first)
+        public async Task<IActionResult> Mine()
         {
-            var items = SampleItems().OrderByDescending(i => i.Date).ToList();
-            return View(items);
+            int userId = CurrentUserId;
+
+            var appointments = await _db.Appointments
+                .Include(a => a.Service)
+                .Where(a => a.UserId == userId)
+                .ToListAsync();
+
+            var requests = await _db.AssistanceRequests
+                .Include(r => r.Service)
+                .Where(r => r.UserId == userId)
+                .ToListAsync();
+
+            var items = new List<MyAppointmentItemViewModel>();
+
+            foreach (var a in appointments)
+            {
+                var item = new MyAppointmentItemViewModel();
+                item.Id = a.AppointmentId;
+                item.IsRequest = false;
+                item.Code = a.Code;
+                item.Title = ServiceTitle(a.Service);
+                item.Date = a.AppointmentDate;
+                item.TimeOrPlace = a.TimeSlot;
+                item.Summary = a.Notes;
+                item.Status = a.Status.ToString();
+                item.CanCancel = CanCancel(a.Status);
+                item.CanDelete = CanDelete(a.Status);
+                items.Add(item);
+            }
+
+            foreach (var r in requests)
+            {
+                var item = new MyAppointmentItemViewModel();
+                item.Id = r.RequestId;
+                item.IsRequest = true;
+                item.Code = r.Code;
+                item.Title = ServiceTitle(r.Service);
+                item.Date = r.ClaimDate;
+                item.TimeOrPlace = r.ClaimMethod;
+                item.Summary = r.Details;
+                item.Status = RequestStatusText(r.Status);
+                item.CanCancel = r.Status == RequestStatus.Pending;
+                item.CanDelete = false;
+                items.Add(item);
+            }
+
+            var sorted = items.OrderByDescending(i => i.Date).ToList();
+            return View(sorted);
         }
 
         // GET /Appointments/Details/5
-        public IActionResult Details(int id)
+        public async Task<IActionResult> Details(int id)
         {
-            // TODO (service): load from DB; if null or record.UserId != CurrentUserId → NotFound()
-            var item = SampleItems().FirstOrDefault(i => i.Id == id && !i.IsRequest);
-            if (item == null) return NotFound();
+            int userId = CurrentUserId;
 
-            var parts = item.Title.Split(": ");   // sample-data shortcut only
-            var vm = new AppointmentDetailsViewModel
-            {
-                Code = item.Code,
-                ServiceCategory = parts[0],
-                SpecificService = parts.Length > 1 ? parts[1] : "",
-                Name = CurrentName,
-                BarangayHealthId = CurrentHealthId,
-                Date = item.Date,
-                TimeSlot = item.TimeOrPlace,
-                Details = item.Summary,
-                Status = item.Status
-            };
+            var a = await _db.Appointments
+                .Include(x => x.Service)
+                .FirstOrDefaultAsync(x => x.AppointmentId == id && x.UserId == userId);
+
+            if (a == null) return NotFound();
+
+            var vm = new AppointmentDetailsViewModel();
+            vm.Code = a.Code;
+            vm.ServiceCategory = a.Service?.Category ?? "";
+            vm.SpecificService = a.Service?.ServiceName ?? "";
+            vm.Name = a.PatientName;
+            vm.BarangayHealthId = CurrentHealthId;
+            vm.Date = a.AppointmentDate;
+            vm.TimeSlot = a.TimeSlot;
+            vm.Details = a.Notes;
+            vm.Status = a.Status.ToString();
+
             return PartialView("_AppointmentDetails", vm);
         }
 
         // POST /Appointments/Cancel/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Cancel(int id)
+        public async Task<IActionResult> Cancel(int id)
         {
-            // TODO (service): owner check + only Pending/Confirmed/Rescheduled
-            TempData["Success"] = $"Appointment APT-2026-{id:D3} has been cancelled.";
+            int userId = CurrentUserId;
+
+            var a = await _db.Appointments
+                .FirstOrDefaultAsync(x => x.AppointmentId == id && x.UserId == userId);
+
+            if (a == null) return NotFound();
+
+            if (!CanCancel(a.Status))
+            {
+                TempData["Error"] = "This appointment can no longer be cancelled.";
+                return RedirectToAction(nameof(Mine));
+            }
+
+            a.Status = AppointmentStatus.Cancelled;
+            await _db.SaveChangesAsync();
+
+            TempData["Success"] = $"Appointment {a.Code} has been cancelled.";
             return RedirectToAction(nameof(Mine));
         }
 
         // POST /Appointments/Delete/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Delete(int id)
+        public async Task<IActionResult> Delete(int id)
         {
-            // TODO (service): owner check + only Completed/Cancelled
-            TempData["Success"] = $"Appointment APT-2026-{id:D3} was removed from your history.";
+            int userId = CurrentUserId;
+
+            var a = await _db.Appointments
+                .FirstOrDefaultAsync(x => x.AppointmentId == id && x.UserId == userId);
+
+            if (a == null) return NotFound();
+
+            if (!CanDelete(a.Status))
+            {
+                TempData["Error"] = "Only completed or cancelled appointments can be deleted.";
+                return RedirectToAction(nameof(Mine));
+            }
+
+            _db.Appointments.Remove(a);
+            await _db.SaveChangesAsync();
+
+            TempData["Success"] = $"Appointment {a.Code} was removed from your history.";
             return RedirectToAction(nameof(Mine));
         }
 
@@ -102,31 +249,18 @@ namespace KapSolb.Controllers
         public IActionResult Directory()
         {
             // TODO: read from the Doctors table (read-only)
-            var vm = new DirectoryViewModel
-            {
-                Doctors =
-                {
-                    ("Dr. Maria Santos", "General Medicine", "Mon, Wed, Fri"),
-                    ("Dr. Jose Reyes", "Pediatrics", "Tue, Thu"),
-                    ("Dr. Liza Cruz", "OB-GYN", "Sat")
-                },
-                Hotlines =
-                {
-                    ("Emergency", "911"),
-                    ("Barangay Health Center", "(sample) 0912-345-6789")
-                },
-                BhwAssignments =
-                {
-                    ("Purok 1", "Ana Dela Cruz"),
-                    ("Purok 2", "Ben Villanueva")
-                }
-            };
+            var vm = new DirectoryViewModel();
+            vm.Doctors.Add(("Dr. Maria Santos", "General Medicine", "Mon, Wed, Fri"));
+            vm.Doctors.Add(("Dr. Jose Reyes", "Pediatrics", "Tue, Thu"));
+            vm.Hotlines.Add(("Emergency", "911"));
+            vm.BhwAssignments.Add(("Purok 1", "Ana Dela Cruz"));
             return PartialView("_Directory", vm);
         }
 
         // ---------- helpers ----------
 
-        private AppointmentsIndexViewModel BuildIndex(BookAppointmentViewModel? book, RequestAssistanceViewModel? request)
+        private async Task<AppointmentsIndexViewModel> BuildIndexAsync(
+            BookAppointmentViewModel? book, RequestAssistanceViewModel? request)
         {
             book ??= new BookAppointmentViewModel();
             request ??= new RequestAssistanceViewModel();
@@ -137,46 +271,57 @@ namespace KapSolb.Controllers
             request.ResidentName = CurrentName;
             request.BarangayHealthId = CurrentHealthId;
 
-            return new AppointmentsIndexViewModel
-            {
-                Book = book,
-                Request = request,
-                ResidentName = CurrentName,
-                BarangayHealthId = CurrentHealthId,
-                Services = SampleServices()   // TODO (service): load from the Services table
-            };
+            var allServices = await _db.Services
+                .OrderBy(s => s.Category)
+                .ThenBy(s => s.ServiceId)
+                .Select(s => new ServiceOptionViewModel
+                {
+                    ServiceId = s.ServiceId,
+                    Category = s.Category,
+                    ServiceName = s.ServiceName
+                })
+                .ToListAsync();
+
+            var vm = new AppointmentsIndexViewModel();
+            vm.Book = book;
+            vm.Request = request;
+            vm.ResidentName = CurrentName;
+            vm.BarangayHealthId = CurrentHealthId;
+
+            vm.Services = allServices
+                .Where(s => s.Category != ServiceSeeder.AssistanceCategory)
+                .ToList();
+
+            vm.AssistanceServices = allServices
+                .Where(s => s.Category == ServiceSeeder.AssistanceCategory)
+                .ToList();
+
+            return vm;
         }
 
-        private static List<ServiceOptionViewModel> SampleServices() => new()
+        private static string ServiceTitle(Service? service)
         {
-            new() { ServiceId = 1,  Category = "Check-Ups & Consultations", ServiceName = "General Check-Up" },
-            new() { ServiceId = 2,  Category = "Check-Ups & Consultations", ServiceName = "Senior Citizen Monitoring" },
-            new() { ServiceId = 3,  Category = "Maternal & Child Health",   ServiceName = "Prenatal Tracking" },
-            new() { ServiceId = 4,  Category = "Maternal & Child Health",   ServiceName = "Deworming" },
-            new() { ServiceId = 5,  Category = "Immunization & Vaccination", ServiceName = "Flu / Pneumonia Shot" },
-            new() { ServiceId = 6,  Category = "Disease Screening",         ServiceName = "BP / Blood Sugar Monitoring" },
-            new() { ServiceId = 7,  Category = "Medicine Assistance",       ServiceName = "Free Maintenance Medicines" },
-            new() { ServiceId = 8,  Category = "Medicine Assistance",       ServiceName = "PhilHealth Konsulta Registration" }
-        };
+            if (service == null) return "";
+            return service.Category + ": " + service.ServiceName;
+        }
 
-        // Covers every status + button combination so Merry can style them all
-        private static List<MyAppointmentItemViewModel> SampleItems() => new()
+        private static bool CanCancel(AppointmentStatus status)
         {
-            new() { Id = 14, Code = "APT-2026-014", Title = "Check-Ups & Consultations: General Check-Up",
-                    Date = DateTime.Today.AddDays(3), TimeOrPlace = "Morning (8:00 AM - 11:00 AM)",
-                    Summary = "Mild fever and cough for 3 days", Status = "Pending", CanCancel = true },
-            new() { Id = 11, Code = "APT-2026-011", Title = "Immunization & Vaccination: Flu / Pneumonia Shot",
-                    Date = DateTime.Today.AddDays(7), TimeOrPlace = "Afternoon (1:00 PM - 4:00 PM)",
-                    Status = "Rescheduled", CanCancel = true },
-            new() { Id = 8, IsRequest = true, Code = "REQ-2026-008", Title = "Medicine Assistance: Free Maintenance Medicines",
-                    Date = DateTime.Today.AddDays(1), TimeOrPlace = "Barangay Health Center",
-                    Summary = "Losartan 50mg x30, Metformin 500mg x60", Status = "Ready for Pickup" },
-            new() { Id = 9, Code = "APT-2026-009", Title = "Disease Screening: BP / Blood Sugar Monitoring",
-                    Date = DateTime.Today.AddDays(-10), TimeOrPlace = "Morning (8:00 AM - 11:00 AM)",
-                    Status = "Completed", CanDelete = true },
-            new() { Id = 5, Code = "APT-2026-005", Title = "Maternal & Child Health: Deworming",
-                    Date = DateTime.Today.AddDays(-20), TimeOrPlace = "Afternoon (1:00 PM - 4:00 PM)",
-                    Status = "Cancelled", CanDelete = true }
-        };
+            return status == AppointmentStatus.Pending
+                || status == AppointmentStatus.Confirmed
+                || status == AppointmentStatus.Rescheduled;
+        }
+
+        private static bool CanDelete(AppointmentStatus status)
+        {
+            return status == AppointmentStatus.Completed
+                || status == AppointmentStatus.Cancelled;
+        }
+
+        private static string RequestStatusText(RequestStatus status)
+        {
+            if (status == RequestStatus.ReadyForPickup) return "Ready for Pickup";
+            return status.ToString();
+        }
     }
 }
