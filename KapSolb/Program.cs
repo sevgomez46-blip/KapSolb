@@ -47,6 +47,7 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
     db.Database.Migrate();
     DbInitializer.Seed(db);
+    ServiceSeeder.EnsureServices(db);   // NEW: adds missing Figma services
 }
 
 if (!app.Environment.IsDevelopment())
