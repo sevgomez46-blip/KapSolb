@@ -1,6 +1,11 @@
 ﻿@{
-    var currentController = ViewContext.RouteData.Values["Controller"]?.ToString() ?? "";
-    var currentAction = ViewContext.RouteData.Values["Action"]?.ToString() ?? "";
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+    string Active(string controller, string? action = null) =>
+        currentController == controller && (action == null || currentAction == action) ? "active" : "";
+
+    // The red dot shows when a controller sets ViewData["HasUnreadNotifications"] = true
+    var hasUnread = ViewData["HasUnreadNotifications"] as bool? ?? false;
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -8,83 +13,80 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - KapSolb</title>
+    <link rel="icon" href="~/favicon.ico" />
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+    <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet" />
+
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/health-tracker.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/user.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
 </head>
-<body class="ks-shell-body">
-    <div class="ks-app-shell">
-        <aside class="ks-sidebar" id="ksSidebar">
-            <div class="ks-sidebar-blob" aria-hidden="true"></div>
+<body class="user-body">
+    <div class="user-shell">
 
-            <div class="ks-sidebar-top">
-                <a class="ks-brand" asp-controller="Home" asp-action="Index">
-                    <img src="~/images/mascot/kapsolb-logo.png"
-                         alt="KapSolb!"
-                         class="ks-brand-img" />
+        <!-- ================= SIDEBAR ================= -->
+        <aside class="user-sidebar">
+            <a class="user-logo" asp-controller="User" asp-action="Dashboard">
+                <img src="~/images/logo.png" alt="KapSolb" />
+            </a>
+
+            <nav class="user-nav">
+                <a class="user-nav-link @Active("User", "Dashboard")" asp-controller="User" asp-action="Dashboard">Dashboard</a>
+                <a class="user-nav-link @Active("HealthTracker")" asp-controller="HealthTracker" asp-action="Bmi">Health Tracker</a>
+                <a class="user-nav-link @Active("Trivia")" asp-controller="Trivia" asp-action="Index">Trivia Game</a>
+                <a class="user-nav-link @Active("Appointments")" asp-controller="Appointments" asp-action="Index">Appointments</a>
+                <a class="user-nav-link @Active("Notification")" asp-controller="Notification" asp-action="Index">
+                    Notifications
+                    @if (hasUnread)
+                    {
+                        <span class="notif-dot"></span>
+                    }
                 </a>
+            </nav>
 
-                <nav class="ks-nav" aria-label="Main Navigation">
-                    <a class="ks-nav-link @(currentController == "Home" ? "is-active" : "")"
-                       asp-controller="Home" asp-action="Index">Dashboard</a>
-
-                    <div class="ks-nav-group">
-                        <button type="button"
-                                class="ks-nav-link ks-nav-toggle @(currentController == "HealthTracker" ? "is-active" : "")"
-                                id="htMenuToggle"
-                                aria-expanded="false"
-                                aria-controls="htSubmenu">
-                            Health Tracker
-                        </button>
-
-                        <div class="ks-ht-popover" id="htSubmenu" hidden>
-                            <a class="ks-ht-pop-btn @(currentAction == "Bmi" ? "is-current" : "")"
-                               asp-controller="HealthTracker" asp-action="Bmi">
-                                BMI Calculator
-                            </a>
-                            <a class="ks-ht-pop-btn @(currentAction == "CalorieIntake" ? "is-current" : "")"
-                               asp-controller="HealthTracker" asp-action="CalorieIntake">
-                                Calories Intake Calculator
-                            </a>
-                        </div>
-                    </div>
-
-                    <a class="ks-nav-link" href="#">Trivia Game</a>
-                    <a class="ks-nav-link" href="#">Appointments</a>
-                    <a class="ks-nav-link" href="#">
-                        Notifications<span class="ks-notif-dot" aria-hidden="true"></span>
+            <div class="user-sidebar-bottom">
+                <div class="user-sidebar-tools">
+                    <a asp-controller="User" asp-action="Profile" title="My Profile">
+                        <img class="user-avatar" src="~/images/mascot/mascot-avatar.png" alt="Profile" />
                     </a>
-                </nav>
-            </div>
-
-            <div class="ks-sidebar-bottom">
-                <div class="ks-profile-row">
-                    <div class="ks-avatar-circle" title="Resident Profile">
-                        <img src="~/images/health tracker/default profile.png"
-                             alt="User Profile"
-                             class="ks-avatar-img" />
-                    </div>
-
-                    <a class="ks-gear-btn" href="#" title="Account Settings" aria-label="Account Settings">
-                        <img src="~/images/health tracker/settings icon.png"
-                             alt="Settings"
-                             class="ks-gear-img" />
+                    <a class="user-settings" asp-controller="User" asp-action="Settings" title="Settings">
+                        <img src="~/images/icons/settings.png" alt="Settings" />
                     </a>
                 </div>
-
-                <a class="ks-logout-btn" asp-controller="Home" asp-action="Index">Log out</a>
+                <button type="button" class="btn-user-logout" data-bs-toggle="modal" data-bs-target="#userLogoutModal">Log out</button>
             </div>
         </aside>
 
-        <main class="ks-main-area" role="main">
-            @RenderBody()
+        <!-- ================= PAGE CONTENT ================= -->
+        <main class="user-main">
+            <div class="user-content">
+                @RenderBody()
+            </div>
         </main>
     </div>
 
+    <!-- ================= LOGOUT CONFIRM (Figma: logout) ================= -->
+    <div class="modal fade ul-modal" id="userLogoutModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <p>Are you sure you want to<br />Log Out?</p>
+                <div class="ul-modal-actions">
+                    <form asp-controller="Account" asp-action="Logout" method="post">
+                        <button type="submit" class="ul-btn ul-btn-yes">Yes</button>
+                    </form>
+                    <button type="button" class="ul-btn ul-btn-no" data-bs-dismiss="modal">No</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/health-tracker.js" asp-append-version="true"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/user.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

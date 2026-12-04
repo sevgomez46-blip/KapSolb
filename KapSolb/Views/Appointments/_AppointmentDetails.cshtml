@@ -1,0 +1,62 @@
+﻿@model KapSolb.ViewModels.AppointmentDetailsViewModel
+
+@{
+    var statusClass = Model.Status switch
+    {
+        "Pending" => "mine-status--pending",
+        "Confirmed" => "mine-status--confirmed",
+        "Rescheduled" => "mine-status--rescheduled",
+        "Approved" => "mine-status--approved",
+        "Ready for Pickup" => "mine-status--ready",
+        "Completed" => "mine-status--completed",
+        "Cancelled" => "mine-status--cancelled",
+        _ => "mine-status--pending"
+    };
+}
+
+<div class="details-card">
+    <div class="details-top">
+        <span class="mine-code">#@Model.Code</span>
+        <span class="mine-status @statusClass">@Model.Status</span>
+    </div>
+
+    <div class="details-grid">
+        <div class="details-row">
+            <span class="details-label">Category</span>
+            <span class="details-value">@Model.ServiceCategory</span>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(Model.SpecificService))
+        {
+            <div class="details-row">
+                <span class="details-label">Service</span>
+                <span class="details-value">@Model.SpecificService</span>
+            </div>
+        }
+
+        <div class="details-row">
+            <span class="details-label">Date</span>
+            <span class="details-value">@Model.Date.ToString("MMMM dd, yyyy")</span>
+        </div>
+
+        <div class="details-row">
+            <span class="details-label">Time / Pickup</span>
+            <span class="details-value">@Model.TimeSlot</span>
+        </div>
+
+        <div class="details-row">
+            <span class="details-label">Resident Name</span>
+            <span class="details-value">@(string.IsNullOrWhiteSpace(Model.Name) ? "Resident" : Model.Name)</span>
+        </div>
+
+        <div class="details-row">
+            <span class="details-label">Barangay Health ID</span>
+            <span class="details-value">@(string.IsNullOrWhiteSpace(Model.BarangayHealthId) ? "—" : Model.BarangayHealthId)</span>
+        </div>
+    </div>
+
+    <div class="details-notes">
+        <span class="details-label">Notes / Request Details</span>
+        <p class="details-notes-box">@(string.IsNullOrWhiteSpace(Model.Details) ? "No additional notes provided." : Model.Details)</p>
+    </div>
+</div>
