@@ -548,3 +548,167 @@
     }
 }
 
+/* ---- Booking modal ---- */
+.bk-modal .modal-content {
+    background: var(--u-yellow);
+    border: 4px solid var(--u-brown);
+    border-radius: 20px;
+    box-shadow: 8px 8px 0 var(--u-brown);
+    overflow: hidden;
+    color: var(--u-brown);
+}
+
+.bk-header {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: var(--u-pink-blob);
+    border-bottom: 4px solid var(--u-brown);
+    padding: 12px 72px;
+}
+
+    .bk-header h2 {
+        margin: 0;
+        font-size: 2.4rem;
+        font-weight: 700;
+    }
+
+.bk-close {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--u-red);
+    color: var(--u-brown);
+    border: 3px solid var(--u-brown);
+    box-shadow: 3px 3px 0 var(--u-brown);
+    font-size: 2.2rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.bk-body {
+    padding: 16px 28px 0;
+}
+
+.bk-row {
+    display: flex;
+    gap: 20px;
+}
+
+.bk-field {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 12px;
+}
+
+    .bk-field label {
+        font-size: 1.5rem;
+        margin-bottom: 4px;
+    }
+
+.bk-input {
+    background: var(--u-cream);
+    border: 2px solid var(--u-brown);
+    border-radius: 999px;
+    padding: 4px 18px;
+    font-size: 1.1rem;
+    font-family: inherit;
+    color: var(--u-brown);
+}
+
+    .bk-input:focus {
+        outline: 3px solid var(--u-red);
+        outline-offset: 1px;
+    }
+
+textarea.bk-input {
+    border-radius: 16px;
+    min-height: 110px;
+    resize: vertical;
+}
+
+.bk-actions {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 28px 24px;
+}
+
+.bk-btn {
+    border: 3px solid var(--u-brown);
+    border-radius: 999px;
+    box-shadow: 4px 4px 0 var(--u-brown);
+    font-size: 1.6rem;
+    font-family: inherit;
+    padding: 2px 40px;
+}
+
+.bk-btn-cancel {
+    background: var(--u-gray);
+    color: var(--u-brown);
+}
+
+.bk-btn-confirm {
+    background: var(--u-red);
+    color: var(--u-white);
+}
+
+@media (max-width: 576px) {
+    .bk-row {
+        flex-direction: column;
+        gap: 0;
+    }
+}
+
+/* ---- Booking modal: fit small screens ---- */
+.bk-row {
+    flex-wrap: wrap;
+}
+
+.bk-field {
+    min-width: 220px; /* when there isn't room for 2 side by side, they stack */
+}
+
+.bk-input {
+    width: 100%;
+    min-width: 0; /* lets inputs shrink instead of overflowing */
+}
+
+.bk-actions {
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.bk-modal .modal-dialog {
+    margin-top: 24px;
+    margin-bottom: 24px;
+}
+
+@media (max-width: 992px) {
+    .bk-header h2 {
+        font-size: 1.8rem;
+    }
+
+    .bk-field label {
+        font-size: 1.25rem;
+    }
+
+    .bk-btn {
+        font-size: 1.3rem;
+        padding: 2px 24px;
+    }
+}
+
+.bk-row {
+    column-gap: 20px; /* space side by side */
+    row-gap: 0; /* no extra space when stacked */
+}

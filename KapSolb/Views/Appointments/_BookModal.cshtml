@@ -1,0 +1,63 @@
+﻿<div class="modal fade bk-modal" id="bookModal" tabindex="-1" aria-labelledby="bookModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <form asp-controller="Appointments" asp-action="Book" method="post">
+
+                <div class="bk-header">
+                    <h2 id="bookModalTitle">Book an Appointment</h2>
+                    <button type="button" class="bk-close" data-bs-dismiss="modal" aria-label="Close">X</button>
+                </div>
+
+                <div class="bk-body">
+                    <input type="hidden" name="Category" id="bkCategory" />
+
+                    <div class="bk-field">
+                        <label for="bkCategoryLabel">Service Category</label>
+                        <input type="text" id="bkCategoryLabel" class="bk-input" readonly />
+                    </div>
+
+                    <div class="bk-field">
+                        <label for="bkService">Specific Service</label>
+                        <select name="SpecificService" id="bkService" class="bk-input" required></select>
+                    </div>
+
+                    <div class="bk-row">
+                        <div class="bk-field">
+                            <label for="bkDate">Preferred Date</label>
+                            <input type="date" name="PreferredDate" id="bkDate" class="bk-input" required />
+                        </div>
+                        <div class="bk-field">
+                            <label for="bkTime">Preferred Time Slot</label>
+                            <select name="TimeSlot" id="bkTime" class="bk-input" required>
+                                <option value="Morning">Morning (8:00 AM - 11:00 AM)</option>
+                                <option value="Afternoon">Afternoon (1:00 PM - 4:00 PM)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="bk-row">
+                        <div class="bk-field">
+                            <label for="bkName">Patient Name</label>
+                            <input type="text" id="bkName" class="bk-input" placeholder="Full Name" readonly />
+                        </div>
+                        <div class="bk-field">
+                            <label for="bkHealthId">Barangay Health ID</label>
+                            <input type="text" id="bkHealthId" class="bk-input" placeholder="#01-1234" readonly />
+                        </div>
+                    </div>
+
+                    <div class="bk-field">
+                        <label for="bkNotes">Notes / Symptoms (Optional)</label>
+                        <textarea name="Notes" id="bkNotes" class="bk-input" placeholder="Optional"></textarea>
+                    </div>
+                </div>
+
+                <div class="bk-actions">
+                    <button type="button" class="bk-btn bk-btn-cancel" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="bk-btn bk-btn-confirm">Confirm Appointment</button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
