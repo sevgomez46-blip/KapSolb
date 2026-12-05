@@ -1026,3 +1026,149 @@ body.ks-shell-body {
     right: -90px;
     bottom: 0;
 }
+
+/* =========================================================
+   Calorie page: Figma fixes
+   ========================================================= */
+
+/* Age, Height, Current Weight, Weight Goal -> underlines instead of boxes */
+.ht-cal-top .ht-underline-field input {
+    width: 150px;
+    border: none;
+    border-bottom: 1.3px solid var(--ks-dark);
+    background: transparent;
+    color: var(--ks-dark);
+    font-family: inherit;
+    font-size: 1.06rem;
+    font-weight: 700;
+    text-align: center;
+    outline: none;
+}
+
+.ht-cal-top #calAge {
+    width: 110px;
+}
+
+.ht-cal-top .ht-underline-field input:focus {
+    border-bottom-color: var(--ks-red);
+}
+
+/* Activity Level + Frequency -> full-width gray pills with a triangle */
+.ht-pink-select-wrap {
+    width: 100%;
+}
+
+.ht-pink-select {
+    width: 100%;
+    appearance: none;
+    -webkit-appearance: none;
+    padding: 0.3rem 3rem 0.3rem 1.4rem;
+    background-color: var(--ks-gray);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 14'%3E%3Cpath d='M1 1h18L10 13z' fill='%23808080' stroke='%234B2E1E' stroke-width='1.2'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1.2rem center;
+    background-size: 22px 16px;
+    border: 1.3px solid var(--ks-dark);
+    border-radius: 999px;
+    color: var(--ks-dark);
+    font-family: inherit;
+    font-size: 1.15rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* ---- Calorie result card: Figma details ---- */
+.ht-cal-result-title {
+    font-size: 2rem;
+}
+
+/* dotted divider between left and right side */
+.ht-cal-breakdown {
+    gap: 0;
+    padding-left: 1.25rem;
+    border-left: 2px dotted var(--ks-dark);
+}
+
+/* line under each row */
+.ht-break-row {
+    padding: 0.55rem 0;
+    border-bottom: 1.3px solid var(--ks-dark);
+}
+
+/* the (i) icon + its tooltip */
+.ht-info {
+    position: relative;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    margin-right: 2px;
+    padding: 0;
+    border: 1.2px solid var(--ks-dark);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ks-dark);
+    font-family: inherit;
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: help;
+}
+
+    .ht-info::after {
+        content: attr(data-tip);
+        position: absolute;
+        bottom: calc(100% + 8px);
+        left: 0;
+        z-index: 20;
+        width: 230px;
+        padding: 0.5rem 0.75rem;
+        background: #FFFDF7;
+        border: 1.3px solid var(--ks-dark);
+        border-radius: 12px;
+        box-shadow: var(--ks-shadow-soft);
+        font-size: 0.85rem;
+        font-weight: 700;
+        line-height: 1.25;
+        text-align: left;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.15s ease;
+    }
+
+    .ht-info:hover::after,
+    .ht-info:focus::after {
+        opacity: 1;
+    }
+
+/* pill stickers in the corners */
+.ht-cal-pill {
+    position: absolute;
+    width: 70px;
+    height: auto;
+    pointer-events: none;
+}
+
+.ht-cal-pill--tl {
+    top: 8px;
+    left: 10px;
+}
+
+.ht-cal-pill--bl {
+    bottom: 8px;
+    left: 10px;
+}
+
+@media (max-width: 960px) {
+    .ht-cal-breakdown {
+        padding-left: 0;
+        padding-top: 0.75rem;
+        border-left: none;
+        border-top: 2px dotted var(--ks-dark);
+    }
+
+    .ht-cal-pill {
+        display: none; /* no room for stickers on small screens */
+    }
+}

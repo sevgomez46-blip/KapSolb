@@ -3,6 +3,10 @@
     Layout = "_UserLayout";
 }
 
+@section Styles {
+    <link rel="stylesheet" href="~/css/health-tracker.css" asp-append-version="true" />
+}
+
 <div class="ht-workspace">
 
     <!-- 1. Top Yellow Calories Intake Goal Calculator Card -->
@@ -23,7 +27,7 @@
                     <span>Male</span>
                 </label>
                 <label class="ht-radio">
-                    <input type="radio" name="calGender" value="Female" checked />
+                    <input type="radio" name="calGender" value="Female" />
                     <span class="ht-radio-dot"></span>
                     <span>Female</span>
                 </label>
@@ -96,6 +100,9 @@
 
     <!-- 2. Bottom Cream Your Daily Calorie Goal Card -->
     <section class="ht-card ht-card--cream ht-cal-result" aria-labelledby="dailyCalHeading">
+        <img class="ht-cal-pill ht-cal-pill--tl" src="~/images/health tracker/pill 3.png" alt="" />
+        <img class="ht-cal-pill ht-cal-pill--bl" src="~/images/health tracker/pill 4.png" alt="" />
+
         <h2 id="dailyCalHeading" class="ht-cal-result-title">Your Daily Calorie Goal</h2>
 
         <div class="ht-cal-result-grid">
@@ -111,18 +118,30 @@
 
             <div class="ht-cal-breakdown">
                 <div class="ht-break-row">
+                    <button type="button" class="ht-info" aria-label="What is daily burn?"
+                            data-tip="Calories your body uses in a day, based on your age, height, weight and activity level.">
+                        i
+                    </button>
                     <span class="ht-break-label">Your daily burn:</span>
                     <span class="ht-break-line"><strong id="calDailyBurn"></strong></span>
                     <span class="ht-break-unit">cal</span>
                 </div>
 
                 <div class="ht-break-row">
+                    <button type="button" class="ht-info" aria-label="What is energy intake?"
+                            data-tip="Calories to eat each day to reach your weight goal at the speed you picked.">
+                        i
+                    </button>
                     <span class="ht-break-label">Energy intake for a day:</span>
                     <span class="ht-break-line"><strong id="calEnergyIntake"></strong></span>
                     <span class="ht-break-unit">cal</span>
                 </div>
 
                 <div class="ht-break-row">
+                    <button type="button" class="ht-info" aria-label="What is daily food goal?"
+                            data-tip="Your target from food each day. Try to stay close to this number.">
+                        i
+                    </button>
                     <span class="ht-break-label">Daily food goal:</span>
                     <span class="ht-break-line"><strong id="calFoodGoal"></strong></span>
                     <span class="ht-break-unit">cal</span>
@@ -144,3 +163,7 @@
     </section>
 
 </div>
+
+@section Scripts {
+    <script src="~/js/health-tracker.js" asp-append-version="true"></script>
+}

@@ -28,6 +28,14 @@ namespace KapSolb.Controllers
             return View();
         }
 
+
+        // GET /HealthTracker/CalorieIntake
+        [HttpGet]
+        public IActionResult CalorieIntake()
+        {
+            return View();
+        }
+
         // POST /HealthTracker/Bmi   (JSON in, JSON out)
         [HttpPost]
         [ValidateAntiForgeryToken]
