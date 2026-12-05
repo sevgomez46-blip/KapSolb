@@ -1,5 +1,86 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@model KapSolb.ViewModels.TriviaHomeViewModel
 @{
+    ViewData["Title"] = "Trivia";
+    Layout = "_UserLayout";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/trivia.css" asp-append-version="true" />
+}
+
+<div class="tv-page">
+
+    <header class="tv-head">
+        <h1 class="tv-title">BarangayCare Trivia</h1>
+        <p class="tv-subtitle">Test your brain and keep the streak alive!</p>
+    </header>
+
+    <!-- Big card: mascot + today's topic + PLAY NOW -->
+    <section class="tv-main-card">
+        <img class="tv-main-mascot" src="~/images/trivia/mascot-card.png" alt="KapSolb mascot holding a trivia card" />
+
+        <div class="tv-main-info">
+            <div class="tv-topic">
+                <span class="tv-topic-label">Today's Featured Topic</span>
+                <img class="tv-topic-cards" src="~/images/trivia/topic-cards.png" alt="" />
+                <p class="tv-topic-name">@Model.Topic</p>
+            </div>
+
+            @if (Model.QuestionCount > 0)
+            {
+                <p class="tv-meta">@Model.QuestionCount Quick Questions &bull; +@Model.TotalPoints pts</p>
+                <button type="button" class="tv-btn tv-btn--red tv-btn--big"
+                        data-bs-toggle="modal" data-bs-target="#howToPlayModal">
+                    PLAY NOW
+                </button>
+            }
+            else
+            {
+                <p class="tv-meta">No questions yet. Please check back later!</p>
+            }
+        </div>
+    </section>
+
+    <!-- Highest score + streak -->
+    <div class="tv-stats">
+        <section class="tv-stat tv-stat--pink">
+            <img class="tv-stat-img" src="~/images/trivia/trophy.png" alt="" />
+            <h2>Highest Score</h2>
+            <p class="tv-stat-value">@Model.HighestScore pts</p>
+        </section>
+
+        <section class="tv-stat tv-stat--yellow">
+            <img class="tv-stat-img" src="~/images/trivia/flame.png" alt="" />
+            <h2>Current Streak</h2>
+            <p class="tv-stat-value">@Model.CurrentStreak @(Model.CurrentStreak == 1 ? "Day" : "Days")</p>
+        </section>
+    </div>
+</div>
+
+<!-- HOW TO PLAY popup (Figma: game rule) -->
+<div class="modal fade tv-modal" id="howToPlayModal" tabindex="-1" aria-labelledby="howToPlayTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <button type="button" class="tv-close" data-bs-dismiss="modal" aria-label="Close">X</button>
+            <h2 id="howToPlayTitle">HOW TO PLAY</h2>
+            <ul>
+                <li>Answer <u>@Model.QuestionCount</u> health <u>questions</u></li>
+                <li>Each right answer earns points (up to @Model.TotalPoints points)</li>
+                <li>Click <u>Hint</u> if you're stuck</li>
+                <li>Click <u>Skip</u> to pass</li>
+                <li>Click <u>Submit</u> to check your answer</li>
+            </ul>
+            <a class="tv-btn tv-btn--red tv-btn--big" asp-controller="Trivia" asp-action="Play">PLAY NOW &gt;</a>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Move the popup out of the page content so the dark overlay stays behind it
+        (function () {
+            var m = document.getElementById("howToPlayModal");
+            if (m) document.body.appendChild(m);
+        })();
+    </script>
 }

@@ -1,5 +1,96 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@model KapSolb.ViewModels.TriviaPlayViewModel
+@using System.Text.Json
 @{
+    ViewData["Title"] = "Trivia";
+    Layout = "_UserLayout";
+
+    // The 5 questions (no correct answers inside) for the JavaScript
+    var questionsJson = JsonSerializer.Serialize(Model.Questions, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/trivia.css" asp-append-version="true" />
+}
+
+<div class="tv-page tv-play">
+    @Html.AntiForgeryToken()
+
+    <header class="tv-head tv-head--play">
+        <h1 class="tv-title">BarangayCare Trivia</h1>
+    </header>
+
+    @if (Model.Questions.Count == 0)
+    {
+        <p class="tv-empty">
+            No questions for today yet.
+            <a asp-controller="Trivia" asp-action="Index">Back to Trivia</a>
+        </p>
+    }
+    else
+    {
+        <!-- Exit / Question x/5 / Score -->
+        <div class="tv-bar">
+            <a class="tv-exit" asp-controller="Trivia" asp-action="Index">Exit Game</a>
+            <p class="tv-progress">Question <span id="tvNum">1</span>/@Model.Questions.Count</p>
+            <p class="tv-score">Score: <span class="tv-score-line"><span id="tvScore">0</span> pts</span></p>
+        </div>
+
+        <div class="tv-play-grid">
+            <img class="tv-play-mascot" src="~/images/trivia/mascot-card.png" alt="" />
+
+            <div class="tv-play-right">
+                <!-- Question card (turns into "Did You Know?" after answering) -->
+                <section class="tv-qcard" id="tvCard" aria-live="polite">
+                    <h2 class="tv-qcard-title" id="tvCardTitle"></h2>
+                    <p class="tv-qcard-text" id="tvCardText"></p>
+                </section>
+
+                <!-- A / B / C / D (built by the JS) -->
+                <div class="tv-choices" id="tvChoices" role="radiogroup" aria-label="Answer choices"></div>
+
+                <!-- Hint bubble -->
+                <div class="tv-hint" id="tvHint" hidden>
+                    <strong>KapSolb Hint</strong>
+                    <p id="tvHintText"></p>
+                </div>
+
+                <!-- Before answering -->
+                <div class="tv-actions" id="tvActions">
+                    <button type="button" class="tv-btn tv-btn--pink" id="tvHintBtn">Hint</button>
+                    <button type="button" class="tv-btn tv-btn--yellow" id="tvSkipBtn">Skip</button>
+                    <button type="button" class="tv-btn tv-btn--red" id="tvSubmitBtn">Submit</button>
+                </div>
+
+                <!-- After answering -->
+                <div class="tv-actions tv-actions--next" id="tvNextWrap" hidden>
+                    <button type="button" class="tv-btn tv-btn--red" id="tvNextBtn">Next Question &gt;</button>
+                </div>
+            </div>
+        </div>
+
+        <script type="application/json" id="tvQuestions">@Html.Raw(questionsJson)</script>
+    }
+</div>
+
+<!-- "Yehey!!!" end popup (Figma: Trivia end pop up) -->
+<div class="modal fade tv-end-modal" id="tvEndModal" tabindex="-1" aria-labelledby="tvEndTitle"
+     aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <img class="tv-end-mascot" src="~/images/trivia/mascot-cheer.png" alt="" />
+            <div class="tv-end-info">
+                <h2 id="tvEndTitle">Yehey!!!</h2>
+                <p>SCORE: <span id="tvEndScore">0</span></p>
+                <p>Highest Score: <span id="tvEndHigh">0</span></p>
+                <div class="tv-end-actions">
+                    <a class="tv-btn tv-btn--red" asp-controller="Trivia" asp-action="Play">Play Again</a>
+                    <a class="tv-btn tv-btn--gray" asp-controller="Trivia" asp-action="Index">Back</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/trivia.js" asp-append-version="true"></script>
 }
