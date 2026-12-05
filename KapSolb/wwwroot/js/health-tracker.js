@@ -22,8 +22,10 @@
         return !isNaN(cm) && cm > 0 ? cm : NaN;
     }
 
+    const tokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
+
     // ---------------------------------------------------------
-    // 2. BMI Calculator Page Logic (saves + loads from the backend)
+    // 1. BMI Calculator Page Logic (saves + loads from the backend)
     // ---------------------------------------------------------
     const bmiCalcBtn = document.getElementById("bmiCalcBtn");
     if (bmiCalcBtn) {
@@ -47,8 +49,6 @@
         const sumLatest = document.getElementById("summaryLatestBmi");
         const sumAvg = document.getElementById("summaryAvgBmi");
         const sumChange = document.getElementById("summaryChangeBmi");
-
-        const tokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
 
         function getBmiCategory(bmi) {
             if (bmi < 18.5) return { label: "Underweight", color: "#4FA3D1" };
@@ -218,11 +218,17 @@
     }
 
     // ---------------------------------------------------------
-    // 3. Calories Intake Goal Calculator Page Logic
+    // 2. Calories Intake Page Logic (saves + loads from the backend)
     // ---------------------------------------------------------
     const calCalcBtn = document.getElementById("calCalcBtn");
     if (calCalcBtn) {
-        let calUnit = "metric";
+        let calUnit = null; // user must pick Metric or Imperial first
+
+        // Gomez's backend only accepts these weekly speeds
+        const speeds = {
+            metric: [0.25, 0.5, 0.75, 1],     // kg a week
+            imperial: [0.5, 1, 1.5, 2]        // lbs a week
+        };
 
         const unitBtn = document.getElementById("calUnitBtn");
         const unitMenu = document.getElementById("calUnitMenu");
@@ -240,25 +246,55 @@
         const activitySelect = document.getElementById("calActivity");
         const freqSelect = document.getElementById("calFrequency");
 
+        const bigTargetEl = document.getElementById("calBigTarget");
+        const dailyBurnEl = document.getElementById("calDailyBurn");
+        const energyIntakeEl = document.getElementById("calEnergyIntake");
+        const foodGoalEl = document.getElementById("calFoodGoal");
+        const weeklyChangeEl = document.getElementById("calWeeklyChange");
+        const weeksEl = document.getElementById("calWeeksToGoal");
+
+        const captionEl = document.getElementById("calCaption");
+        const defaultCaption = captionEl ? captionEl.textContent.trim() : "";
+
         function updateFrequencyLabels() {
+            const list = calUnit === "imperial" ? speeds.imperial : speeds.metric;
             const opts = freqSelect.options;
-            if (calUnit === "imperial") {
-                opts[1].text = "0.5 lbs a week";
-                opts[2].text = "1 lb a week";
-                opts[3].text = "1.5 lbs a week";
-                opts[4].text = "2 lbs a week";
-            } else {
-                opts[1].text = "0.25 kg a week";
-                opts[2].text = "0.5 kg a week";
-                opts[3].text = "0.75 kg a week";
-                opts[4].text = "1 kg a week";
+            for (let i = 1; i < opts.length; i++) {
+                const v = list[i - 1];
+                const unit = calUnit === "imperial" ? (v === 1 ? "lb" : "lbs") : "kg";
+                opts[i].text = v + " " + unit + " a week";
             }
         }
 
+        function showCalorieResult(r) {
+            bigTargetEl.textContent = Number(r.dailyFoodGoal).toLocaleString();
+            dailyBurnEl.textContent = Number(r.dailyBurn).toLocaleString();
+            energyIntakeEl.textContent = Number(r.bmr).toLocaleString();
+            foodGoalEl.textContent = Number(r.dailyFoodGoal).toLocaleString();
+            weeklyChangeEl.textContent = r.goal === "Maintain" ? "0" : String(Number(r.changePerWeek));
+            changeUnitTag.textContent = r.changeUnit + " a week";
+            weeksEl.textContent = String(r.weeksToGoal);
+            if (captionEl) captionEl.textContent = r.note || defaultCaption;
+        }
+
+        // Show the last saved result when the page opens
+        async function loadLatest() {
+            try {
+                const res = await fetch("/HealthTracker/CaloriesLatest", { headers: { "Accept": "application/json" } });
+                if (!res.ok) return;
+                const data = await res.json();
+                if (data) showCalorieResult(data);
+            } catch (err) {
+                console.error("Could not load latest calories", err);
+            }
+        }
+
+        loadLatest();
+
+        // ----- Units dropdown -----
         unitBtn.addEventListener("click", function (e) {
             e.stopPropagation();
-            const isHidden = unitMenu.hasAttribute("hidden");
-            if (isHidden) {
+            if (unitMenu.hasAttribute("hidden")) {
                 unitMenu.removeAttribute("hidden");
             } else {
                 unitMenu.setAttribute("hidden", "");
@@ -273,11 +309,13 @@
                     heightUnitTag.textContent = "ft/in";
                     weightUnitTag.textContent = "lbs";
                     goalUnitTag.textContent = "lbs";
+                    heightInput.placeholder = "5'4";
                 } else {
                     unitLabel.textContent = "Metric";
                     heightUnitTag.textContent = "cm";
                     weightUnitTag.textContent = "kg";
                     goalUnitTag.textContent = "kg";
+                    heightInput.placeholder = "";
                 }
                 updateFrequencyLabels();
                 unitMenu.setAttribute("hidden", "");
@@ -288,54 +326,67 @@
             unitMenu.setAttribute("hidden", "");
         });
 
-        calCalcBtn.addEventListener("click", function () {
-            const age = parseFloat(ageInput.value);
-            const gender = document.querySelector('input[name="calGender"]:checked')?.value || "Female";
-            const cm = parseHeightToCm(heightInput.value, calUnit);
-            const rawCurrent = parseFloat(currentWeightInput.value);
-            const rawGoal = parseFloat(goalWeightInput.value);
-            const activityFactor = parseFloat(activitySelect.value);
-            const weeklyKgRate = parseFloat(freqSelect.value);
-
-            if (isNaN(age) || isNaN(cm) || isNaN(rawCurrent) || isNaN(rawGoal) || isNaN(activityFactor) || isNaN(weeklyKgRate)) {
-                alert("Please complete Age, Height, Current Weight, Weight Goal, Activity Level, and Frequency.");
+        // ----- Calculate: send to backend, it calculates + saves -----
+        calCalcBtn.addEventListener("click", async function () {
+            if (!calUnit) {
+                alert("Please choose Units first (Metric or Imperial).");
                 return;
             }
 
-            const currentKg = calUnit === "imperial" ? rawCurrent * 0.45359237 : rawCurrent;
-            const goalKg = calUnit === "imperial" ? rawGoal * 0.45359237 : rawGoal;
+            const age = parseInt(ageInput.value, 10);
+            const genderInput = document.querySelector('input[name="calGender"]:checked');
+            const cm = parseHeightToCm(heightInput.value, calUnit);
+            const weight = parseFloat(currentWeightInput.value);
+            const targetWeight = parseFloat(goalWeightInput.value);
+            const activityLevel = activitySelect.value;
+            const speedIndex = parseInt(freqSelect.value, 10);
 
-            // Mifflin-St Jeor Equation
-            const bmr = gender === "Male"
-                ? 10 * currentKg + 6.25 * cm - 5 * age + 5
-                : 10 * currentKg + 6.25 * cm - 5 * age - 161;
-
-            const dailyBurn = Math.round(bmr * activityFactor);
-            const dailyDelta = Math.round((weeklyKgRate * 7700) / 7);
-
-            let targetCalories = dailyBurn;
-            if (goalKg < currentKg) {
-                targetCalories = Math.max(1200, dailyBurn - dailyDelta);
-            } else if (goalKg > currentKg) {
-                targetCalories = dailyBurn + dailyDelta;
+            if (isNaN(age) || !genderInput || isNaN(cm) || isNaN(weight) || isNaN(targetWeight)
+                || !activityLevel || isNaN(speedIndex)) {
+                alert("Please complete Age, Gender, Height, Current Weight, Weight Goal, Activity Level, and Frequency.");
+                return;
             }
 
-            const weightDiffKg = Math.abs(currentKg - goalKg);
-            const weeks = weightDiffKg === 0 ? 0 : Math.ceil(weightDiffKg / weeklyKgRate);
+            // Backend wants cm (Metric) or total inches (Imperial)
+            const height = calUnit === "imperial" ? Math.round((cm / 2.54) * 10) / 10 : cm;
+            const changePerWeek = (calUnit === "imperial" ? speeds.imperial : speeds.metric)[speedIndex - 1];
 
-            const displayWeeklyRate = calUnit === "imperial"
-                ? (weeklyKgRate * 2.20462).toFixed(1)
-                : weeklyKgRate.toString();
+            calCalcBtn.disabled = true;
+            try {
+                const res = await fetch("/HealthTracker/Calories", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "RequestVerificationToken": tokenInput ? tokenInput.value : ""
+                    },
+                    body: JSON.stringify({
+                        age: age,
+                        sex: genderInput.value,
+                        unit: calUnit === "imperial" ? "Imperial" : "Metric",
+                        height: height,
+                        weight: weight,
+                        targetWeight: targetWeight,
+                        activityLevel: activityLevel,
+                        changePerWeek: changePerWeek
+                    })
+                });
 
-            document.getElementById("calBigTarget").textContent = targetCalories.toLocaleString();
-            document.getElementById("calDailyBurn").textContent = dailyBurn.toLocaleString();
-            document.getElementById("calEnergyIntake").textContent = targetCalories.toLocaleString();
-            document.getElementById("calFoodGoal").textContent = targetCalories.toLocaleString();
-            document.getElementById("calWeeklyChange").textContent = displayWeeklyRate;
-            changeUnitTag.textContent = calUnit === "imperial" ? "lbs a week" : "kg a week";
-            document.getElementById("calWeeksToGoal").textContent = weeks.toString();
+                const data = await res.json().catch(function () { return null; });
+
+                if (!res.ok || !data || data.dailyFoodGoal == null) {
+                    alert((data && data.error) || "Something went wrong. Please log in again and retry.");
+                    return;
+                }
+
+                showCalorieResult(data);
+            } catch (err) {
+                alert("Could not reach the server. Please try again.");
+            } finally {
+                calCalcBtn.disabled = false;
+            }
         });
 
+        // ----- Clear -----
         document.getElementById("calClearBtn").addEventListener("click", function () {
             ageInput.value = "";
             heightInput.value = "";
@@ -343,14 +394,16 @@
             goalWeightInput.value = "";
             activitySelect.value = "";
             freqSelect.value = "";
+            document.querySelectorAll('input[name="calGender"]').forEach(function (r) { r.checked = false; });
 
-            document.getElementById("calBigTarget").textContent = "";
-            document.getElementById("calDailyBurn").textContent = "";
-            document.getElementById("calEnergyIntake").textContent = "";
-            document.getElementById("calFoodGoal").textContent = "";
-            document.getElementById("calWeeklyChange").textContent = "";
+            bigTargetEl.textContent = "";
+            dailyBurnEl.textContent = "";
+            energyIntakeEl.textContent = "";
+            foodGoalEl.textContent = "";
+            weeklyChangeEl.textContent = "";
             changeUnitTag.textContent = "units a week";
-            document.getElementById("calWeeksToGoal").textContent = "";
+            weeksEl.textContent = "";
+            if (captionEl) captionEl.textContent = defaultCaption;
         });
     }
 })();

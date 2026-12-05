@@ -8,6 +8,7 @@
 }
 
 <div class="ht-workspace">
+    @Html.AntiForgeryToken()
 
     <!-- 1. Top Yellow Calories Intake Goal Calculator Card -->
     <section class="ht-card ht-card--yellow ht-cal-top" aria-labelledby="calCalcHeading">
@@ -16,7 +17,7 @@
         <div class="ht-cal-row ht-cal-row--top">
             <label class="ht-underline-field" for="calAge">
                 <span>Age:</span>
-                <input type="number" id="calAge" min="10" max="120" placeholder="" />
+                <input type="number" id="calAge" min="15" max="100" placeholder="" />
             </label>
 
             <div class="ht-gender-group" role="radiogroup" aria-label="Gender">
@@ -71,10 +72,11 @@
             <div class="ht-pink-select-wrap">
                 <select id="calActivity" class="ht-pink-select">
                     <option value="">Activity Level</option>
-                    <option value="1.2">Sedentary (little or no exercise)</option>
-                    <option value="1.375">Lightly active (light exercise 1-3 days a week)</option>
-                    <option value="1.55">Moderately active (exercise 3-5 days a week)</option>
-                    <option value="1.725">Very active (hard exercise 6-7 days a week)</option>
+                    <option value="Sedentary">Sedentary (little or no exercise)</option>
+                    <option value="LightlyActive">Lightly active (light exercise 1-3 days a week)</option>
+                    <option value="ModeratelyActive">Moderately active (exercise 3-5 days a week)</option>
+                    <option value="VeryActive">Very active (hard exercise 6-7 days a week)</option>
+                    <option value="ExtraActive">Extra active (very hard exercise or a physical job)</option>
                 </select>
             </div>
         </div>
@@ -84,10 +86,10 @@
             <div class="ht-pink-select-wrap">
                 <select id="calFrequency" class="ht-pink-select">
                     <option value="">Frequency</option>
-                    <option value="0.25">0.25 kg a week</option>
-                    <option value="0.5">0.5 kg a week</option>
-                    <option value="0.75">0.75 kg a week</option>
-                    <option value="1">1 kg a week</option>
+                    <option value="1">0.25 kg a week</option>
+                    <option value="2">0.5 kg a week</option>
+                    <option value="3">0.75 kg a week</option>
+                    <option value="4">1 kg a week</option>
                 </select>
             </div>
         </div>
@@ -111,7 +113,7 @@
                     <span class="ht-cal-big-num" id="calBigTarget"></span>
                     <span class="ht-cal-big-unit">calories<br />/ day</span>
                 </div>
-                <p class="ht-cal-caption">
+                <p class="ht-cal-caption" id="calCaption">
                     Eat around this each a day and your weight should move towards your goal.
                 </p>
             </div>
@@ -129,7 +131,7 @@
 
                 <div class="ht-break-row">
                     <button type="button" class="ht-info" aria-label="What is energy intake?"
-                            data-tip="Calories to eat each day to reach your weight goal at the speed you picked.">
+                            data-tip="Calories your body uses at complete rest (your BMR). Try not to eat below this for long.">
                         i
                     </button>
                     <span class="ht-break-label">Energy intake for a day:</span>
@@ -139,7 +141,7 @@
 
                 <div class="ht-break-row">
                     <button type="button" class="ht-info" aria-label="What is daily food goal?"
-                            data-tip="Your target from food each day. Try to stay close to this number.">
+                            data-tip="Calories to eat each day to reach your weight goal at the speed you picked.">
                         i
                     </button>
                     <span class="ht-break-label">Daily food goal:</span>
