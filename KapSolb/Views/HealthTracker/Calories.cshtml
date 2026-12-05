@@ -1,0 +1,171 @@
+﻿@{
+    ViewData["Title"] = "Calories Intake Goal Calculator";
+    Layout = "_UserLayout";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/health-tracker.css" asp-append-version="true" />
+}
+
+<div class="ht-workspace">
+    @Html.AntiForgeryToken()
+
+    <!-- 1. Top Yellow Calories Intake Goal Calculator Card -->
+    <section class="ht-card ht-card--yellow ht-cal-top" aria-labelledby="calCalcHeading">
+        <h1 id="calCalcHeading" class="ht-card-heading">Calories Intake Goal Calculator</h1>
+
+        <div class="ht-cal-row ht-cal-row--top">
+            <label class="ht-underline-field" for="calAge">
+                <span>Age:</span>
+                <input type="number" id="calAge" min="15" max="100" placeholder="" />
+            </label>
+
+            <div class="ht-gender-group" role="radiogroup" aria-label="Gender">
+                <span class="ht-field-label">Gender:</span>
+                <label class="ht-radio">
+                    <input type="radio" name="calGender" value="Male" />
+                    <span class="ht-radio-dot"></span>
+                    <span>Male</span>
+                </label>
+                <label class="ht-radio">
+                    <input type="radio" name="calGender" value="Female" />
+                    <span class="ht-radio-dot"></span>
+                    <span>Female</span>
+                </label>
+            </div>
+
+            <!-- Custom Units Dropdown -->
+            <div class="ht-unit-dropdown" id="calUnitDropdown">
+                <button type="button" class="ht-unit-pill" id="calUnitBtn" aria-expanded="false">
+                    <span id="calUnitLabel">Units</span>
+                    <span class="ht-caret">▼</span>
+                </button>
+                <div class="ht-unit-menu" id="calUnitMenu" hidden>
+                    <button type="button" class="ht-unit-opt" data-unit="metric">Metric</button>
+                    <button type="button" class="ht-unit-opt" data-unit="imperial">Imperial</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="ht-cal-row ht-cal-row--weights">
+            <label class="ht-underline-field ht-underline-field--measure" for="calHeight">
+                <span>Height:</span>
+                <input type="text" id="calHeight" inputmode="decimal" placeholder="" />
+                <em class="ht-unit-tag" id="calHeightUnit">units</em>
+            </label>
+
+            <label class="ht-underline-field ht-underline-field--stacked" for="calCurrentWeight">
+                <span class="ht-stacked-label">Current<br />Weight:</span>
+                <input type="number" id="calCurrentWeight" step="0.1" min="1" placeholder="" />
+                <em class="ht-unit-tag" id="calWeightUnit">units</em>
+            </label>
+
+            <label class="ht-underline-field ht-underline-field--stacked" for="calGoalWeight">
+                <span class="ht-stacked-label">Weight<br />Goal:</span>
+                <input type="number" id="calGoalWeight" step="0.1" min="1" placeholder="" />
+                <em class="ht-unit-tag" id="calGoalUnit">units</em>
+            </label>
+        </div>
+
+        <div class="ht-cal-select-group">
+            <label class="ht-select-label" for="calActivity">Activity Level</label>
+            <div class="ht-pink-select-wrap">
+                <select id="calActivity" class="ht-pink-select">
+                    <option value="">Activity Level</option>
+                    <option value="Sedentary">Sedentary (little or no exercise)</option>
+                    <option value="LightlyActive">Lightly active (light exercise 1-3 days a week)</option>
+                    <option value="ModeratelyActive">Moderately active (exercise 3-5 days a week)</option>
+                    <option value="VeryActive">Very active (hard exercise 6-7 days a week)</option>
+                    <option value="ExtraActive">Extra active (very hard exercise or a physical job)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="ht-cal-select-group">
+            <label class="ht-select-label" for="calFrequency">How fast do you want to achieve it?</label>
+            <div class="ht-pink-select-wrap">
+                <select id="calFrequency" class="ht-pink-select">
+                    <option value="">Frequency</option>
+                    <option value="1">0.25 kg a week</option>
+                    <option value="2">0.5 kg a week</option>
+                    <option value="3">0.75 kg a week</option>
+                    <option value="4">1 kg a week</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="ht-cal-actions">
+            <button type="button" class="ht-btn ht-btn--red" id="calCalcBtn">Calculate</button>
+            <button type="button" class="ht-btn ht-btn--gray" id="calClearBtn">Clear</button>
+        </div>
+    </section>
+
+    <!-- 2. Bottom Cream Your Daily Calorie Goal Card -->
+    <section class="ht-card ht-card--cream ht-cal-result" aria-labelledby="dailyCalHeading">
+        <img class="ht-cal-pill ht-cal-pill--tl" src="~/images/health tracker/pill 3.png" alt="" />
+        <img class="ht-cal-pill ht-cal-pill--bl" src="~/images/health tracker/pill 4.png" alt="" />
+
+        <h2 id="dailyCalHeading" class="ht-cal-result-title">Your Daily Calorie Goal</h2>
+
+        <div class="ht-cal-result-grid">
+            <div class="ht-cal-hero">
+                <div class="ht-cal-big-row">
+                    <span class="ht-cal-big-num" id="calBigTarget"></span>
+                    <span class="ht-cal-big-unit">calories<br />/ day</span>
+                </div>
+                <p class="ht-cal-caption" id="calCaption">
+                    Eat around this each a day and your weight should move towards your goal.
+                </p>
+            </div>
+
+            <div class="ht-cal-breakdown">
+                <div class="ht-break-row">
+                    <button type="button" class="ht-info" aria-label="What is daily burn?"
+                            data-tip="Calories your body uses in a day, based on your age, height, weight and activity level.">
+                        i
+                    </button>
+                    <span class="ht-break-label">Your daily burn:</span>
+                    <span class="ht-break-line"><strong id="calDailyBurn"></strong></span>
+                    <span class="ht-break-unit">cal</span>
+                </div>
+
+                <div class="ht-break-row">
+                    <button type="button" class="ht-info" aria-label="What is energy intake?"
+                            data-tip="Calories your body uses at complete rest (your BMR). Try not to eat below this for long.">
+                        i
+                    </button>
+                    <span class="ht-break-label">Energy intake for a day:</span>
+                    <span class="ht-break-line"><strong id="calEnergyIntake"></strong></span>
+                    <span class="ht-break-unit">cal</span>
+                </div>
+
+                <div class="ht-break-row">
+                    <button type="button" class="ht-info" aria-label="What is daily food goal?"
+                            data-tip="Calories to eat each day to reach your weight goal at the speed you picked.">
+                        i
+                    </button>
+                    <span class="ht-break-label">Daily food goal:</span>
+                    <span class="ht-break-line"><strong id="calFoodGoal"></strong></span>
+                    <span class="ht-break-unit">cal</span>
+                </div>
+
+                <div class="ht-break-row">
+                    <span class="ht-break-label">Change per week:</span>
+                    <span class="ht-break-line"><strong id="calWeeklyChange"></strong></span>
+                    <span class="ht-break-unit" id="calChangeUnit">units a week</span>
+                </div>
+
+                <div class="ht-break-row">
+                    <span class="ht-break-label">Time to reach goal:</span>
+                    <span class="ht-break-line"><strong id="calWeeksToGoal"></strong></span>
+                    <span class="ht-break-unit">weeks</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+@section Scripts {
+    <script src="~/js/health-tracker.js" asp-append-version="true"></script>
+}

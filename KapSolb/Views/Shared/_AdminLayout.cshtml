@@ -59,18 +59,18 @@
                 </a>
             </nav>
 
-            <!-- Bottom: theme toggle, mascot, log out -->
+            <!-- Bottom: theme toggle, mascot (opens Settings), log out -->
             <div class="admin-sidebar-bottom">
                 <hr />
                 <div class="admin-sidebar-tools">
                     <button type="button" class="theme-toggle" id="themeToggle" title="Light / Dark mode">
                         <img src="~/images/icons/sun.png" alt="Theme" />
                     </button>
-                    <img class="admin-avatar" src="~/images/mascot/mascot-avatar.png" alt="" />
+                    <a asp-controller="ClinicSettings" asp-action="Index" title="Settings">
+                        <img class="admin-avatar" src="~/images/mascot/mascot-avatar.png" alt="Settings" />
+                    </a>
                 </div>
-                <form asp-controller="AdminAccount" asp-action="Logout" method="post">
-                    <button type="submit" class="btn-logout">Log out</button>
-                </form>
+                <button type="button" class="btn-logout" data-bs-toggle="modal" data-bs-target="#logoutModal">Log out</button>
             </div>
         </aside>
 
@@ -79,6 +79,9 @@
             @RenderBody()
         </main>
     </div>
+
+    <!-- Logout Confirm pop-up -->
+    <partial name="~/Views/Shared/Modals/_LogoutModal.cshtml" />
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>

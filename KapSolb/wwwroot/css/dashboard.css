@@ -1,0 +1,432 @@
+﻿/* ===== Admin Dashboard (Figma) ===== */
+:root {
+    --db-brown: #3B1E12;
+    --db-muted: #7A5A4A;
+    --db-cream: #FFF8E7;
+    --db-pink: #F4A6B6;
+    --db-pink-soft: #F7C6D3;
+    --db-yellow: #F2B632;
+    --db-green: #5FA35A;
+    --db-green-soft: #CFE8C6;
+    --db-orange: #F6B48A;
+    --db-red: #D63A3A;
+}
+
+.db-page {
+    position: relative;
+    overflow: hidden;
+    color: var(--db-brown);
+}
+
+    .db-page > *:not(.db-deco) {
+        position: relative;
+        z-index: 1;
+    }
+
+.db-deco {
+    position: absolute;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.db-blob-top {
+    width: 330px;
+    height: 150px;
+    right: -90px;
+    top: -95px;
+    background: var(--db-pink-soft);
+    border-radius: 50%;
+    transform: rotate(-8deg);
+}
+
+/* header */
+.db-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+    .db-header h1 {
+        font-size: 2.6rem;
+        font-weight: 700;
+        margin: 0;
+    }
+
+.db-date {
+    background: var(--db-pink);
+    border: 2px solid var(--db-brown);
+    border-radius: 999px;
+    padding: 2px 18px;
+    font-size: 1.2rem;
+    box-shadow: 2px 2px 0 var(--db-brown);
+}
+
+/* 4 stat cards */
+.db-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.db-stat {
+    border: 3px solid var(--db-brown);
+    border-radius: 18px;
+    padding: 16px 22px;
+    box-shadow: 0 3px 0 var(--db-brown);
+}
+
+    .db-stat h3 {
+        font-size: 1.15rem;
+        font-weight: 400;
+        margin: 0;
+    }
+
+    .db-stat .num {
+        font-size: 3.2rem;
+        font-weight: 700;
+        line-height: 1.2;
+    }
+
+    .db-stat small {
+        font-size: .85rem;
+        color: var(--db-muted);
+    }
+
+.db-stat-pink {
+    background: var(--db-pink);
+}
+
+.db-stat-yellow {
+    background: var(--db-yellow);
+}
+
+.db-stat-green {
+    background: var(--db-green-soft);
+}
+
+.db-stat-orange {
+    background: var(--db-orange);
+}
+
+/* main grid */
+.db-main {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 16px;
+    align-items: start;
+}
+
+.db-panel {
+    position: relative;
+    overflow: hidden;
+    background: var(--db-cream);
+    border: 3px solid var(--db-brown);
+    border-radius: 18px;
+    padding: 16px 20px;
+    box-shadow: 0 3px 0 var(--db-brown);
+}
+
+    .db-panel h2 {
+        font-size: 1.7rem;
+        font-weight: 400;
+        margin: 0 0 12px;
+    }
+
+.db-panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.db-panel-tall {
+    min-height: 680px;
+}
+
+    .db-panel-tall > *:not(.db-blob-bottom) {
+        position: relative;
+        z-index: 1;
+    }
+
+.db-blob-bottom {
+    position: absolute;
+    width: 230px;
+    height: 230px;
+    left: -60px;
+    bottom: -110px;
+    background: var(--db-pink-soft);
+    border-radius: 50%;
+}
+
+.db-side {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* buttons */
+.db-btn {
+    display: inline-block;
+    border: 2px solid var(--db-brown);
+    border-radius: 999px;
+    padding: 3px 14px;
+    font-family: inherit;
+    font-size: .85rem;
+    color: var(--db-brown);
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 1px 2px 0 var(--db-brown);
+}
+
+    .db-btn:hover {
+        filter: brightness(1.08);
+        color: var(--db-brown);
+    }
+
+.db-btn-pink {
+    background: var(--db-pink-soft);
+}
+
+.db-btn-yellow {
+    background: var(--db-yellow);
+}
+
+.db-btn-green {
+    background: var(--db-green);
+    color: #fff;
+}
+
+    .db-btn-green:hover {
+        color: #fff;
+    }
+
+.db-btn-dark {
+    background: var(--db-brown);
+    color: #fff;
+}
+
+    .db-btn-dark:hover {
+        color: #fff;
+    }
+
+.db-btn-red {
+    background: var(--db-red);
+    color: #fff;
+}
+
+    .db-btn-red:hover {
+        color: #fff;
+    }
+
+.db-btn-lg {
+    display: block;
+    width: 100%;
+    text-align: center;
+    font-size: 1.3rem;
+    padding: 8px;
+    border-radius: 18px;
+    margin-bottom: 12px;
+    box-shadow: 2px 3px 0 var(--db-brown);
+}
+
+/* appointment cards */
+.db-appt {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    border: 3px solid var(--db-brown);
+    border-radius: 16px;
+    padding: 10px 20px;
+    margin-bottom: 12px;
+    background: var(--db-cream);
+}
+
+    .db-appt .code {
+        font-size: .9rem;
+        color: var(--db-muted);
+    }
+
+    .db-appt h3 {
+        font-size: 1.5rem;
+        font-weight: 400;
+        margin: 0;
+    }
+
+    .db-appt .service {
+        font-size: 1rem;
+    }
+
+    .db-appt .when {
+        font-size: .95rem;
+    }
+
+.db-appt-right {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 8px;
+}
+
+.db-appt-actions {
+    display: flex;
+    gap: 6px;
+}
+
+    .db-appt-actions form {
+        margin: 0;
+    }
+
+.db-status {
+    border: 2px solid var(--db-brown);
+    border-radius: 999px;
+    padding: 0 18px;
+    font-size: .85rem;
+    text-transform: uppercase;
+}
+
+.db-status-pending {
+    background: var(--db-yellow);
+}
+
+.db-status-confirmed {
+    background: var(--db-green);
+    color: #fff;
+}
+
+.db-status-rescheduled {
+    background: var(--db-orange);
+}
+
+.db-empty {
+    color: var(--db-muted);
+}
+
+/* low stock */
+.db-stock-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 1.1rem;
+    margin-bottom: 14px;
+}
+
+.db-qty {
+    border: 2px solid var(--db-brown);
+    border-radius: 999px;
+    padding: 0 12px;
+    font-size: .85rem;
+}
+
+.db-qty-critical {
+    background: var(--db-red);
+    color: #fff;
+}
+
+.db-qty-low {
+    background: var(--db-yellow);
+}
+
+.db-mascot {
+    display: block;
+    width: 140px;
+    margin: 10px 0 -6px auto;
+}
+
+/* messages */
+.db-alert {
+    border: 2px solid;
+    border-radius: 10px;
+    padding: 6px 12px;
+    margin-bottom: 12px;
+    font-weight: 700;
+}
+
+.db-alert-success {
+    background: #E3F4DC;
+    color: #2E6B28;
+    border-color: #2E6B28;
+}
+
+.db-alert-error {
+    background: #FDE2E2;
+    color: #C62121;
+    border-color: #C62121;
+}
+
+/* reschedule pop-up (Figma: Dashboard / Reschedule Modal) */
+.db-modal .modal-dialog {
+    max-width: 640px;
+}
+
+.db-modal .modal-content {
+    background: var(--db-cream);
+    border: 3px solid var(--db-brown);
+    border-radius: 22px;
+    padding: 26px 30px;
+    color: var(--db-brown);
+    box-shadow: 0 4px 0 var(--db-brown);
+}
+
+.db-modal h2 {
+    font-size: 2.1rem;
+    font-weight: 700;
+    margin: 0 0 8px;
+}
+
+.db-modal .db-sub {
+    font-size: 1.05rem;
+    margin: 0 0 4px;
+}
+
+.db-modal label {
+    display: block;
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin: 12px 0 6px;
+}
+
+.db-input {
+    width: 100%;
+    background: #fff;
+    border: 2px solid var(--db-brown);
+    border-radius: 14px;
+    padding: 9px 16px;
+    font-family: inherit;
+    font-size: 1.1rem;
+    color: var(--db-brown);
+    box-shadow: 1px 2px 0 var(--db-brown);
+}
+
+select.db-input {
+    background: var(--db-cream);
+    border-radius: 999px;
+}
+
+textarea.db-input {
+    min-height: 95px;
+    resize: vertical;
+}
+
+.db-modal-actions {
+    display: flex;
+    gap: 14px;
+    margin-top: 20px;
+}
+
+    .db-modal-actions .db-btn {
+        font-size: 1.2rem;
+        padding: 8px 28px;
+        box-shadow: 2px 3px 0 var(--db-brown);
+    }
+
+@media (max-width: 1100px) {
+    .db-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .db-main {
+        grid-template-columns: 1fr;
+    }
+}

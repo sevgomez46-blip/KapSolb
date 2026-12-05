@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace KapSolb.Controllers
 {
-    [Authorize(AuthenticationSchemes = KapSolb.Services.AuthenticationService.AdminScheme)]   // <-- your admin scheme name
+    [Authorize(AuthenticationSchemes = "AdminCookie")]   // <-- your admin scheme name
     public class AdminRequestController : Controller
     {
         private readonly IAdminAppointmentService _service;
