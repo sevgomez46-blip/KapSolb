@@ -36,6 +36,7 @@ builder.Services.AddScoped<IEmailSmsService, EmailSmsService>();
 builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();
 builder.Services.AddScoped<IAdminAppointmentService, AdminAppointmentService>();
 builder.Services.AddScoped<IStockService, StockService>();
+builder.Services.AddScoped<IStatisticsService, StatisticsService>();
 builder.Services.AddScoped<IDoctorService, DoctorService>();
 
 var app = builder.Build();

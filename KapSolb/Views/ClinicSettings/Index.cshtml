@@ -1,0 +1,146 @@
+﻿@model KapSolb.ViewModels.ClinicSettingsViewModel
+@using KapSolb.Controllers
+@{
+    ViewData["Title"] = "Settings";
+    Layout = "_AdminLayout";
+    var saved = TempData["Saved"] as bool? ?? false;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/settings.css" asp-append-version="true" />
+}
+
+<div class="cs-page">
+    <div class="cs-deco cs-blob-yellow"></div>
+    <div class="cs-deco cs-blob-pink"></div>
+    <img class="cs-deco cs-mascot" src="~/images/statistics/mascot-stats.png" alt="" />
+
+    <form method="post" asp-action="Save" id="csForm">
+        <!-- Header -->
+        <div class="cs-header">
+            <div>
+                <h1>Settings</h1>
+                <p>Manage clinic details, notifications, and access</p>
+            </div>
+            <button type="submit" class="cs-btn cs-btn-green">Save Changes</button>
+        </div>
+
+        <div class="cs-subbar">
+            <h2>Clinic profile and preferences</h2>
+            <a class="cs-btn cs-btn-dark" asp-action="Index">Discard Changes</a>
+        </div>
+
+        <div class="cs-grid">
+            <!-- Clinic details -->
+            <section class="cs-panel">
+                <h3>Clinic details</h3>
+
+                <label asp-for="ClinicName" class="cs-label">Clinic name</label>
+                <input asp-for="ClinicName" class="cs-input" />
+                <span asp-validation-for="ClinicName"></span>
+
+                <label asp-for="ContactEmail" class="cs-label">Contact email</label>
+                <input asp-for="ContactEmail" class="cs-input" />
+                <span asp-validation-for="ContactEmail"></span>
+
+                <label asp-for="Address" class="cs-label">Address</label>
+                <textarea asp-for="Address" class="cs-input"></textarea>
+                <span asp-validation-for="Address"></span>
+            </section>
+
+            <!-- Notifications & access -->
+            <section class="cs-panel">
+                <h3>Notifications &amp; access</h3>
+
+                <span class="cs-label">Send appointment reminders</span>
+                <label class="cs-switch"><input asp-for="SendReminders" /><span></span></label>
+
+                <span class="cs-label">SMS announcements</span>
+                <label class="cs-switch"><input asp-for="SmsAnnouncements" /><span></span></label>
+
+                <span class="cs-label">Require staff confirmation</span>
+                <label class="cs-check">
+                    <input asp-for="RequireStaffConfirmation" />
+                    <span>Confirm bookings before notifying residents</span>
+                </label>
+
+                <span class="cs-label">Default appointment duration</span>
+                <div class="cs-dd" data-dd>
+                    <input type="hidden" asp-for="DefaultDuration" />
+                    <button type="button" class="cs-dd-toggle">
+                        <span>@(ClinicSettingsController.Durations.GetValueOrDefault(Model.DefaultDuration, "Select option"))</span>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9" /></svg>
+                    </button>
+                    <ul class="cs-dd-menu">
+                        @foreach (var d in ClinicSettingsController.Durations)
+                        {
+                            <li data-value="@d.Key" class="@(Model.DefaultDuration == d.Key ? "active" : "")">@d.Value</li>
+                        }
+                    </ul>
+                </div>
+                <span asp-validation-for="DefaultDuration"></span>
+
+                <span class="cs-label">User roles</span>
+                <div class="cs-dd" data-dd>
+                    <input type="hidden" asp-for="DefaultRole" />
+                    <button type="button" class="cs-dd-toggle">
+                        <span>@Model.DefaultRole</span>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9" /></svg>
+                    </button>
+                    <ul class="cs-dd-menu">
+                        @foreach (var r in ClinicSettingsController.Roles)
+                        {
+                            <li data-value="@r" class="@(Model.DefaultRole == r ? "active" : "")">@r</li>
+                        }
+                    </ul>
+                </div>
+                <span asp-validation-for="DefaultRole"></span>
+            </section>
+        </div>
+    </form>
+</div>
+
+<!-- ===== Changes Saved pop-up ===== -->
+<div class="modal fade cs-modal" id="csSavedModal" tabindex="-1" aria-hidden="true" data-show="@(saved ? "true" : "false")">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <h2>Changes Saved</h2>
+            <p>Your clinic details and preferences have been updated.</p>
+            <div><button type="button" class="cs-btn cs-btn-green" data-bs-dismiss="modal">Done</button></div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            // Dropdowns: choosing an option only updates the form (Save Changes saves it)
+            const dds = document.querySelectorAll('[data-dd]');
+            dds.forEach(function (dd) {
+                const input = dd.querySelector('input[type=hidden]');
+                const label = dd.querySelector('.cs-dd-toggle span');
+                dd.querySelector('.cs-dd-toggle').addEventListener('click', function () {
+                    dds.forEach(function (o) { if (o !== dd) o.classList.remove('open'); });
+                    dd.classList.toggle('open');
+                });
+                dd.querySelectorAll('.cs-dd-menu li').forEach(function (item) {
+                    item.addEventListener('click', function () {
+                        input.value = item.dataset.value;
+                        label.textContent = item.textContent;
+                        dd.querySelectorAll('li').forEach(function (li) { li.classList.remove('active'); });
+                        item.classList.add('active');
+                        dd.classList.remove('open');
+                    });
+                });
+            });
+            document.addEventListener('click', function (e) {
+                dds.forEach(function (dd) { if (!dd.contains(e.target)) dd.classList.remove('open'); });
+            });
+
+            // Show "Changes Saved" after saving
+            const savedEl = document.getElementById('csSavedModal');
+            if (savedEl.dataset.show === 'true') new bootstrap.Modal(savedEl).show();
+        })();
+    </script>
+}
