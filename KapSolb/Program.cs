@@ -37,6 +37,7 @@ builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();
 builder.Services.AddScoped<IAdminAppointmentService, AdminAppointmentService>();
 builder.Services.AddScoped<IStockService, StockService>();
 builder.Services.AddScoped<IStatisticsService, StatisticsService>();
+builder.Services.AddScoped<IDoctorService, DoctorService>();
 
 var app = builder.Build();
 
@@ -47,6 +48,7 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
     db.Database.Migrate();
     DbInitializer.Seed(db);
+    ServiceSeeder.EnsureServices(db);   // NEW: adds missing Figma services
 }
 
 if (!app.Environment.IsDevelopment())
