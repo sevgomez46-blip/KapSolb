@@ -1,0 +1,135 @@
+﻿@model KapSolb.ViewModels.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    Layout = "_UserLayout";
+    ViewData["HasUnreadNotifications"] = Model.UnreadNotifications > 0;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
+}
+
+<div class="db-page">
+
+    <!-- ===== TOP: welcome + banners | mascot card ===== -->
+    <div class="db-top">
+        <div class="db-welcome">
+            <h1 class="db-title">Welcome, @Model.FirstName!</h1>
+            <p class="db-health-id">Barangay Health Id: #@Model.BarangayHealthId</p>
+
+            <div class="db-banners">
+                @if (Model.LatestAnnouncement != null)
+                {
+                    <a class="db-banner" asp-controller="Notification" asp-action="Index">
+                        <span>@Model.LatestAnnouncement.Title</span>
+                        <svg class="db-bell" viewBox="0 0 24 24" aria-hidden="true">
+                            <path fill="currentColor" d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22Zm7-6v-5a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2Z" />
+                        </svg>
+                    </a>
+                }
+
+                @if (Model.NextAppointment != null)
+                {
+                    <a class="db-banner" asp-controller="Appointments" asp-action="Mine">
+                        <span>@Model.NextAppointment.Service &middot; @Model.NextAppointment.Date.ToString("MMM d")</span>
+                        <svg class="db-bell" viewBox="0 0 24 24" aria-hidden="true">
+                            <path fill="currentColor" d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22Zm7-6v-5a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2Z" />
+                        </svg>
+                    </a>
+                }
+
+                @if (Model.LatestAnnouncement == null && Model.NextAppointment == null)
+                {
+                    <p class="db-banner db-banner--empty">No announcements or upcoming appointments yet.</p>
+                }
+            </div>
+        </div>
+
+        <img class="db-mascot-card" src="~/images/dashboard/mascot-card.png" alt="KapSolb mascot" />
+    </div>
+
+    <!-- ===== CARDS ===== -->
+    <div class="db-cards">
+
+        <!-- Calculate BMI -->
+        <section class="db-card db-card--pink">
+            <h2 class="db-card-title">Calculate BMI</h2>
+            <div class="db-card-body">
+                <img class="db-sticker db-sticker--bmi" src="~/images/dashboard/bmi-sticker.png" alt="" />
+                <div class="db-lines">
+                    @if (Model.LastBmi != null)
+                    {
+                        <p><span class="db-label">Last BMI</span>: @Model.LastBmi.Bmi.ToString("0.0")</p>
+                        <p><span class="db-label">Status</span>: @Model.LastBmi.Status</p>
+                        <p><span class="db-label">Date</span>: @Model.LastBmi.Date</p>
+                    }
+                    else
+                    {
+                        <p>No BMI record yet.</p>
+                    }
+                </div>
+            </div>
+            <a class="db-card-btn" asp-controller="HealthTracker" asp-action="Bmi">Update BMI</a>
+        </section>
+
+        <!-- Calories Intake -->
+        <section class="db-card db-card--cream">
+            <div class="db-card-head">
+                <img class="db-sticker db-sticker--ring" src="~/images/dashboard/calorie-ring.png" alt="" />
+                <h2 class="db-card-title">Calories Intake</h2>
+                <img class="db-sticker db-sticker--calorie" src="~/images/dashboard/calorie-sticker.png" alt="" />
+            </div>
+            <div class="db-lines">
+                @if (Model.LatestCalories != null)
+                {
+                    <p><span class="db-label">Your daily burn</span>: @Model.LatestCalories.DailyBurn.ToString("N0") kcal</p>
+                    <p><span class="db-label">Daily food goal</span>: @Model.LatestCalories.DailyFoodGoal.ToString("N0") kcal</p>
+                    <p><span class="db-label">Time to your goal</span>: @Model.LatestCalories.WeeksToGoal weeks</p>
+                }
+                else
+                {
+                    <p>No calorie record yet.</p>
+                }
+            </div>
+            <a class="db-card-btn" asp-controller="HealthTracker" asp-action="CalorieIntake">Update Calories Intake</a>
+        </section>
+
+        <!-- Trivia -->
+        <section class="db-card db-card--orange">
+            <h2 class="db-card-title">BarangayCare Trivia</h2>
+            <div class="db-card-body">
+                <img class="db-sticker db-sticker--trivia" src="~/images/dashboard/trivia-mascot.png" alt="" />
+                <div class="db-lines db-lines--big">
+                    <p><span class="db-label">Streak</span>: @Model.TriviaStreak @(Model.TriviaStreak == 1 ? "day" : "days")</p>
+                    <p><span class="db-label">Highest Score</span>:<br />@Model.TriviaHighestScore points</p>
+                </div>
+            </div>
+            <a class="db-card-btn" asp-controller="Trivia" asp-action="Index">Play today's Trivia</a>
+        </section>
+
+        <!-- Doctor Availability -->
+        <section class="db-card db-card--gray">
+            <div class="db-card-head db-card-head--left">
+                <img class="db-sticker db-sticker--doctor" src="~/images/dashboard/doctor-sticker.png" alt="" />
+                <h2 class="db-card-title">Doctor Availability</h2>
+            </div>
+            <div class="db-doctors">
+                @if (Model.DoctorsOnDuty.Count > 0)
+                {
+                    @foreach (var d in Model.DoctorsOnDuty)
+                    {
+                        <div class="db-doctor">
+                            <p class="db-doctor-name">@d.Name (ON DUTY)</p>
+                            <p class="db-doctor-role">&bull; @(string.IsNullOrEmpty(d.Position) ? d.Department : d.Position)</p>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <p>No doctors on duty today.</p>
+                }
+            </div>
+        </section>
+
+    </div>
+</div>
