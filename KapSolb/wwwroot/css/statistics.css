@@ -1,0 +1,366 @@
+﻿/* ===== Admin Statistics & Reports (Figma) ===== */
+:root {
+    --sx-brown: #3B1E12;
+    --sx-muted: #7A5A4A;
+    --sx-cream: #FFF8E7;
+    --sx-line: #F3D9A0;
+    --sx-pink: #F4A6B6;
+    --sx-pink-soft: #F7C6D3;
+    --sx-yellow: #F2B632;
+    --sx-yellow-soft: #F8E3A6;
+    --sx-green: #5FA35A;
+    --sx-red: #D63A3A;
+}
+
+.sx-page {
+    position: relative;
+    overflow: hidden;
+    color: var(--sx-brown);
+    padding-bottom: 120px;
+}
+
+    .sx-page > *:not(.sx-deco) {
+        position: relative;
+        z-index: 1;
+    }
+
+.sx-deco {
+    position: absolute;
+    z-index: 0;
+    pointer-events: none;
+    background: var(--sx-pink-soft);
+    border-radius: 50%;
+}
+
+.sx-blob-left {
+    width: 520px;
+    height: 260px;
+    left: -140px;
+    bottom: -150px;
+}
+
+.sx-blob-right {
+    width: 360px;
+    height: 260px;
+    right: -170px;
+    bottom: -120px;
+}
+
+/* header */
+.sx-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+    .sx-header h1 {
+        font-size: 2.1rem;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .sx-header p {
+        font-size: .9rem;
+        color: var(--sx-muted);
+        margin: 2px 0 0;
+    }
+
+/* toolbar */
+.sx-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 14px 0 18px;
+    z-index: 5 !important;
+}
+
+.sx-spacer {
+    flex: 1;
+}
+
+/* buttons */
+.sx-btn {
+    display: inline-block;
+    border: 2px solid var(--sx-brown);
+    border-radius: 999px;
+    padding: 8px 28px;
+    font-family: inherit;
+    font-size: 1.2rem;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 2px 3px 0 var(--sx-brown);
+}
+
+    .sx-btn:hover {
+        filter: brightness(1.08);
+    }
+
+.sx-btn-green {
+    background: var(--sx-green);
+    color: #fff;
+}
+
+    .sx-btn-green:hover {
+        color: #fff;
+    }
+
+.sx-btn-pink {
+    background: var(--sx-pink);
+    color: var(--sx-brown);
+}
+
+/* custom dropdowns (Figma: Reporting Period / Statistics Department) */
+.sx-dd {
+    position: relative;
+    width: 240px;
+}
+
+.sx-dd-toggle {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--sx-cream);
+    border: 2px solid var(--sx-brown);
+    border-radius: 999px;
+    padding: 8px 20px;
+    font-family: inherit;
+    font-size: 1.05rem;
+    color: var(--sx-brown);
+    box-shadow: 2px 2px 0 var(--sx-brown);
+    cursor: pointer;
+}
+
+    .sx-dd-toggle svg {
+        transition: transform .15s;
+    }
+
+.sx-dd.open .sx-dd-toggle svg {
+    transform: rotate(180deg);
+}
+
+.sx-dd-menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    list-style: none;
+    margin: 0;
+    padding: 7px;
+    background: var(--sx-cream);
+    border: 2px solid var(--sx-brown);
+    border-radius: 14px;
+    box-shadow: 2px 3px 0 var(--sx-brown);
+}
+
+.sx-dd.open .sx-dd-menu {
+    display: block;
+}
+
+.sx-dd-menu li {
+    padding: 6px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+    .sx-dd-menu li:hover, .sx-dd-menu li.active {
+        background: var(--sx-yellow-soft);
+    }
+
+/* 4 stat cards */
+.sx-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 16px;
+}
+
+.sx-stat {
+    background: var(--sx-cream);
+    border: 1.5px solid var(--sx-line);
+    border-radius: 16px;
+    padding: 16px 18px;
+}
+
+    .sx-stat h3 {
+        font-size: .95rem;
+        font-weight: 400;
+        margin: 0;
+    }
+
+    .sx-stat .num {
+        font-size: 2.1rem;
+        font-weight: 700;
+        margin: 6px 0;
+    }
+
+    .sx-stat small {
+        font-size: .8rem;
+        color: var(--sx-green);
+    }
+
+/* panels */
+.sx-panel {
+    background: var(--sx-cream);
+    border: 1.5px solid var(--sx-line);
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 16px;
+}
+
+    .sx-panel h2 {
+        font-size: 1.25rem;
+        font-weight: 700;
+        margin: 0 0 10px;
+    }
+
+/* monthly activity chart */
+.sx-activity {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.sx-chart {
+    flex: 1;
+}
+
+.sx-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 14px;
+    height: 150px;
+    border-bottom: 2px solid var(--sx-line);
+    padding: 0 4px;
+}
+
+.sx-bar-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    height: 100%;
+}
+
+.sx-bar {
+    background: var(--sx-yellow-soft);
+    border: 1.5px solid var(--sx-brown);
+    border-radius: 6px 6px 0 0;
+}
+
+    .sx-bar.top {
+        background: var(--sx-yellow);
+    }
+
+.sx-months {
+    display: flex;
+    gap: 14px;
+    padding: 4px 4px 0;
+}
+
+    .sx-months span {
+        flex: 1;
+        text-align: center;
+        font-size: .85rem;
+    }
+
+.sx-caption {
+    font-size: .9rem;
+    margin: 12px 0 0;
+}
+
+.sx-mascot {
+    width: 140px;
+    align-self: center;
+}
+
+/* department summary */
+.sx-dept {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr auto auto;
+    align-items: center;
+    gap: 20px;
+    border: 1.5px solid var(--sx-line);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 10px;
+}
+
+.sx-dept-name {
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.sx-dept-visits {
+    font-size: .9rem;
+    color: var(--sx-muted);
+}
+
+.sx-ontrack {
+    font-size: .8rem;
+    color: var(--sx-green);
+    font-weight: 700;
+}
+
+    .sx-ontrack.behind {
+        color: var(--sx-red);
+    }
+
+.sx-view {
+    font-size: .85rem;
+    font-weight: 700;
+    color: var(--sx-brown);
+    text-decoration: none;
+}
+
+    .sx-view:hover {
+        text-decoration: underline;
+        color: var(--sx-brown);
+    }
+
+.sx-empty {
+    color: var(--sx-muted);
+}
+
+/* pop-up (Figma: Statistics / Export Success) */
+.sx-modal .modal-dialog {
+    max-width: 560px;
+}
+
+.sx-modal .modal-content {
+    background: var(--sx-cream);
+    border: 3px solid var(--sx-brown);
+    border-radius: 22px;
+    padding: 26px 30px;
+    color: var(--sx-brown);
+    box-shadow: 0 4px 0 var(--sx-brown);
+}
+
+.sx-modal h2 {
+    font-size: 2rem;
+    font-weight: 700;
+    margin: 0 0 8px;
+}
+
+.sx-modal p {
+    font-size: 1.05rem;
+    margin: 0 0 16px;
+}
+
+@media print {
+    .admin-sidebar, .sx-toolbar, .sx-header .sx-btn, .sx-deco {
+        display: none !important;
+    }
+}
+
+@media (max-width: 1100px) {
+    .sx-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .sx-mascot {
+        display: none;
+    }
+}

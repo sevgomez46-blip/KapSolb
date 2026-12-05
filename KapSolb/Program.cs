@@ -36,9 +36,10 @@ builder.Services.AddScoped<IEmailSmsService, EmailSmsService>();
 builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();
 builder.Services.AddScoped<IAdminAppointmentService, AdminAppointmentService>();
 builder.Services.AddScoped<IStockService, StockService>();
+builder.Services.AddScoped<IDoctorService, DoctorService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<IAnnouncementService, AnnouncementService>();
-builder.Services.AddScoped<IDoctorService, DoctorService>();
+builder.Services.AddScoped<IStatisticsService, StatisticsService>();   // admin-dashboard branch: remove the // once it's merged
 
 var app = builder.Build();
 
@@ -49,6 +50,7 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
     db.Database.Migrate();
     DbInitializer.Seed(db);
+    ServiceSeeder.EnsureServices(db);   // NEW: adds missing Figma services
 }
 
 if (!app.Environment.IsDevelopment())

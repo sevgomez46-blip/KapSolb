@@ -67,7 +67,7 @@
                         <label for="reqType">Assistance Type</label>
                         <div class="req-select-wrap">
                             <select name="Request.ServiceId" id="reqType" class="bk-input req-select" required>
-                                @foreach (var svc in Model.Services.Where(s => s.Category == "Medicine Assistance"))
+                                @foreach (var svc in Model.AssistanceServices)
                                 {
                                     <option value="@svc.ServiceId" selected="@(Model.Request.ServiceId == svc.ServiceId)">@svc.ServiceName</option>
                                 }
@@ -137,3 +137,6 @@
         </div>
     </div>
 </div>
+
+
+                 
