@@ -50,11 +50,11 @@
     }
 
     // ---------------------------------------------------------
-    // 2. BMI Calculator Page Logic
+    // 2. BMI Calculator Page Logic (saves + loads from the backend)
     // ---------------------------------------------------------
     const bmiCalcBtn = document.getElementById("bmiCalcBtn");
     if (bmiCalcBtn) {
-        let bmiUnit = "metric";
+        let bmiUnit = null; // user must pick Metric or Imperial first
 
         const unitBtn = document.getElementById("bmiUnitBtn");
         const unitMenu = document.getElementById("bmiUnitMenu");
@@ -71,20 +71,11 @@
         const dateEl = document.getElementById("bmiDateVal");
         const refItems = document.querySelectorAll(".ht-ref-item");
 
-        const monthlyData = [
-            { m: "Jan", v: 21.0 },
-            { m: "Feb", v: 29.2 },
-            { m: "Mar", v: 32.5 },
-            { m: "Apr", v: 27.1 },
-            { m: "May", v: 28.4 },
-            { m: "Jun", v: 21.2 },
-            { m: "Jul", v: 21.2 },
-            { m: "Aug", v: 27.5 },
-            { m: "Sep", v: 17.2 },
-            { m: "Oct", v: 28.0 },
-            { m: "Nov", v: 29.8 },
-            { m: "Dec", v: 18.4 }
-        ];
+        const sumLatest = document.getElementById("summaryLatestBmi");
+        const sumAvg = document.getElementById("summaryAvgBmi");
+        const sumChange = document.getElementById("summaryChangeBmi");
+
+        const tokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
 
         function getBmiCategory(bmi) {
             if (bmi < 18.5) return { label: "Underweight", color: "#4FA3D1" };
@@ -94,27 +85,41 @@
             return { label: "Severe Obesity", color: "#9C27B0" };
         }
 
-        function renderMonthlyBars() {
+        function showResult(r) {
+            resultEl.textContent = Number(r.bmi).toFixed(1);
+            statusEl.textContent = r.status;
+            dateEl.textContent = r.date;
+            refItems.forEach(function (card) {
+                card.classList.toggle("is-active", card.dataset.category === r.status);
+            });
+        }
+
+        function renderMonthlyBars(months) {
             const barsContainer = document.getElementById("bmiMonthlyBars");
             if (!barsContainer) return;
 
             barsContainer.innerHTML = "";
-            monthlyData.forEach(function (entry) {
-                const cat = getBmiCategory(entry.v);
-                const pct = Math.max(8, Math.min(100, ((entry.v - 14) / 22) * 100));
-
+            months.forEach(function (entry) {
                 const col = document.createElement("div");
                 col.className = "ht-bar-col";
-                col.title = entry.m + ": " + entry.v.toFixed(1) + " (" + cat.label + ")";
 
                 const fill = document.createElement("div");
                 fill.className = "ht-bar-fill";
-                fill.style.height = pct + "%";
-                fill.style.backgroundColor = cat.color;
+
+                if (entry.value != null) {
+                    const v = Number(entry.value);
+                    const cat = getBmiCategory(v);
+                    fill.style.height = Math.max(8, Math.min(100, ((v - 14) / 22) * 100)) + "%";
+                    fill.style.backgroundColor = cat.color;
+                    col.title = entry.label + ": " + v.toFixed(1) + " (" + cat.label + ")";
+                } else {
+                    fill.style.height = "0";
+                    col.title = entry.label + ": no record";
+                }
 
                 const lbl = document.createElement("span");
                 lbl.className = "ht-bar-month";
-                lbl.textContent = entry.m;
+                lbl.textContent = entry.label;
 
                 col.appendChild(fill);
                 col.appendChild(lbl);
@@ -122,12 +127,34 @@
             });
         }
 
-        renderMonthlyBars();
+        function formatChange(n) {
+            if (n == null) return "";
+            return (n >= 0 ? "+ " : "- ") + Math.abs(n).toFixed(1);
+        }
 
+        async function loadStats() {
+            try {
+                const res = await fetch("/HealthTracker/BmiStats", { headers: { "Accept": "application/json" } });
+                if (!res.ok) return;
+                const s = await res.json();
+
+                renderMonthlyBars(s.months || []);
+                sumLatest.textContent = s.latest ? Number(s.latest.bmi).toFixed(1) : "";
+                sumAvg.textContent = s.monthlyAverage != null ? Number(s.monthlyAverage).toFixed(1) : "";
+                sumChange.textContent = formatChange(s.change30Day);
+
+                if (s.latest) showResult(s.latest);
+            } catch (err) {
+                console.error("Could not load BMI stats", err);
+            }
+        }
+
+        loadStats();
+
+        // ----- Units dropdown -----
         unitBtn.addEventListener("click", function (e) {
             e.stopPropagation();
-            const isHidden = unitMenu.hasAttribute("hidden");
-            if (isHidden) {
+            if (unitMenu.hasAttribute("hidden")) {
                 unitMenu.removeAttribute("hidden");
             } else {
                 unitMenu.setAttribute("hidden", "");
@@ -156,49 +183,56 @@
             unitMenu.setAttribute("hidden", "");
         });
 
-        bmiCalcBtn.addEventListener("click", function () {
-            const cm = parseHeightToCm(heightInput.value, bmiUnit);
-            const rawWeight = parseFloat(weightInput.value);
-            const kg = bmiUnit === "imperial" ? rawWeight * 0.45359237 : rawWeight;
+        // ----- Calculate: send to backend, it calculates + saves -----
+        bmiCalcBtn.addEventListener("click", async function () {
+            if (!bmiUnit) {
+                alert("Please choose Units first (Metric or Imperial).");
+                return;
+            }
 
-            if (isNaN(cm) || isNaN(kg) || cm <= 0 || kg <= 0) {
+            const cm = parseHeightToCm(heightInput.value, bmiUnit);
+            const weight = parseFloat(weightInput.value);
+
+            if (isNaN(cm) || isNaN(weight) || weight <= 0) {
                 alert("Please enter a valid Height and Weight.");
                 return;
             }
 
-            const meters = cm / 100;
-            const bmi = kg / (meters * meters);
-            const rounded = Math.round(bmi * 10) / 10;
-            const category = getBmiCategory(rounded);
+            // Backend wants cm + kg (Metric) or inches + lbs (Imperial)
+            const height = bmiUnit === "imperial" ? Math.round((cm / 2.54) * 10) / 10 : cm;
 
-            const now = new Date();
-            const mm = String(now.getMonth() + 1).padStart(2, "0");
-            const dd = String(now.getDate()).padStart(2, "0");
-            const yyyy = now.getFullYear();
+            bmiCalcBtn.disabled = true;
+            try {
+                const res = await fetch("/HealthTracker/Bmi", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "RequestVerificationToken": tokenInput ? tokenInput.value : ""
+                    },
+                    body: JSON.stringify({
+                        height: height,
+                        weight: weight,
+                        unit: bmiUnit === "imperial" ? "Imperial" : "Metric"
+                    })
+                });
 
-            resultEl.textContent = rounded.toFixed(1);
-            statusEl.textContent = category.label;
-            dateEl.textContent = mm + "/" + dd + "/" + yyyy;
+                const data = await res.json().catch(function () { return null; });
 
-            refItems.forEach(function (card) {
-                card.classList.toggle("is-active", card.dataset.category === category.label);
-            });
+                if (!res.ok || !data || data.bmi == null) {
+                    alert((data && data.error) || "Something went wrong. Please log in again and retry.");
+                    return;
+                }
 
-            monthlyData[11].v = rounded;
-            renderMonthlyBars();
-
-            const sumLatest = document.getElementById("summaryLatestBmi");
-            const sumAvg = document.getElementById("summaryAvgBmi");
-            const sumChange = document.getElementById("summaryChangeBmi");
-
-            const avg = monthlyData.reduce((acc, item) => acc + item.v, 0) / monthlyData.length;
-            const diff = rounded - monthlyData[10].v;
-
-            if (sumLatest) sumLatest.textContent = rounded.toFixed(1);
-            if (sumAvg) sumAvg.textContent = avg.toFixed(1);
-            if (sumChange) sumChange.textContent = (diff >= 0 ? "+ " : "- ") + Math.abs(diff).toFixed(1);
+                showResult(data);
+                await loadStats(); // refresh chart + summary with the new record
+            } catch (err) {
+                alert("Could not reach the server. Please try again.");
+            } finally {
+                bmiCalcBtn.disabled = false;
+            }
         });
 
+        // ----- Clear -----
         document.getElementById("bmiClearBtn").addEventListener("click", function () {
             ageInput.value = "";
             heightInput.value = "";
@@ -206,7 +240,7 @@
             resultEl.textContent = "";
             statusEl.textContent = "";
             dateEl.textContent = "";
-            refItems.forEach(card => card.classList.remove("is-active"));
+            refItems.forEach(function (card) { card.classList.remove("is-active"); });
         });
     }
 
