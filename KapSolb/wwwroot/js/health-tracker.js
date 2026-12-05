@@ -1,31 +1,4 @@
 ﻿(function () {
-    // ---------------------------------------------------------
-    // 1. Sidebar Health Tracker Switcher Popover
-    // ---------------------------------------------------------
-    const htToggle = document.getElementById("htMenuToggle");
-    const htSubmenu = document.getElementById("htSubmenu");
-
-    if (htToggle && htSubmenu) {
-        htToggle.addEventListener("click", function (e) {
-            e.stopPropagation();
-            const isOpen = !htSubmenu.hasAttribute("hidden");
-            if (isOpen) {
-                htSubmenu.setAttribute("hidden", "");
-                htToggle.setAttribute("aria-expanded", "false");
-            } else {
-                htSubmenu.removeAttribute("hidden");
-                htToggle.setAttribute("aria-expanded", "true");
-            }
-        });
-
-        document.addEventListener("click", function (e) {
-            if (!htSubmenu.contains(e.target) && e.target !== htToggle) {
-                htSubmenu.setAttribute("hidden", "");
-                htToggle.setAttribute("aria-expanded", "false");
-            }
-        });
-    }
-
     // Helper: Parse height in cm (metric) or ft'in / inches (imperial)
     function parseHeightToCm(raw, unitSystem) {
         const val = String(raw || "").trim();
