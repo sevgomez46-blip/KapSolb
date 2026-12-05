@@ -1,0 +1,233 @@
+﻿/* ================== USER DASHBOARD ================== */
+.db-page {
+    position: relative;
+    z-index: 1;
+    padding: 24px 40px;
+    color: var(--u-brown);
+}
+
+.db-top {
+    display: grid;
+    grid-template-columns: 1fr minmax(260px, 360px);
+    gap: 32px;
+    align-items: start;
+}
+
+.db-title {
+    font-size: 4.2rem;
+    font-weight: 700;
+    margin: 24px 0 8px;
+}
+
+.db-health-id {
+    font-size: 1.9rem;
+    font-weight: 700;
+    margin: 0 0 24px 12px;
+}
+
+.db-banners {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    max-width: 540px;
+    margin-left: 20px;
+}
+
+.db-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    background: var(--u-cream);
+    border: 3px solid var(--u-brown);
+    border-radius: 12px;
+    box-shadow: 4px 4px 0 var(--u-brown);
+    padding: 8px 20px 8px 28px;
+    color: var(--u-red);
+    font-size: 1.6rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+    .db-banner:hover {
+        color: var(--u-red);
+        filter: brightness(0.97);
+    }
+
+.db-banner--empty {
+    color: var(--u-brown);
+    font-size: 1.2rem;
+    font-weight: 400;
+}
+
+.db-bell {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    color: #1a1a1a;
+}
+
+/* ---- Mascot card (top-right) ---- */
+.db-mascot-card {
+    width: 100%;
+    max-width: 360px;
+    height: auto;
+    justify-self: end;
+}
+
+/* ---- 4 cards ---- */
+.db-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(260px, 320px));
+    gap: 32px 100px;
+    justify-content: center;
+    margin-top: 24px;
+}
+
+.db-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 272px;
+    padding: 16px 20px 18px;
+    border: 4px solid var(--u-brown);
+    border-radius: 20px;
+    box-shadow: 8px 8px 0 var(--u-brown);
+    color: var(--u-brown);
+}
+
+.db-card--pink {
+    background: var(--u-pink);
+}
+
+.db-card--cream {
+    background: var(--u-cream);
+}
+
+.db-card--orange {
+    background: var(--u-orange);
+}
+
+.db-card--gray {
+    background: var(--u-gray);
+}
+
+.db-card-title {
+    margin: 0;
+    font-size: 1.9rem;
+    font-weight: 700;
+    text-align: center;
+    line-height: 1.15;
+}
+
+.db-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.db-card-head--left {
+    justify-content: flex-start;
+}
+
+.db-card-body {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+}
+
+.db-lines {
+    flex: 1;
+    font-size: 1.05rem;
+}
+
+    .db-lines p {
+        margin: 0 0 2px;
+    }
+
+.db-lines--big {
+    font-size: 1.3rem;
+}
+
+.db-label {
+    text-decoration: underline;
+}
+
+/* stickers */
+.db-sticker {
+    flex-shrink: 0;
+    height: auto;
+}
+
+.db-sticker--bmi {
+    width: 105px;
+}
+
+.db-sticker--ring {
+    width: 60px;
+}
+
+.db-sticker--calorie {
+    width: 58px;
+}
+
+.db-sticker--trivia {
+    width: 120px;
+}
+
+.db-sticker--doctor {
+    width: 72px;
+}
+
+/* dark brown button at the bottom of each card */
+.db-card-btn {
+    align-self: center;
+    margin-top: auto;
+    min-width: 230px;
+    padding: 2px 20px;
+    border-radius: 999px;
+    background: var(--u-brown);
+    color: var(--u-white);
+    box-shadow: 3px 3px 0 #2e1203;
+    font-size: 1.4rem;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+}
+
+    .db-card-btn:hover {
+        color: var(--u-white);
+        filter: brightness(1.15);
+    }
+
+/* doctor list */
+.db-doctors {
+    font-size: 1.1rem;
+}
+
+.db-doctor {
+    margin-bottom: 4px;
+}
+
+    .db-doctor p {
+        margin: 0;
+    }
+
+.db-doctor-role {
+    padding-left: 14px;
+}
+
+/* ---- small screens ---- */
+@media (max-width: 1100px) {
+    .db-top {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 900px) {
+    .db-cards {
+        grid-template-columns: 1fr;
+    }
+}

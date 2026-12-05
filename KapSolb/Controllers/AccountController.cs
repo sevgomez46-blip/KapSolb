@@ -43,8 +43,7 @@ namespace KapSolb.Controllers
 
             await _auth.SignInUserAsync(HttpContext, user);
 
-            // TODO: change to the user dashboard when feature/user-dashboard is merged
-            return RedirectToAction("Index", "Home");
+            return RedirectToAction("Index", "Dashboard");
         }
 
         // ---------- SIGN UP ----------
