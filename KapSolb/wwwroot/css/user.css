@@ -1353,3 +1353,70 @@ textarea.bk-input {
         width: 100%;
     }
 }
+
+/* ================== SIDEBAR: Health Tracker pop-out menu ================== */
+.user-ht-group {
+    position: relative; /* the menu is positioned next to this */
+    display: flex;
+    justify-content: center;
+}
+
+/* make the button look exactly like the other sidebar links */
+button.user-nav-link {
+    appearance: none;
+    background: transparent;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+    button.user-nav-link:not(.active) {
+        border-color: transparent;
+    }
+
+/* keep the sidebar (and its pop-out menu) above the page content */
+.user-sidebar {
+    z-index: 50;
+}
+
+.user-ht-popover {
+    position: absolute;
+    left: calc(100% + 24px); /* to the right of the sidebar */
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 230px;
+    padding: 16px;
+    background: var(--u-pink);
+    border: 3px solid var(--u-brown);
+    border-radius: 16px;
+    box-shadow: 6px 6px 0 var(--u-brown);
+}
+
+    .user-ht-popover[hidden] {
+        display: none;
+    }
+
+.user-ht-pop-btn {
+    display: block;
+    padding: 6px 12px;
+    background: #F06A6A;
+    border: 2px solid var(--u-brown);
+    border-radius: 999px;
+    color: var(--u-brown);
+    font-size: 1.3rem;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+}
+
+.user-ht-pop-btn--sm {
+    font-size: 0.95rem; /* the long label is smaller in Figma */
+}
+
+.user-ht-pop-btn:hover {
+    color: var(--u-brown);
+    background: var(--u-yellow);
+}
