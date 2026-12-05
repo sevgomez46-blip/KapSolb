@@ -1,0 +1,178 @@
+﻿using System.Security.Claims;
+using KapSolb.Data;
+using KapSolb.Models;
+using KapSolb.Services;
+using KapSolb.ViewModels;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+namespace KapSolb.Controllers
+{
+    [Authorize(AuthenticationSchemes = AuthenticationService.UserScheme)]
+    public partial class HealthTrackerController : Controller
+    {
+        private readonly ApplicationDbContext _db;
+
+        public HealthTrackerController(ApplicationDbContext db)
+        {
+            _db = db;
+        }
+
+        private int CurrentUserId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+        // GET /HealthTracker/Bmi
+        [HttpGet]
+        public IActionResult Bmi()
+        {
+            return View();
+        }
+
+        // POST /HealthTracker/Bmi   (JSON in, JSON out)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Bmi([FromBody] BmiInputViewModel input)
+        {
+            if (input == null)
+            {
+                return BadRequest(new { error = "Please enter your height and weight." });
+            }
+
+            string unit = input.Unit == "Imperial" ? "Imperial" : "Metric";
+
+            string? error = CheckRange(input.Height, input.Weight, unit);
+            if (error != null)
+            {
+                return BadRequest(new { error = error });
+            }
+
+            decimal bmi = CalculateBmi(input.Height, input.Weight, unit);
+
+            var record = new BmiRecord();
+            record.UserId = CurrentUserId;
+            record.Height = input.Height;
+            record.Weight = input.Weight;
+            record.Unit = unit;
+            record.BmiValue = bmi;
+            record.Status = BmiStatus(bmi);
+            record.RecordedAt = DateTime.Now;
+
+            _db.BmiRecords.Add(record);
+            await _db.SaveChangesAsync();
+
+            return Json(ToResult(record));
+        }
+
+        // GET /HealthTracker/BmiStats   (JSON for the summary box and chart)
+        [HttpGet]
+        public async Task<IActionResult> BmiStats()
+        {
+            int userId = CurrentUserId;
+            int year = DateTime.Today.Year;
+            int month = DateTime.Today.Month;
+
+            var records = await _db.BmiRecords
+                .Where(r => r.UserId == userId)
+                .OrderBy(r => r.RecordedAt)
+                .ToListAsync();
+
+            var stats = new BmiStatsViewModel();
+
+            // 12 bars (Jan to Dec of this year): average BMI per month, or null
+            string[] labels = { "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+                                "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" };
+
+            for (int m = 1; m <= 12; m++)
+            {
+                var inMonth = records
+                    .Where(r => r.RecordedAt.Year == year && r.RecordedAt.Month == m)
+                    .ToList();
+
+                var bar = new BmiMonthViewModel();
+                bar.Label = labels[m - 1];
+                if (inMonth.Count > 0)
+                {
+                    bar.Value = Math.Round(inMonth.Average(r => r.BmiValue), 1);
+                }
+                stats.Months.Add(bar);
+            }
+
+            if (records.Count == 0)
+            {
+                return Json(stats);
+            }
+
+            // Latest BMI
+            var latest = records[records.Count - 1];
+            stats.Latest = ToResult(latest);
+
+            // Monthly average (this month)
+            var thisMonth = records
+                .Where(r => r.RecordedAt.Year == year && r.RecordedAt.Month == month)
+                .ToList();
+            if (thisMonth.Count > 0)
+            {
+                stats.MonthlyAverage = Math.Round(thisMonth.Average(r => r.BmiValue), 1);
+            }
+
+            // 30-day change: latest minus the first record in the last 30 days
+            DateTime since = DateTime.Now.AddDays(-30);
+            var first = records.FirstOrDefault(r => r.RecordedAt >= since);
+            if (first != null)
+            {
+                stats.Change30Day = Math.Round(latest.BmiValue - first.BmiValue, 1);
+            }
+
+            return Json(stats);
+        }
+
+        // ---------- helpers ----------
+
+        private static decimal CalculateBmi(decimal height, decimal weight, string unit)
+        {
+            if (unit == "Imperial")
+            {
+                // BMI = 703 x lbs / inches^2
+                return Math.Round(703m * weight / (height * height), 1);
+            }
+
+            // BMI = kg / meters^2
+            decimal meters = height / 100m;
+            return Math.Round(weight / (meters * meters), 1);
+        }
+
+        // Same categories as the BMI Reference cards on the page
+        private static string BmiStatus(decimal bmi)
+        {
+            if (bmi < 18.5m) return "Underweight";
+            if (bmi < 25m) return "Normal";
+            if (bmi < 30m) return "Pre-obesity";
+            if (bmi < 35m) return "Obesity";
+            return "Severe Obesity";
+        }
+
+        // Blocks typos like 1700 cm or 5 kg for an adult
+        private static string? CheckRange(decimal height, decimal weight, string unit)
+        {
+            if (unit == "Imperial")
+            {
+                if (height < 20 || height > 100) return "Height must be 20 to 100 inches.";
+                if (weight < 5 || weight > 660) return "Weight must be 5 to 660 lbs.";
+                return null;
+            }
+
+            if (height < 50 || height > 250) return "Height must be 50 to 250 cm.";
+            if (weight < 2 || weight > 300) return "Weight must be 2 to 300 kg.";
+            return null;
+        }
+
+        private static BmiResultViewModel ToResult(BmiRecord record)
+        {
+            var result = new BmiResultViewModel();
+            result.Bmi = record.BmiValue;
+            result.Status = record.Status;
+            result.Date = record.RecordedAt.ToString("MMM d, yyyy");
+            return result;
+        }
+    }
+}
