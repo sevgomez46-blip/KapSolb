@@ -47,7 +47,7 @@
                 </div>
                 <a class="user-nav-link @Active("Trivia")" asp-controller="Trivia" asp-action="Index">Trivia Game</a>
                 <a class="user-nav-link @Active("Appointments")" asp-controller="Appointments" asp-action="Index">Appointments</a>
-                <a class="user-nav-link @Active("Notification")" asp-controller="Notification" asp-action="Index">
+                <a class="user-nav-link @Active("Notifications")" asp-controller="Notifications" asp-action="Index">
                     Notifications
                     @if (hasUnread)
                     {
@@ -58,10 +58,10 @@
 
             <div class="user-sidebar-bottom">
                 <div class="user-sidebar-tools">
-                    <a asp-controller="User" asp-action="Profile" title="My Profile">
+                    <a asp-controller="Profile" asp-action="Index" title="My Profile">
                         <img class="user-avatar" src="~/images/mascot/mascot-avatar.png" alt="Profile" />
                     </a>
-                    <a class="user-settings" asp-controller="User" asp-action="Settings" title="Settings">
+                    <a class="user-settings" asp-controller="Settings" asp-action="Index" title="Settings">
                         <img src="~/images/icons/settings.png" alt="Settings" />
                     </a>
                 </div>

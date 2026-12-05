@@ -1,0 +1,160 @@
+﻿@model KapSolb.ViewModels.EditProfileViewModel
+@{
+    ViewData["Title"] = "Edit Profile";
+    Layout = "_UserLayout";
+
+    var sexes = new[] { "Male", "Female" };
+    var bloodTypes = new[] { "A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-" };
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/profile.css" asp-append-version="true" />
+}
+
+<div class="pf-page">
+    <h1 class="pf-title">Edit Profile</h1>
+
+    @if (TempData["Error"] is string err)
+    {
+        <div class="pf-alert pf-alert--err" role="alert">@err</div>
+    }
+
+    <form asp-controller="Profile" asp-action="Edit" method="post" novalidate>
+
+        <!-- Top card: photo, names, Health ID, address, Save / Cancel -->
+        <section class="pf-card pf-card--main">
+            <img class="pf-avatar" src="~/images/mascot/mascot-avatar.png" alt="Profile picture" />
+
+            <div class="pf-main-info">
+                <div class="pf-name-row">
+                    <div class="pf-field">
+                        <label asp-for="FirstName">First name</label>
+                        <input asp-for="FirstName" class="pf-input" />
+                        <span asp-validation-for="FirstName" class="pf-error"></span>
+                    </div>
+                    <div class="pf-field">
+                        <label asp-for="MiddleName">Middle name</label>
+                        <input asp-for="MiddleName" class="pf-input" />
+                        <span asp-validation-for="MiddleName" class="pf-error"></span>
+                    </div>
+                    <div class="pf-field">
+                        <label asp-for="LastName">Last name</label>
+                        <input asp-for="LastName" class="pf-input" />
+                        <span asp-validation-for="LastName" class="pf-error"></span>
+                    </div>
+                </div>
+
+                <span class="pf-id">Barangay Health ID: #@Model.BarangayHealthId</span>
+
+                <div class="pf-field">
+                    <label asp-for="Address">Address</label>
+                    <input asp-for="Address" class="pf-input" />
+                    <span asp-validation-for="Address" class="pf-error"></span>
+                </div>
+            </div>
+
+            <div class="pf-edit-actions">
+                <button type="submit" class="pf-btn pf-btn--red">Save Profile</button>
+                <a class="pf-btn pf-btn--gray" asp-controller="Profile" asp-action="Index">Cancel</a>
+            </div>
+        </section>
+
+        <div class="pf-grid">
+            <!-- Personal & Medical -->
+            <section class="pf-card pf-card--cream">
+                <h2 class="pf-card-title">Personal &amp; Medical Information</h2>
+
+                <div class="pf-row">
+                    <label asp-for="Birthdate">Birthdate:</label>
+                    <div>
+                        <input asp-for="Birthdate" class="pf-input" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                        <span asp-validation-for="Birthdate" class="pf-error"></span>
+                    </div>
+                </div>
+
+                <div class="pf-row">
+                    <label asp-for="Sex">Sex:</label>
+                    <div>
+                        <select asp-for="Sex" class="pf-input">
+                            <option value="">Select</option>
+                            @foreach (var s in sexes)
+                            {
+                                <option value="@s">@s</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <div class="pf-row">
+                    <label asp-for="BloodType">Blood Type:</label>
+                    <div>
+                        <select asp-for="BloodType" class="pf-input">
+                            <option value="">Select</option>
+                            @foreach (var b in bloodTypes)
+                            {
+                                <option value="@b">@b</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <div class="pf-row">
+                    <label asp-for="ContactNo">Contact Number:</label>
+                    <div>
+                        <input asp-for="ContactNo" class="pf-input" type="tel" />
+                        <span asp-validation-for="ContactNo" class="pf-error"></span>
+                    </div>
+                </div>
+
+                <div class="pf-row">
+                    <label asp-for="Email">Email:</label>
+                    <div>
+                        <input asp-for="Email" class="pf-input" type="email" />
+                        <span asp-validation-for="Email" class="pf-error"></span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Health & Emergency -->
+            <section class="pf-card pf-card--coral">
+                <h2 class="pf-card-title">Health &amp; Emergency Overview</h2>
+
+                <div class="pf-row">
+                    <label asp-for="EmergencyName">Contact Name:</label>
+                    <div>
+                        <input asp-for="EmergencyName" class="pf-input" />
+                        <span asp-validation-for="EmergencyName" class="pf-error"></span>
+                    </div>
+                </div>
+
+                <div class="pf-row">
+                    <label asp-for="EmergencyRelationship">Relationship:</label>
+                    <div>
+                        <input asp-for="EmergencyRelationship" class="pf-input" />
+                        <span asp-validation-for="EmergencyRelationship" class="pf-error"></span>
+                    </div>
+                </div>
+
+                <div class="pf-row">
+                    <label asp-for="EmergencyContactNo">Contact Number:</label>
+                    <div>
+                        <input asp-for="EmergencyContactNo" class="pf-input" type="tel" />
+                        <span asp-validation-for="EmergencyContactNo" class="pf-error"></span>
+                    </div>
+                </div>
+
+                <div class="pf-row pf-row--stack">
+                    <label asp-for="MedicalNotes">Allergies / Medical Notes:</label>
+                    <div>
+                        <textarea asp-for="MedicalNotes" class="pf-input" rows="3"></textarea>
+                        <span asp-validation-for="MedicalNotes" class="pf-error"></span>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

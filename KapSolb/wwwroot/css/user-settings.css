@@ -1,0 +1,308 @@
+﻿/* ================== SETTINGS ================== */
+.st-page {
+    position: relative;
+    z-index: 1;
+    max-width: 1050px;
+    margin: 0 auto;
+    padding: 24px 32px 40px;
+    color: var(--u-brown);
+}
+
+.st-title {
+    margin: 0 0 24px;
+    font-size: 4rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+.st-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    align-items: start;
+}
+
+.st-card {
+    padding: 20px 26px;
+    border: 4px solid var(--u-brown);
+    border-radius: 20px;
+    box-shadow: 8px 8px 0 var(--u-brown);
+}
+
+.st-card--pink {
+    background: var(--u-pink-bg);
+}
+
+.st-card--cream {
+    background: var(--u-cream);
+}
+
+.st-card-title {
+    margin: 0 0 12px;
+    font-size: 2.4rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+.st-card-title--sm {
+    font-size: 1.8rem;
+}
+
+.st-email {
+    margin: 0 0 10px;
+    font-size: 1.15rem;
+    text-align: center;
+    word-break: break-word;
+}
+
+.st-id {
+    display: table;
+    margin: 0 auto 20px;
+    padding: 2px 16px;
+    background: var(--u-yellow);
+    border: 2px solid var(--u-brown);
+    border-radius: 999px;
+    box-shadow: 3px 3px 0 var(--u-brown);
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+.st-sub {
+    margin: 0 0 14px;
+    font-size: 1.8rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+.st-pw-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.st-input {
+    width: 100%;
+    padding: 8px 16px;
+    background: var(--u-pink-bg);
+    border: 2px solid var(--u-brown);
+    border-radius: 14px;
+    color: var(--u-brown);
+    font-family: inherit;
+    font-size: 1.15rem;
+}
+
+    .st-input:focus {
+        outline: 3px solid var(--u-red);
+        outline-offset: 1px;
+    }
+
+.st-hint {
+    margin: -8px 0 0 4px;
+    font-size: 0.95rem;
+    opacity: 0.8;
+}
+
+/* ---- buttons ---- */
+.st-btn {
+    display: inline-block;
+    padding: 4px 18px;
+    border: 2px solid var(--u-brown);
+    border-radius: 999px;
+    box-shadow: 4px 4px 0 var(--u-brown);
+    font-family: inherit;
+    font-size: 1.35rem;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+}
+
+    .st-btn:hover {
+        filter: brightness(0.96);
+    }
+
+.st-btn--red {
+    background: var(--u-red);
+    color: var(--u-white);
+}
+
+.st-btn--gray {
+    background: var(--u-gray);
+    color: var(--u-brown);
+}
+
+.st-btn--yellow {
+    background: var(--u-yellow);
+    color: var(--u-brown);
+}
+
+.st-btn--big {
+    align-self: center;
+    padding: 4px 28px;
+    font-size: 1.7rem;
+}
+
+.st-btn--sm {
+    padding: 0 18px;
+    font-size: 1.05rem;
+}
+
+/* ---- notification toggles ---- */
+.st-toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 0 8px;
+    font-size: 1.2rem;
+    cursor: pointer;
+}
+
+/* checkbox drawn as an ON / OFF pill */
+.st-toggle {
+    position: relative;
+    flex-shrink: 0;
+    appearance: none;
+    -webkit-appearance: none;
+    width: 58px;
+    height: 26px;
+    margin: 0;
+    background: var(--u-gray);
+    border: 2px solid var(--u-brown);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+    .st-toggle::before {
+        content: "OFF";
+        position: absolute;
+        top: 50%;
+        right: 6px;
+        transform: translateY(-50%);
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: var(--u-brown);
+    }
+
+    .st-toggle::after {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 18px;
+        height: 18px;
+        background: var(--u-white);
+        border: 1.5px solid var(--u-brown);
+        border-radius: 50%;
+        transition: left 0.15s ease;
+    }
+
+    .st-toggle:checked {
+        background: var(--u-yellow);
+    }
+
+        .st-toggle:checked::before {
+            content: "ON";
+            right: auto;
+            left: 7px;
+        }
+
+        .st-toggle:checked::after {
+            left: 34px;
+        }
+
+    .st-toggle:focus-visible {
+        outline: 3px solid var(--u-red);
+        outline-offset: 2px;
+    }
+
+/* ---- mascot + buttons ---- */
+.st-bottom {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.st-mascot {
+    width: 55%;
+    max-width: 300px;
+    height: auto;
+}
+
+.st-buttons {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    padding-top: 12px;
+}
+
+    .st-buttons form .st-btn {
+        width: 100%;
+    }
+
+/* delete confirm box */
+.st-delete-box {
+    padding: 12px 14px;
+    background: var(--u-cream);
+    border: 3px solid var(--u-brown);
+    border-radius: 14px;
+    box-shadow: 4px 4px 0 var(--u-brown);
+    text-align: center;
+}
+
+    .st-delete-box[hidden] {
+        display: none;
+    }
+
+    .st-delete-box p {
+        margin: 0 0 8px;
+        font-size: 1.05rem;
+    }
+
+.st-delete-warn {
+    font-size: 0.9rem !important;
+    color: #8B0000;
+}
+
+.st-delete-box .st-input {
+    margin-bottom: 10px;
+    padding: 4px 12px;
+    font-size: 1rem;
+}
+
+.st-delete-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+}
+
+/* ---- messages ---- */
+.st-alert {
+    margin: -8px 0 20px;
+    padding: 10px 18px;
+    border: 2px solid var(--u-brown);
+    border-radius: 12px;
+    font-size: 1.15rem;
+}
+
+.st-alert--ok {
+    background: #D7F0D2;
+}
+
+.st-alert--err {
+    background: #F8D0D0;
+}
+
+/* ---- small screens ---- */
+@media (max-width: 1000px) {
+    .st-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .st-mascot {
+        width: 40%;
+    }
+}
