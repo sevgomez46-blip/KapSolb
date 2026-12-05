@@ -296,3 +296,104 @@
         display: none;
     }
 }
+
+/* ================== EDIT PROFILE ================== */
+.pf-input {
+    width: 100%;
+    padding: 4px 14px;
+    background: var(--u-white);
+    border: 2px solid var(--u-brown);
+    border-radius: 999px;
+    color: var(--u-brown);
+    font-family: inherit;
+    font-size: 1.05rem;
+}
+
+textarea.pf-input {
+    min-height: 90px;
+    border-radius: 14px;
+    resize: vertical;
+}
+
+.pf-input:focus {
+    outline: 3px solid var(--u-red);
+    outline-offset: 1px;
+}
+
+.pf-card--coral .pf-input {
+    background: var(--u-pink-blob);
+}
+
+.pf-name-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    width: 100%;
+}
+
+.pf-field {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: 100%;
+}
+
+    .pf-field label {
+        margin: 0;
+        font-size: 0.95rem;
+        font-weight: 700;
+    }
+
+/* label on the left, input on the right */
+.pf-row {
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+    .pf-row label {
+        margin: 0;
+        font-size: 1.15rem;
+        font-weight: 700;
+    }
+
+.pf-row--stack {
+    grid-template-columns: 1fr;
+}
+
+.pf-edit-actions {
+    align-self: flex-end;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* validation messages */
+.pf-error {
+    display: block;
+    color: #B00020;
+    font-size: 0.95rem;
+}
+
+    .pf-error:empty {
+        display: none;
+    }
+
+.pf-input.input-validation-error {
+    border-color: #B00020;
+    background: #FFF0F0;
+}
+
+@media (max-width: 900px) {
+    .pf-name-row,
+    .pf-row {
+        grid-template-columns: 1fr;
+    }
+
+    .pf-edit-actions {
+        flex-direction: row;
+        align-self: center;
+    }
+}
