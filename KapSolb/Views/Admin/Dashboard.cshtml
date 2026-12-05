@@ -1,0 +1,178 @@
+﻿@model KapSolb.ViewModels.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    Layout = "_AdminLayout";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
+}
+
+<div class="db-page">
+    <div class="db-deco db-blob-top"></div>
+
+    <!-- Header -->
+    <div class="db-header">
+        <h1>Dashboard</h1>
+        <span class="db-date">@Model.TodayText</span>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="db-alert db-alert-success">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="db-alert db-alert-error">@TempData["Error"]</div>
+    }
+
+    <!-- 4 stat cards -->
+    <div class="db-stats">
+        <div class="db-stat db-stat-pink">
+            <h3>Pending Requests</h3>
+            <div class="num">@Model.PendingCount</div>
+            <small>+@Model.PendingSinceYesterday since yesterday</small>
+        </div>
+        <div class="db-stat db-stat-yellow">
+            <h3>Today's Appointments</h3>
+            <div class="num">@Model.TodayCount</div>
+            <small>@Model.CompletedToday completed so far</small>
+        </div>
+        <div class="db-stat db-stat-green">
+            <h3>Medicines In Stock</h3>
+            <div class="num">@Model.MedicinesInStock</div>
+            <small>@Model.RunningLow running low</small>
+        </div>
+        <div class="db-stat db-stat-orange">
+            <h3>Doctors On Duty</h3>
+            <div class="num">@Model.DoctorsOnDuty</div>
+            <small>of @Model.DoctorsScheduled scheduled</small>
+        </div>
+    </div>
+
+    <div class="db-main">
+        <!-- Today's Appointments -->
+        <section class="db-panel db-panel-tall">
+            <div class="db-blob-bottom"></div>
+            <div class="db-panel-head">
+                <h2>Today's Appointments</h2>
+                <a class="db-btn db-btn-pink" asp-controller="AdminAppointment" asp-action="Index">View all</a>
+            </div>
+
+            @if (!Model.TodayAppointments.Any())
+            {
+                <p class="db-empty">No appointments left for today.</p>
+            }
+
+            @foreach (var a in Model.TodayAppointments)
+            {
+                <div class="db-appt">
+                    <div>
+                        <div class="code">#@a.Code</div>
+                        <h3>@a.PatientName</h3>
+                        <div class="service">@a.ServiceName • @a.DoctorName</div>
+                        <div class="when">@a.ScheduleText</div>
+                    </div>
+                    <div class="db-appt-right">
+                        <span class="db-status db-status-@a.Status.ToLower()">@a.Status</span>
+                        <div class="db-appt-actions">
+                            @if (a.Status == "Confirmed")
+                            {
+                                <a class="db-btn db-btn-pink" asp-controller="AdminAppointment" asp-action="Index" asp-route-search="@a.Code">View</a>
+                            }
+                            else
+                            {
+                                <form method="post" asp-action="Approve">
+                                    <input type="hidden" name="id" value="@a.Id" />
+                                    <button type="submit" class="db-btn db-btn-green">Approve</button>
+                                </form>
+                                <button type="button" class="db-btn db-btn-yellow" data-reschedule
+                                        data-id="@a.Id"
+                                        data-patient="@a.PatientName"
+                                        data-code="@a.Code"
+                                        data-date="@a.Start.ToString("yyyy-MM-dd")">
+                                    Reschedule
+                                </button>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </section>
+
+        <div class="db-side">
+            <!-- Quick Actions -->
+            <section class="db-panel">
+                <h2>Quick Actions</h2>
+                <a class="db-btn db-btn-dark db-btn-lg" asp-controller="Announcement" asp-action="Index">New Announcement</a>
+                <a class="db-btn db-btn-yellow db-btn-lg" asp-controller="Stock" asp-action="Index">Update Stocks</a>
+                <a class="db-btn db-btn-pink db-btn-lg" asp-controller="Doctor" asp-action="Index">Doctor Schedules</a>
+            </section>
+
+            <!-- Low Stock Alerts -->
+            <section class="db-panel">
+                <h2>Low Stock Alerts</h2>
+                @foreach (var s in Model.LowStock)
+                {
+                    <div class="db-stock-row">
+                        <span>@s.Name</span>
+                        <span class="db-qty @(s.IsCritical ? "db-qty-critical" : "db-qty-low")">@s.Quantity pcs</span>
+                    </div>
+                }
+                <a class="db-btn db-btn-dark" asp-controller="Stock" asp-action="Index" asp-route-restock="true">View stocks</a>
+                <img class="db-mascot" src="~/images/dashboard/mascot-dashboard.png" alt="" />
+            </section>
+        </div>
+    </div>
+</div>
+
+<!-- ===== Reschedule pop-up ===== -->
+<div class="modal fade db-modal" id="dbRescheduleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <h2>Reschedule Appointment</h2>
+            <p class="db-sub" id="dbRsWho"></p>
+
+            <form method="post" asp-action="Reschedule">
+                <input type="hidden" name="id" id="dbRsId" />
+
+                <label for="dbRsDate">New Date</label>
+                <input type="date" class="db-input" name="newDate" id="dbRsDate" required />
+
+                <label for="dbRsSlot">New Time Slot</label>
+                <select class="db-input" name="timeSlot" id="dbRsSlot" required>
+                    @foreach (var slot in Model.TimeSlots)
+                    {
+                        <option value="@slot">@slot</option>
+                    }
+                </select>
+
+                <label for="dbRsReason">Reason (optional)</label>
+                <textarea class="db-input" name="reason" id="dbRsReason" placeholder="Add a note for the patient..."></textarea>
+
+                <div class="db-modal-actions">
+                    <button type="submit" class="db-btn db-btn-green">Confirm</button>
+                    <button type="button" class="db-btn db-btn-red" data-bs-dismiss="modal">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const modal = new bootstrap.Modal(document.getElementById('dbRescheduleModal'));
+            document.querySelectorAll('[data-reschedule]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    const d = btn.dataset;
+                    document.getElementById('dbRsId').value = d.id;
+                    document.getElementById('dbRsWho').textContent = d.patient + ' • #' + d.code;
+                    document.getElementById('dbRsDate').value = d.date;
+                    document.getElementById('dbRsReason').value = '';
+                    modal.show();
+                });
+            });
+        })();
+    </script>
+}

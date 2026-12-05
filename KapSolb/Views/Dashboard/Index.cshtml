@@ -1,4 +1,4 @@
-﻿@model KapSolb.ViewModels.DashboardViewModel
+﻿@model KapSolb.ViewModels.UserDashboardViewModel
 @{
     ViewData["Title"] = "Dashboard";
     Layout = "_UserLayout";
@@ -6,7 +6,7 @@
 }
 
 @section Styles {
-    <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/user-dashboard.css" asp-append-version="true" />
 }
 
 <div class="db-page">
@@ -91,7 +91,7 @@
                     <p>No calorie record yet.</p>
                 }
             </div>
-            <a class="db-card-btn" asp-controller="HealthTracker" asp-action="CalorieIntake">Update Calories Intake</a>
+            <a class="db-card-btn" asp-controller="HealthTracker" asp-action="Calories">Update Calories Intake</a>
         </section>
 
         <!-- Trivia -->

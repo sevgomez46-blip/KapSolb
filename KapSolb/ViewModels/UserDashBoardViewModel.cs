@@ -1,6 +1,6 @@
 ﻿namespace KapSolb.ViewModels
 {
-    public class DashboardViewModel
+    public class UserDashboardViewModel
     {
         public string FirstName { get; set; } = "";
         public string FullName { get; set; } = "";

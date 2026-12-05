@@ -1,5 +1,25 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
-@{
-}
+﻿@model KapSolb.ViewModels.AnnouncementCardViewModel
+
+<div class="an-card">
+    <div class="an-card-top">
+        <span class="an-type an-type-@Model.TypeKey">@Model.Type</span>
+        <span class="an-date">@Model.DateText</span>
+    </div>
+
+    <h3>@Model.Title</h3>
+    <p>@Model.Message</p>
+
+    <div class="an-card-actions">
+        <button type="button" class="an-btn an-btn-yellow an-btn-sm" data-edit
+                data-id="@Model.Id"
+                data-title="@Model.Title"
+                data-type="@Model.Type"
+                data-message="@Model.Message">
+            Edit
+        </button>
+        <button type="button" class="an-btn an-btn-red an-btn-sm" data-delete
+                data-id="@Model.Id">
+            Delete
+        </button>
+    </div>
+</div>

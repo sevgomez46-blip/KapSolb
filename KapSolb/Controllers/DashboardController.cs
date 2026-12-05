@@ -29,7 +29,7 @@ namespace KapSolb.Controllers
             var user = await _db.Users.FindAsync(userId);
             if (user == null) return RedirectToAction("Login", "Account");
 
-            var vm = new DashboardViewModel();
+            var vm = new UserDashboardViewModel();
             vm.FirstName = user.FirstName;
             vm.FullName = user.FirstName + " " + user.LastName;
             vm.BarangayHealthId = user.BarangayHealthId;
