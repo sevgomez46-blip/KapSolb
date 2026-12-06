@@ -137,7 +137,6 @@ namespace KapSolb.Services
             var doctor = await _context.Doctors.FirstOrDefaultAsync(d => d.FullName == model.Doctor);
             if (doctor == null) return (false, "Doctor not found.");
 
-            // The patient must be a registered resident (e.g. "Juan Dela Cruz")
             var name = model.PatientName.Trim();
             var resident = await _context.Users
                 .FirstOrDefaultAsync(u => (u.FirstName + " " + u.LastName) == name);
@@ -173,7 +172,10 @@ namespace KapSolb.Services
 
         public async Task<List<AssistanceRequest>> GetRequestsAsync(string? status)
         {
-            var query = _context.AssistanceRequests.Include(r => r.User).AsQueryable();
+            var query = _context.AssistanceRequests
+                .Include(r => r.User)
+                .Include(r => r.Service)
+                .AsQueryable();
 
             if (Enum.TryParse<RequestStatus>(status, out var chosen))
             {
@@ -181,6 +183,161 @@ namespace KapSolb.Services
             }
 
             return await query.OrderByDescending(r => r.CreatedAt).ToListAsync();
+        }
+
+        public async Task<AdminRequestsPageViewModel> GetRequestsPageAsync(string? status)
+        {
+            var requests = await GetRequestsAsync(status);
+            var ids = requests.Select(r => r.RequestId).ToList();
+
+            var items = await _context.RequestItems
+                .Where(i => ids.Contains(i.RequestId))
+                .ToListAsync();
+
+            var allMedicines = await _context.Medicines.OrderBy(m => m.Name).ToListAsync();
+            var byId = allMedicines.ToDictionary(m => m.MedicineId);
+
+            var rows = requests.Select(r => new AdminRequestRowViewModel
+            {
+                Id = r.RequestId,
+                Code = r.Code,
+                PatientName = r.User == null ? "Unknown" : $"{r.User.FirstName} {r.User.LastName}",
+                ServiceName = r.Service?.ServiceName ?? "",
+                Details = r.Details ?? "",
+                ClaimMethod = r.ClaimMethod ?? "",
+                ClaimDateText = $"{r.ClaimDate:MMM d, yyyy}",
+                Status = r.Status.ToString(),
+                StatusText = r.Status == RequestStatus.ReadyForPickup ? "Ready for Pickup" : r.Status.ToString(),
+                CreatedAt = r.CreatedAt,
+                Items = items
+                    .Where(i => i.RequestId == r.RequestId)
+                    .Select(i => new AdminRequestItemViewModel
+                    {
+                        Id = i.RequestItemId,
+                        MedicineName = byId.TryGetValue(i.MedicineId, out var m) ? m.Name : "Unknown medicine",
+                        Quantity = i.Quantity,
+                        InStock = byId.TryGetValue(i.MedicineId, out var m2) ? m2.Quantity : 0
+                    }).ToList()
+            }).ToList();
+
+            return new AdminRequestsPageViewModel
+            {
+                Status = status,
+                PendingCount = await _context.AssistanceRequests.CountAsync(r => r.Status == RequestStatus.Pending),
+                ReadyCount = await _context.AssistanceRequests.CountAsync(r => r.Status == RequestStatus.ReadyForPickup),
+                ClaimedCount = await _context.AssistanceRequests.CountAsync(r => r.Status == RequestStatus.Claimed),
+                ClosedCount = await _context.AssistanceRequests.CountAsync(r =>
+                    r.Status == RequestStatus.Rejected || r.Status == RequestStatus.Cancelled),
+                Rows = rows,
+                Medicines = allMedicines.Select(m => new MedicineOptionViewModel
+                {
+                    Id = m.MedicineId,
+                    Name = m.Name,
+                    Quantity = m.Quantity
+                }).ToList()
+            };
+        }
+
+        // Residents only type free text, so staff attach the real medicines here
+        public async Task<(bool Ok, string Message)> AddRequestItemAsync(int requestId, int medicineId, int quantity)
+        {
+            if (quantity < 1 || quantity > 1000) return (false, "Quantity must be from 1 to 1000.");
+
+            var req = await _context.AssistanceRequests.FindAsync(requestId);
+            if (req == null) return (false, "Request not found.");
+            if (!IsOpen(req.Status))
+                return (false, "Medicines can only be added to pending or ready requests.");
+
+            var med = await _context.Medicines.FindAsync(medicineId);
+            if (med == null) return (false, "Medicine not found.");
+
+            var existing = await _context.RequestItems
+                .FirstOrDefaultAsync(i => i.RequestId == requestId && i.MedicineId == medicineId);
+
+            if (existing != null)
+            {
+                existing.Quantity = Math.Min(1000, existing.Quantity + quantity);
+            }
+            else
+            {
+                _context.RequestItems.Add(new RequestItem
+                {
+                    RequestId = requestId,
+                    MedicineId = medicineId,
+                    Quantity = quantity
+                });
+            }
+
+            await _context.SaveChangesAsync();
+            return (true, $"{med.Name} x{quantity} added to {req.Code}.");
+        }
+
+        // EDIT: change the quantity of one medicine in a request
+        public async Task<(bool Ok, string Message)> UpdateRequestItemAsync(int requestItemId, int quantity)
+        {
+            if (quantity < 1 || quantity > 1000) return (false, "Quantity must be from 1 to 1000.");
+
+            var item = await _context.RequestItems
+                .Include(i => i.Request)
+                .Include(i => i.Medicine)
+                .FirstOrDefaultAsync(i => i.RequestItemId == requestItemId);
+
+            if (item == null) return (false, "Medicine item not found.");
+            if (item.Request == null || !IsOpen(item.Request.Status))
+                return (false, "Only pending or ready requests can be edited.");
+
+            item.Quantity = quantity;
+            await _context.SaveChangesAsync();
+            return (true, $"{item.Medicine?.Name ?? "Medicine"} changed to x{quantity} for {item.Request.Code}.");
+        }
+
+        // EDIT: remove one medicine from a request
+        public async Task<(bool Ok, string Message)> RemoveRequestItemAsync(int requestItemId)
+        {
+            var item = await _context.RequestItems
+                .Include(i => i.Request)
+                .Include(i => i.Medicine)
+                .FirstOrDefaultAsync(i => i.RequestItemId == requestItemId);
+
+            if (item == null) return (false, "Medicine item not found.");
+            if (item.Request == null || !IsOpen(item.Request.Status))
+                return (false, "Only pending or ready requests can be edited.");
+
+            var name = item.Medicine?.Name ?? "Medicine";
+            var code = item.Request.Code;
+
+            _context.RequestItems.Remove(item);
+            await _context.SaveChangesAsync();
+            return (true, $"{name} removed from {code}.");
+        }
+
+        // REJECT: closes the request and tells the resident (stock was never deducted, so nothing to undo)
+        public async Task<(bool Ok, string Message)> RejectRequestAsync(int requestId, int adminId, string? reason)
+        {
+            var req = await _context.AssistanceRequests.FindAsync(requestId);
+            if (req == null) return (false, "Request not found.");
+            if (!IsOpen(req.Status)) return (false, "Only pending or ready requests can be rejected.");
+
+            req.Status = RequestStatus.Rejected;
+            req.HandledBy = adminId;
+
+            var cleanReason = string.IsNullOrWhiteSpace(reason) ? "" : reason.Trim();
+            if (cleanReason.Length > 150) cleanReason = cleanReason.Substring(0, 150);
+            var extra = cleanReason == "" ? "" : $" Reason: {cleanReason}";
+
+            _context.Notifications.Add(new Notification
+            {
+                UserId = req.UserId,
+                Type = NotificationType.Medicine,
+                Title = "Request rejected",
+                Message = $"Your request {req.Code} was rejected.{extra}",
+                ReferenceId = req.RequestId,
+                IsRead = false,
+                CreatedAt = DateTime.Now
+            });
+
+            await _context.SaveChangesAsync();
+            return (true, $"{req.Code} rejected. The resident was notified.");
         }
 
         public async Task<bool> MarkReadyAsync(int requestId, int adminId)
@@ -229,10 +386,16 @@ namespace KapSolb.Services
             req.Status = RequestStatus.Claimed;
             req.HandledBy = adminId;
             await _context.SaveChangesAsync();
-            return (true, $"{req.Code} marked as claimed. Stock updated.");
+
+            return items.Count == 0
+                ? (true, $"{req.Code} marked as claimed. No medicines were attached, so stock was not changed.")
+                : (true, $"{req.Code} marked as claimed. Stock updated.");
         }
 
         // ===================== HELPERS =====================
+
+        private static bool IsOpen(RequestStatus status) =>
+            status == RequestStatus.Pending || status == RequestStatus.ReadyForPickup;
 
         private static string SlotFor(DateTime when) =>
             when.Hour < 12 ? "Morning (8:00-11:00 AM)" : "Afternoon (1:00-5:00 PM)";

@@ -17,7 +17,10 @@
             <h1>Medicine Stocks</h1>
             <p>Track supplies, stock levels, and expiry dates</p>
         </div>
-        <button type="button" class="st-btn st-btn-green" data-bs-toggle="modal" data-bs-target="#stNewModal">+ Add Medicine</button>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px;">
+            <button type="button" class="st-btn st-btn-green" data-bs-toggle="modal" data-bs-target="#stNewModal">+ Add Medicine</button>
+            <a class="st-btn st-btn-green" asp-controller="AdminRequest" asp-action="Index">Medicine Requests</a>
+        </div>
     </div>
 
     @if (TempData["Success"] != null)

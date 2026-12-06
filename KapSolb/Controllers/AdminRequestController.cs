@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace KapSolb.Controllers
 {
-    [Authorize(AuthenticationSchemes = "AdminCookie")]   // <-- your admin scheme name
+    [Authorize(AuthenticationSchemes = "AdminCookie")]
     public class AdminRequestController : Controller
     {
         private readonly IAdminAppointmentService _service;
@@ -20,9 +20,43 @@ namespace KapSolb.Controllers
         [HttpGet]
         public async Task<IActionResult> Index(string? status)
         {
-            ViewData["Status"] = status;
-            var requests = await _service.GetRequestsAsync(status);
-            return View(requests);   // @model List<KapSolb.Models.AssistanceRequest>
+            return View(await _service.GetRequestsPageAsync(status));   // AdminRequestsPageViewModel
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AddItem(int id, int medicineId, int quantity)
+        {
+            var (ok, message) = await _service.AddRequestItemAsync(id, medicineId, quantity);
+            TempData[ok ? "Success" : "Error"] = message;
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateItem(int itemId, int quantity)
+        {
+            var (ok, message) = await _service.UpdateRequestItemAsync(itemId, quantity);
+            TempData[ok ? "Success" : "Error"] = message;
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> RemoveItem(int itemId)
+        {
+            var (ok, message) = await _service.RemoveRequestItemAsync(itemId);
+            TempData[ok ? "Success" : "Error"] = message;
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Reject(int id, string? reason)
+        {
+            var (ok, message) = await _service.RejectRequestAsync(id, CurrentAdminId, reason);
+            TempData[ok ? "Success" : "Error"] = message;
+            return RedirectToAction(nameof(Index));
         }
 
         [HttpPost]
