@@ -76,7 +76,8 @@ namespace KapSolb.Services
                 ServiceName = a.Service?.ServiceName ?? "",
                 DoctorName = a.Doctor?.FullName ?? "",
                 Start = a.AppointmentDate,
-                Status = a.Status.ToString()
+                Status = a.Status.ToString(),
+                Notes = a.Notes                      // NEW
             }).ToList();
 
             return vm;

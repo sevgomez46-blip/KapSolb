@@ -11,13 +11,19 @@
      data-service="@Model.ServiceName"
      data-schedule="@Model.ScheduleText"
      data-start="@Model.Start.ToString("yyyy-MM-ddTHH:mm")"
-     data-status="@Model.Status">
+     data-status="@Model.Status"
+     data-notes="@Model.Notes">
 
     <div>
         <div class="code">#@Model.Code</div>
         <h3 class="name">@Model.PatientName</h3>
         <div class="service">@Model.ServiceName • @Model.DoctorName</div>
         <div class="when">@Model.ScheduleText</div>
+
+        @if (!string.IsNullOrWhiteSpace(Model.Notes))
+        {
+            <div class="ap-card-note">Notes: @Model.Notes</div>
+        }
     </div>
 
     <div class="ap-card-right">
