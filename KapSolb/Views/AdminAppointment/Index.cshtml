@@ -116,6 +116,10 @@
             <p class="ap-detail"><b>Service:</b> <span id="apdService"></span></p>
             <p class="ap-detail"><b>Schedule:</b> <span id="apdSchedule"></span></p>
 
+            <!-- NEW: notes + medicine -->
+            <p class="ap-detail" id="apdNotesRow"><b>Notes:</b> <span id="apdNotes"></span></p>
+            <p class="ap-detail" id="apdMedicineRow"><b>Requested Medicine:</b> <span id="apdMedicine"></span></p>
+
             <div class="ap-modal-actions">
                 <form id="apdApproveForm" method="post" asp-action="Approve">
                     <input type="hidden" name="id" id="apdApproveId" />
@@ -176,6 +180,18 @@
                 <input asp-for="NewAppointment.ScheduledAt" type="datetime-local" class="ap-input" />
                 <span asp-validation-for="NewAppointment.ScheduledAt"></span>
 
+                <!-- NEW: Additional Notes -->
+                <label asp-for="NewAppointment.Notes">Additional Notes</label>
+                <textarea asp-for="NewAppointment.Notes" rows="3" class="ap-input ap-textarea"
+                          placeholder="Add notes or symptoms (optional)..."></textarea>
+                <span asp-validation-for="NewAppointment.Notes"></span>
+
+                <!-- NEW: Request Medicine -->
+                <label asp-for="NewAppointment.RequestMedicine">Request Medicine</label>
+                <input asp-for="NewAppointment.RequestMedicine" class="ap-input"
+                       placeholder="e.g. Paracetamol 500mg (optional)" />
+                <span asp-validation-for="NewAppointment.RequestMedicine"></span>
+
                 <label class="ap-check">
                     <input asp-for="NewAppointment.SendSmsReminder" />
                     <span>Send SMS reminder to patient</span>
@@ -211,6 +227,15 @@
                 document.getElementById('apdSchedule').textContent = d.schedule;
                 document.getElementById('apdApproveId').value = d.id;
                 document.getElementById('apdApproveForm').style.display = d.status === 'Confirmed' ? 'none' : '';
+
+                // NEW: notes + medicine (hidden when empty)
+                const notes = d.notes || '';
+                const medicine = d.medicine || '';
+                document.getElementById('apdNotes').textContent = notes;
+                document.getElementById('apdMedicine').textContent = medicine;
+                document.getElementById('apdNotesRow').style.display = notes ? '' : 'none';
+                document.getElementById('apdMedicineRow').style.display = medicine ? '' : 'none';
+
                 detailsModal.show();
             }
 

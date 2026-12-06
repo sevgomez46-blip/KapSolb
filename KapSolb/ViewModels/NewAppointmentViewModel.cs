@@ -17,6 +17,12 @@ namespace KapSolb.ViewModels
         [Required(ErrorMessage = "Choose a date and time.")]
         public DateTime? ScheduledAt { get; set; }
 
+        [StringLength(1000, ErrorMessage = "Notes can be at most 1000 characters.")]
+        public string? Notes { get; set; }
+
+        [StringLength(255, ErrorMessage = "Medicine request can be at most 255 characters.")]
+        public string? RequestMedicine { get; set; }
+
         public bool SendSmsReminder { get; set; } = true;
     }
 }
