@@ -61,6 +61,17 @@
         <button type="button" class="an-btn an-btn-dark" id="anNewBtn">+ New Announcement</button>
     </form>
 
+    <!-- Type filter pills -->
+    <nav class="an-pills" aria-label="Filter by type">
+        <a asp-action="Index" asp-route-search="@Model.Search"
+           class="an-pill @(string.IsNullOrEmpty(Model.Type) ? "active" : "")">All</a>
+        @foreach (var t in Model.Types)
+        {
+            <a asp-action="Index" asp-route-type="@t" asp-route-search="@Model.Search"
+               class="an-pill @(Model.Type == t ? "active" : "")">@t</a>
+        }
+    </nav>
+
     <!-- Cards -->
     @if (!Model.Items.Any())
     {
@@ -92,6 +103,19 @@
                 <label asp-for="Form.Type" class="an-flabel">Type</label>
                 <select asp-for="Form.Type" class="an-input" asp-items="@(new SelectList(Model.Types))"></select>
                 <span asp-validation-for="Form.Type"></span>
+
+                <div class="an-two">
+                    <div>
+                        <label asp-for="Form.Schedule" class="an-flabel">When (Schedule)</label>
+                        <input asp-for="Form.Schedule" class="an-input" placeholder="e.g., Every Saturday, 8 AM - 12 PM" />
+                        <span asp-validation-for="Form.Schedule"></span>
+                    </div>
+                    <div>
+                        <label asp-for="Form.Location" class="an-flabel">Where (Location)</label>
+                        <input asp-for="Form.Location" class="an-input" placeholder="e.g., Barangay Health Center" />
+                        <span asp-validation-for="Form.Location"></span>
+                    </div>
+                </div>
 
                 <label asp-for="Form.Message" class="an-flabel">Message</label>
                 <textarea asp-for="Form.Message" class="an-input" placeholder="Write the announcement here..."></textarea>
@@ -155,12 +179,15 @@
             const fId = document.getElementById('Form_Id');
             const fTitle = document.getElementById('Form_Title');
             const fType = document.getElementById('Form_Type');
+            const fSchedule = document.getElementById('Form_Schedule');
+            const fLocation = document.getElementById('Form_Location');
             const fMessage = document.getElementById('Form_Message');
             const heading = document.getElementById('anFormTitle');
             const submit = document.getElementById('anFormSubmit');
 
             document.getElementById('anNewBtn').addEventListener('click', function () {
                 fId.value = ''; fTitle.value = ''; fType.value = 'Advisory'; fMessage.value = '';
+                fSchedule.value = ''; fLocation.value = '';
                 heading.textContent = 'New Announcement'; submit.textContent = 'Publish';
                 formModal.show();
             });
@@ -169,6 +196,7 @@
                 btn.addEventListener('click', function () {
                     const d = btn.dataset;
                     fId.value = d.id; fTitle.value = d.title; fType.value = d.type; fMessage.value = d.message;
+                    fSchedule.value = d.schedule || ''; fLocation.value = d.location || '';
                     heading.textContent = 'Edit Announcement'; submit.textContent = 'Save';
                     formModal.show();
                 });
