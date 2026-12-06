@@ -63,26 +63,11 @@
             <span asp-validation-for="DefaultRole" class="error"></span>
         </section>
 
-        <!-- ===== Health Trivia & Admin Access ===== -->
+        <!-- ===== Admin Access ===== -->
         <section class="card wide">
             <div class="card-head">
-                <h2>Health Trivia &amp; Admin Access</h2>
-                <span class="tag tag-pink">Lobby &amp; Staff</span>
-            </div>
-
-            <div class="inner">
-                <div class="inner-head">
-                    <b>Waiting Lobby Trivia Topic</b>
-                    <span class="tag tag-gold">Editable Dropdown</span>
-                </div>
-                <div class="trivia-row">
-                    <select id="triviaSelect" asp-for="SelectedTriviaTopic" class="field"
-                            asp-items="@(new SelectList(Model.TriviaTopics))"></select>
-                    <button type="button" id="triviaRename" class="btn-ghost">Rename</button>
-                    <button type="button" id="triviaAdd" class="btn-primary">+ Add</button>
-                    <button type="button" id="triviaDelete" class="btn-danger" title="Delete topic">🗑️</button>
-                </div>
-                <span asp-validation-for="TriviaTopics" class="error"></span>
+                <h2>Admin Access</h2>
+                <span class="tag tag-pink">Staff</span>
             </div>
 
             <div class="staff-head">

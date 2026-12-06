@@ -51,6 +51,7 @@ using (var scope = app.Services.CreateScope())
     db.Database.Migrate();
     DbInitializer.Seed(db);
     ServiceSeeder.EnsureServices(db);   // NEW: adds missing Figma services
+    TriviaSeeder.EnsureQuestions(db);   // adds daily trivia questions for testing
 }
 
 if (!app.Environment.IsDevelopment())

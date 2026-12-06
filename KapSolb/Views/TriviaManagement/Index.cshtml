@@ -1,5 +1,364 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@model List<KapSolb.Models.TriviaQuestion>
 @{
+    ViewData["Title"] = "Trivia Management";
+    Layout = "_AdminLayout";
+
+    var search = ViewData["Search"] as string ?? "";
+    var topic = ViewData["Topic"] as string ?? "";
+    var date = ViewData["Date"] as string ?? "";
+
+    var topics = (ViewData["Topics"] as IEnumerable<string> ?? Enumerable.Empty<string>())
+        .Where(t => !string.IsNullOrWhiteSpace(t))
+        .ToList();
+
+    var suggestions = topics
+        .Union(new[] { "Dengue Prevention & Sanitation", "Handwashing & Hygiene", "Nutrition for Kids", "Healthy Living" })
+        .Distinct()
+        .ToList();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/stocks.css" asp-append-version="true" />
+    <style>
+        .tq-filter { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 18px; }
+        .tq-filter .st-input { width: auto; min-width: 150px; margin: 0; }
+        .tq-filter .st-search { flex: 1 1 220px; }
+
+        .tq-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+        .tq-card { background: #fff6e5; border: 3px solid #3b1f12; border-radius: 22px;
+                   box-shadow: 0 5px 0 #3b1f12; padding: 16px 20px; display: flex; flex-direction: column; }
+        .tq-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .tq-topic { display: inline-block; padding: 3px 14px; border-radius: 999px; border: 2px solid #3b1f12;
+                    background: #f4a7b9; font-size: .8rem; font-weight: 700; }
+        .tq-date { font-size: .85rem; opacity: .75; }
+        .tq-today { background: #5fa55a; color: #fff; border-radius: 999px; padding: 1px 10px; font-size: .75rem; font-weight: 700; margin-left: 6px; }
+        .tq-q { font-size: 1.1rem; margin: 12px 0 8px; }
+        .tq-choices { list-style: none; padding: 0; margin: 0 0 8px; display: grid; gap: 4px; }
+        .tq-choice { padding: 4px 12px; border-radius: 12px; border: 2px solid transparent; }
+        .tq-correct { background: #cfe8c6; border-color: #5fa55a; font-weight: 700; }
+        .tq-meta { font-size: .85rem; opacity: .8; margin: 2px 0; }
+        .tq-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: auto; padding-top: 12px; }
+        .tq-points { font-weight: 700; }
+        .tq-actions { display: flex; gap: 8px; }
+        .tq-btn-sm { padding: 6px 16px; font-size: .85rem; }
+
+        .tq-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+        .tq-modal textarea.st-input { min-height: 70px; resize: vertical; }
+    </style>
+}
+
+<div class="st-page">
+
+    <!-- Header -->
+    <div class="st-header">
+        <div>
+            <h1>Trivia Management</h1>
+            <p>Add and schedule the daily questions residents play</p>
+        </div>
+        <button type="button" class="st-btn st-btn-green" id="tqAddBtn">+ Add Question</button>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="st-alert st-alert-success">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="st-alert st-alert-success" style="background:#f8d7da;color:#842029;border-color:#f1aeb5;">@TempData["Error"]</div>
+    }
+
+    <!-- Filters -->
+    <form class="tq-filter" method="get" asp-action="Index">
+        <div class="st-search">
+            <svg class="st-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <circle cx="11" cy="11" r="7" />
+                <line x1="16.5" y1="16.5" x2="21" y2="21" />
+            </svg>
+            <input type="text" name="search" value="@search" placeholder="Search questions..." />
+        </div>
+
+        <select name="topic" class="st-input">
+            <option value="">All topics</option>
+            @foreach (var t in topics)
+            {
+                <option value="@t" selected="@(t == topic)">@t</option>
+            }
+        </select>
+
+        <input type="date" name="date" value="@date" class="st-input" />
+
+        <button type="submit" class="st-btn st-btn-brown">Filter</button>
+        <a class="st-btn st-btn-brown" asp-action="Index">Clear</a>
+    </form>
+
+    <!-- 4 stat cards -->
+    <div class="st-stats">
+        <div class="st-stat st-stat-pink">
+            <h3>Today's Questions</h3>
+            <div class="num">@(ViewData["TodayCount"] ?? 0)</div>
+            <small>playable right now</small>
+        </div>
+        <div class="st-stat st-stat-yellow">
+            <h3>All Questions</h3>
+            <div class="num">@(ViewData["TotalCount"] ?? 0)</div>
+            <small>in the question bank</small>
+        </div>
+        <div class="st-stat st-stat-green">
+            <h3>Topics</h3>
+            <div class="num">@topics.Count</div>
+            <small>different topics</small>
+        </div>
+        <div class="st-stat st-stat-orange">
+            <h3>Showing</h3>
+            <div class="num">@Model.Count</div>
+            <small>matching your filters</small>
+        </div>
+    </div>
+
+    <h2 class="st-section-title">Question list</h2>
+
+    @if (!Model.Any())
+    {
+        <p class="st-empty">No questions found. Click "+ Add Question" to schedule one.</p>
+    }
+    else
+    {
+        <div class="tq-list">
+            @foreach (var q in Model)
+            {
+                var isToday = q.PlayDate.HasValue && q.PlayDate.Value.Date == DateTime.Today;
+                var choices = new[] { ("A", q.ChoiceA), ("B", q.ChoiceB), ("C", q.ChoiceC), ("D", q.ChoiceD) };
+
+                <div class="tq-card">
+                    <div class="tq-top">
+                        <span class="tq-topic">@(string.IsNullOrWhiteSpace(q.Topic) ? "No topic" : q.Topic)</span>
+                        <span class="tq-date">
+                            @(q.PlayDate.HasValue ? q.PlayDate.Value.ToString("MMM d, yyyy") : "No date")
+                            @if (isToday)
+                            {
+                                <span class="tq-today">TODAY</span>
+                            }
+                        </span>
+                    </div>
+
+                    <h3 class="tq-q">@q.Question</h3>
+
+                    <ul class="tq-choices">
+                        @foreach (var (letter, text) in choices)
+                        {
+                            <li class="tq-choice @(q.CorrectChoice == letter ? "tq-correct" : "")"><b>@letter.</b> @text</li>
+                        }
+                    </ul>
+
+                    @if (!string.IsNullOrWhiteSpace(q.Hint))
+                    {
+                        <div class="tq-meta"><b>Hint:</b> @q.Hint</div>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(q.Explanation))
+                    {
+                        <div class="tq-meta"><b>Explanation:</b> @q.Explanation</div>
+                    }
+
+                    <div class="tq-foot">
+                        <span class="tq-points">@q.Points pts</span>
+                        <div class="tq-actions">
+                            <button type="button" class="st-btn st-btn-brown tq-btn-sm" data-tq-edit
+                                    data-id="@q.QuestionId"
+                                    data-question="@q.Question"
+                                    data-a="@q.ChoiceA" data-b="@q.ChoiceB" data-c="@q.ChoiceC" data-d="@q.ChoiceD"
+                                    data-correct="@q.CorrectChoice"
+                                    data-hint="@q.Hint"
+                                    data-explanation="@q.Explanation"
+                                    data-points="@q.Points"
+                                    data-topic="@q.Topic"
+                                    data-date="@(q.PlayDate.HasValue ? q.PlayDate.Value.ToString("yyyy-MM-dd") : "")">
+                                Edit
+                            </button>
+                            <button type="button" class="st-btn st-btn-red tq-btn-sm" data-tq-delete
+                                    data-id="@q.QuestionId">
+                                Delete
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+    <!-- Bottom waves + mascot -->
+    <div class="st-deco">
+        <img src="~/images/stocks/bottom-deco.png" alt="" />
+    </div>
+</div>
+
+<datalist id="tqTopics">
+    @foreach (var t in suggestions)
+    {
+        <option value="@t"></option>
+    }
+</datalist>
+
+<!-- ===== Add / Edit Question pop-up ===== -->
+<div class="modal fade st-modal tq-modal" id="tqFormModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <h2 id="tqFormTitle">Add Question</h2>
+
+            <form method="post" asp-action="Save">
+                <input type="hidden" name="QuestionId" id="tqId" value="0" />
+
+                <label for="tqQuestion">Question</label>
+                <textarea name="Question" id="tqQuestion" class="st-input" maxlength="300" required
+                          placeholder="e.g., Which mosquito spreads dengue?"></textarea>
+
+                <div class="tq-grid2">
+                    <div>
+                        <label for="tqA">Choice A</label>
+                        <input type="text" name="ChoiceA" id="tqA" class="st-input" maxlength="150" required />
+                    </div>
+                    <div>
+                        <label for="tqB">Choice B</label>
+                        <input type="text" name="ChoiceB" id="tqB" class="st-input" maxlength="150" required />
+                    </div>
+                    <div>
+                        <label for="tqC">Choice C</label>
+                        <input type="text" name="ChoiceC" id="tqC" class="st-input" maxlength="150" required />
+                    </div>
+                    <div>
+                        <label for="tqD">Choice D</label>
+                        <input type="text" name="ChoiceD" id="tqD" class="st-input" maxlength="150" required />
+                    </div>
+                </div>
+
+                <div class="tq-grid2">
+                    <div>
+                        <label for="tqCorrect">Correct answer</label>
+                        <select name="CorrectChoice" id="tqCorrect" class="st-input" required>
+                            <option value="A">A</option>
+                            <option value="B">B</option>
+                            <option value="C">C</option>
+                            <option value="D">D</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="tqPoints">Points (1-100)</label>
+                        <input type="number" name="Points" id="tqPoints" class="st-input" min="1" max="100" value="10" required />
+                    </div>
+                </div>
+
+                <div class="tq-grid2">
+                    <div>
+                        <label for="tqTopic">Topic</label>
+                        <input type="text" name="Topic" id="tqTopic" class="st-input" maxlength="50" list="tqTopics" required
+                               placeholder="Pick or type a topic" />
+                    </div>
+                    <div>
+                        <label for="tqDate">Play date</label>
+                        <input type="date" name="PlayDate" id="tqDate" class="st-input" required />
+                    </div>
+                </div>
+
+                <label for="tqHint">Hint (optional)</label>
+                <input type="text" name="Hint" id="tqHint" class="st-input" maxlength="200" />
+
+                <label for="tqExplanation">Explanation (optional)</label>
+                <textarea name="Explanation" id="tqExplanation" class="st-input" maxlength="400"></textarea>
+
+                <div class="st-modal-actions">
+                    <button type="submit" class="st-btn st-btn-green" id="tqSubmit">Save</button>
+                    <button type="button" class="st-btn st-btn-red" data-bs-dismiss="modal">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ===== Delete pop-up ===== -->
+<div class="modal fade st-modal" id="tqDeleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <h2>Delete Question?</h2>
+            <p>This removes the question from the trivia bank. This can't be undone.</p>
+            <form method="post" asp-action="Delete">
+                <input type="hidden" name="id" id="tqDeleteId" />
+                <div class="st-modal-actions">
+                    <button type="submit" class="st-btn st-btn-red">Delete</button>
+                    <button type="button" class="st-btn st-btn-green" data-bs-dismiss="modal">Keep it</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const formModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('tqFormModal'));
+            const deleteModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('tqDeleteModal'));
+
+            const f = {
+                id: document.getElementById('tqId'),
+                question: document.getElementById('tqQuestion'),
+                a: document.getElementById('tqA'),
+                b: document.getElementById('tqB'),
+                c: document.getElementById('tqC'),
+                d: document.getElementById('tqD'),
+                correct: document.getElementById('tqCorrect'),
+                points: document.getElementById('tqPoints'),
+                topic: document.getElementById('tqTopic'),
+                date: document.getElementById('tqDate'),
+                hint: document.getElementById('tqHint'),
+                explanation: document.getElementById('tqExplanation')
+            };
+            const heading = document.getElementById('tqFormTitle');
+
+            function todayText() {
+                const t = new Date();
+                const m = String(t.getMonth() + 1).padStart(2, '0');
+                const d = String(t.getDate()).padStart(2, '0');
+                return t.getFullYear() + '-' + m + '-' + d;
+            }
+
+            // + Add Question
+            document.getElementById('tqAddBtn').addEventListener('click', function () {
+                f.id.value = '0';
+                f.question.value = '';
+                f.a.value = ''; f.b.value = ''; f.c.value = ''; f.d.value = '';
+                f.correct.value = 'A';
+                f.points.value = '10';
+                f.topic.value = '';
+                f.date.value = todayText();
+                f.hint.value = '';
+                f.explanation.value = '';
+                heading.textContent = 'Add Question';
+                formModal.show();
+            });
+
+            // Edit
+            document.querySelectorAll('[data-tq-edit]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    const d = btn.dataset;
+                    f.id.value = d.id;
+                    f.question.value = d.question || '';
+                    f.a.value = d.a || ''; f.b.value = d.b || ''; f.c.value = d.c || ''; f.d.value = d.d || '';
+                    f.correct.value = d.correct || 'A';
+                    f.points.value = d.points || '10';
+                    f.topic.value = d.topic || '';
+                    f.date.value = d.date || todayText();
+                    f.hint.value = d.hint || '';
+                    f.explanation.value = d.explanation || '';
+                    heading.textContent = 'Edit Question';
+                    formModal.show();
+                });
+            });
+
+            // Delete
+            document.querySelectorAll('[data-tq-delete]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    document.getElementById('tqDeleteId').value = btn.dataset.id;
+                    deleteModal.show();
+                });
+            });
+        })();
+    </script>
 }

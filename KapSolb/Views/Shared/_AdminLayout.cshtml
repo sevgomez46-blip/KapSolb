@@ -41,6 +41,17 @@
                     <img src="~/images/icons/announcements.png" alt="" />
                     <span>Announcements / Advisories</span>
                 </a>
+
+                <!-- Trivia -> Trivia Management page -->
+                <a class="admin-nav-link @Active("TriviaManagement")" asp-controller="TriviaManagement" asp-action="Index">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+                        <line x1="12" y1="17" x2="12.01" y2="17" />
+                    </svg>
+                    <span>Trivia</span>
+                </a>
+
                 <a class="admin-nav-link @Active("Doctor")" asp-controller="Doctor" asp-action="Index">
                     <img src="~/images/icons/doctors.png" alt="" />
                     <span>Doctors Availability</span>
@@ -57,17 +68,26 @@
                     <img src="~/images/icons/statistics.png" alt="" />
                     <span>Statistics</span>
                 </a>
+
+                <!-- Settings -> Clinic Settings page -->
+                <a class="admin-nav-link @Active("ClinicSettings")" asp-controller="ClinicSettings" asp-action="Index">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="3" />
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                    </svg>
+                    <span>Settings</span>
+                </a>
             </nav>
 
-            <!-- Bottom: theme toggle, mascot (opens Settings), log out -->
+            <!-- Bottom: mascot (opens Admin Profile), log out -->
             <div class="admin-sidebar-bottom">
                 <hr />
                 <div class="admin-sidebar-tools">
                     <button type="button" class="theme-toggle" id="themeToggle" title="Light / Dark mode">
                         <img src="~/images/icons/sun.png" alt="Theme" />
                     </button>
-                    <a class="@Active("ClinicSettings")" asp-controller="ClinicSettings" asp-action="Index" title="Settings">
-                        <img class="admin-avatar" src="~/images/mascot/mascot-avatar.png" alt="Settings" />
+                    <a asp-controller="AdminProfile" asp-action="Index" title="Profile">
+                        <img class="admin-avatar" src="~/images/mascot/mascot-avatar.png" alt="Profile" />
                     </a>
                 </div>
                 <button type="button" class="btn-logout" data-bs-toggle="modal" data-bs-target="#logoutModal">Log out</button>

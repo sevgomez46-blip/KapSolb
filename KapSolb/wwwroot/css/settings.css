@@ -308,7 +308,7 @@
     margin-bottom: 8px;
 }
 
-/* ===== trivia ===== */
+/* ===== trivia (no longer used on this page) ===== */
 .trivia-row {
     display: flex;
     gap: 10px;
@@ -412,7 +412,9 @@
         accent-color: #3B1F12;
     }
 
-/* ===== pop-up ===== */
+/* ===== "saved" pop-up =====
+   Scoped to .overlay so it no longer breaks Bootstrap's own
+   .modal pop-ups (like the Log out pop-up in the layout). */
 .overlay {
     position: fixed;
     inset: 0;
@@ -423,17 +425,19 @@
     z-index: 2000;
 }
 
-.modal {
-    position: static;
-    display: block;
-    background: #FFF8E5;
-    border: 3px solid #3B1F12;
-    border-radius: 20px;
-    box-shadow: 4px 4px 0 #3B1F12;
-    padding: 28px;
-    width: 520px;
-    max-width: 90%;
-}
+    .overlay .modal {
+        position: static;
+        display: block;
+        width: 520px;
+        max-width: 90%;
+        height: auto;
+        overflow: visible;
+        background: #FFF8E5;
+        border: 3px solid #3B1F12;
+        border-radius: 20px;
+        box-shadow: 4px 4px 0 #3B1F12;
+        padding: 28px;
+    }
 
 /* ===== validation ===== */
 .error {
