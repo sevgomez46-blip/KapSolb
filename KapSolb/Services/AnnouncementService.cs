@@ -12,14 +12,9 @@ namespace KapSolb.Services
         private readonly ApplicationDbContext _context;
         private readonly INotificationService _notifications;
 
-        // The NotificationType used for announcements (check your enum's name for it)
         private const NotificationType AnnouncementType = NotificationType.Advisory;
 
-        // Same types as Trayfalgar's page
-        private static readonly List<string> DefaultTypes = new()
-        {
-            "Advisory", "Event", "Urgent"
-        };
+        private static readonly List<string> DefaultTypes = new() { "Advisory", "Event", "Urgent" };
 
         public AnnouncementService(ApplicationDbContext context, INotificationService notifications)
         {
@@ -27,7 +22,6 @@ namespace KapSolb.Services
             _notifications = notifications;
         }
 
-        // ---------- PAGE ----------
         public async Task<AnnouncementsViewModel> GetPageAsync(string? search, string? type, AnnouncementFormViewModel form)
         {
             var all = await _context.Announcements
@@ -66,7 +60,6 @@ namespace KapSolb.Services
             };
         }
 
-        // For an Edit pop-up filled by JSON (optional)
         public async Task<AnnouncementFormViewModel?> GetFormAsync(int id)
         {
             var a = await _context.Announcements.FindAsync(id);
@@ -84,7 +77,6 @@ namespace KapSolb.Services
             };
         }
 
-        // ---------- CREATE (also notifies residents) ----------
         public async Task<string> CreateAsync(AnnouncementFormViewModel model, int adminId)
         {
             var announcement = new Announcement
@@ -103,16 +95,11 @@ namespace KapSolb.Services
             await _context.SaveChangesAsync();
 
             var sent = await _notifications.NotifyAllResidentsAsync(
-                AnnouncementType,
-                announcement.Title,
-                announcement.Message,
-                announcement.AnnouncementId);
+                AnnouncementType, announcement.Title, announcement.Message, announcement.AnnouncementId);
 
-            // SMS: no SMS service yet (future work)
             return $"\"{announcement.Title}\" posted. {sent} resident(s) notified.";
         }
 
-        // ---------- UPDATE ----------
         public async Task<(bool Ok, string Message)> UpdateAsync(AnnouncementFormViewModel model)
         {
             if (model.Id is null) return (false, "Announcement not found.");
@@ -124,13 +111,13 @@ namespace KapSolb.Services
             announcement.Type = model.Type.Trim();
             announcement.Message = model.Message.Trim();
             announcement.SendSms = model.SendSms;
-            // Schedule / Location are not on her form, so they are kept as they are
+            announcement.Schedule = string.IsNullOrWhiteSpace(model.Schedule) ? null : model.Schedule.Trim();
+            announcement.Location = string.IsNullOrWhiteSpace(model.Location) ? null : model.Location.Trim();
 
             await _context.SaveChangesAsync();
             return (true, $"\"{announcement.Title}\" updated.");
         }
 
-        // ---------- DELETE (also removes its notifications) ----------
         public async Task<(bool Ok, string Message)> DeleteAsync(int id)
         {
             var announcement = await _context.Announcements.FindAsync(id);
@@ -143,7 +130,6 @@ namespace KapSolb.Services
             return (true, $"\"{announcement.Title}\" deleted.");
         }
 
-        // ---------- helper: database row -> card on her page ----------
         private static AnnouncementCardViewModel ToCard(Announcement a)
         {
             return new AnnouncementCardViewModel
@@ -152,6 +138,9 @@ namespace KapSolb.Services
                 Title = a.Title,
                 Type = a.Type,
                 Message = a.Message,
+                Schedule = a.Schedule,
+                Location = a.Location,
+                SendSms = a.SendSms,
                 Date = a.PostedAt
             };
         }
