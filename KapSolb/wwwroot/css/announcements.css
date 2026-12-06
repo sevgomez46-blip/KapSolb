@@ -401,3 +401,59 @@ textarea.an-input {
         display: none;
     }
 }
+
+
+
+/* type filter pills */
+.an-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: -4px 0 18px;
+}
+
+.an-pill {
+    display: inline-block;
+    background: var(--an-cream);
+    border: 2px solid var(--an-brown);
+    border-radius: 999px;
+    padding: 4px 18px;
+    font-size: 1rem;
+    color: var(--an-brown);
+    text-decoration: none;
+    box-shadow: 2px 2px 0 var(--an-brown);
+    transition: transform .1s;
+}
+
+    .an-pill:hover {
+        background: var(--an-yellow-soft);
+        color: var(--an-brown);
+        transform: translateY(-1px);
+    }
+
+    .an-pill.active {
+        background: var(--an-yellow);
+    }
+
+
+/* When / Where */
+.an-two {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 16px;
+}
+
+.an-when {
+    font-size: 1rem;
+    margin: -4px 0 10px;
+}
+
+    .an-when b {
+        font-weight: 700;
+    }
+
+@media (max-width: 600px) {
+    .an-two {
+        grid-template-columns: 1fr;
+    }
+}
