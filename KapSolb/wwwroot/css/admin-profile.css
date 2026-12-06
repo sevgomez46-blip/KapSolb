@@ -1,0 +1,291 @@
+﻿/* ===== Admin Profile page — matches the KapSolb theme =====
+   Every class starts with "ap-" so nothing clashes with admin.css.
+   Colors use the theme's --brown variable when it exists. */
+.ap-page {
+    --ap-ink: var(--brown, #5a2812);
+    --ap-cream: #fff0c4;
+    --ap-field: #ffffff;
+    --ap-muted: #9a8576;
+    --ap-pink: #f7bccb;
+    --ap-pink-soft: #fde7ee;
+    --ap-gold: #ffd451;
+    --ap-red: #d32f2f;
+    --ap-green: #9fd49b;
+    color: var(--ap-ink);
+    font-family: inherit;
+    padding: 8px 8px 32px;
+}
+
+/* ---------- Header ---------- */
+.ap-head {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+}
+
+    .ap-head h1 {
+        margin: 0;
+        font-size: 2.6rem;
+        font-weight: 600;
+        letter-spacing: .01em;
+    }
+
+.ap-head-btn {
+    margin-left: auto;
+}
+
+/* ---------- Pills ---------- */
+.ap-pill {
+    display: inline-block;
+    padding: 4px 18px;
+    border: 2px solid var(--ap-ink);
+    border-radius: 999px;
+    font-weight: 500;
+    letter-spacing: .03em;
+}
+
+.ap-pill-pink {
+    background: var(--ap-pink-soft);
+}
+
+.ap-pill-green {
+    background: var(--ap-green);
+}
+
+/* ---------- Buttons (dark bottom edge like the Log out button) ---------- */
+.ap-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 24px;
+    border: 2px solid var(--ap-ink);
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 1.05rem;
+    font-weight: 500;
+    color: var(--ap-ink);
+    box-shadow: 0 4px 0 var(--ap-ink);
+    cursor: pointer;
+    transition: transform .1s, box-shadow .1s;
+}
+
+    .ap-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 5px 0 var(--ap-ink);
+    }
+
+    .ap-btn:active {
+        transform: translateY(3px);
+        box-shadow: 0 1px 0 var(--ap-ink);
+    }
+
+.ap-btn-gold {
+    background: var(--ap-gold);
+}
+
+.ap-btn-red {
+    background: var(--ap-red);
+    color: #fff;
+}
+
+.ap-hidden {
+    display: none;
+}
+
+/* ---------- Messages ---------- */
+.ap-alert {
+    padding: 10px 18px;
+    margin-bottom: 20px;
+    border: 2px solid var(--ap-ink);
+    border-radius: 18px;
+    box-shadow: 4px 4px 0 var(--ap-ink);
+}
+
+.ap-alert-ok {
+    background: #dcf2d6;
+}
+
+.ap-alert-err {
+    background: #fbd5da;
+}
+
+/* ---------- Layout ---------- */
+.ap-grid {
+    display: grid;
+    grid-template-columns: minmax(280px, 1fr) minmax(320px, 1.15fr);
+    gap: 32px;
+}
+
+.ap-col {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+}
+
+/* Cards: cream, rounded, solid offset shadow like the Trivia card */
+.ap-card {
+    background: var(--ap-cream);
+    border: 3px solid var(--ap-ink);
+    border-radius: 26px;
+    box-shadow: 10px 10px 0 var(--ap-ink);
+    padding: 22px 26px;
+}
+
+    .ap-card h2 {
+        margin: 0 0 14px;
+        font-size: 1.7rem;
+        font-weight: 600;
+    }
+
+/* ---------- Identity card ---------- */
+.ap-id {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    text-align: center;
+}
+
+.ap-avatar {
+    position: relative;
+    width: 180px;
+    height: 180px;
+    margin: 8px 0 14px;
+    border-radius: 50%;
+    border: 3px solid var(--ap-ink);
+    background: var(--ap-pink);
+}
+
+    .ap-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 50%;
+        display: block;
+    }
+
+.ap-initials {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    font-size: 3.5rem;
+    font-weight: 600;
+}
+
+.ap-cam {
+    position: absolute;
+    right: -4px;
+    bottom: 6px;
+    width: 54px;
+    height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    border: 3px solid var(--ap-ink);
+    background: #fff;
+    box-shadow: 0 3px 0 var(--ap-ink);
+    font-size: 1.4rem;
+    cursor: pointer;
+}
+
+.ap-label {
+    font-size: 1.3rem;
+    font-weight: 500;
+}
+
+.ap-name {
+    font-size: 1.7rem;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.ap-strong {
+    font-weight: 600;
+}
+
+.ap-status {
+    margin-top: auto;
+    padding-top: 6px;
+    align-self: flex-start;
+}
+
+/* ---------- Forms ---------- */
+.ap-two {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 22px;
+}
+
+.ap-form label {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 1.05rem;
+}
+
+.ap-field {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 9px 18px;
+    border: 2px solid var(--ap-ink);
+    border-radius: 999px;
+    background: var(--ap-field);
+    color: var(--ap-ink);
+    font-family: inherit;
+    font-size: 1rem;
+}
+
+    .ap-field::placeholder {
+        color: var(--ap-muted);
+    }
+
+    .ap-field:focus {
+        outline: none;
+        box-shadow: 0 0 0 3px var(--ap-pink);
+    }
+
+    .ap-field[readonly] {
+        background: var(--ap-pink-soft);
+        color: var(--ap-muted);
+        cursor: not-allowed;
+    }
+
+.ap-error {
+    display: block;
+    min-height: 1em;
+    margin-top: 2px;
+    font-size: .85rem;
+    color: var(--ap-red);
+}
+
+.ap-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-top: 18px;
+}
+
+/* ---------- Smaller screens ---------- */
+@media (max-width: 900px) {
+    .ap-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 560px) {
+    .ap-two {
+        grid-template-columns: 1fr;
+    }
+
+    .ap-head h1 {
+        font-size: 1.9rem;
+    }
+
+    .ap-card {
+        box-shadow: 6px 6px 0 var(--ap-ink);
+    }
+}
