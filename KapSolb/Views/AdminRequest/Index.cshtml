@@ -1,5 +1,441 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@model KapSolb.ViewModels.AdminRequestsPageViewModel
 @{
+    ViewData["Title"] = "Medicine Requests";
+    Layout = "_AdminLayout";
+    var current = Model.Status ?? "";
+    var tabs = new[] { ("", "All"), ("Pending", "Pending"), ("ReadyForPickup", "Ready for Pickup"), ("Claimed", "Claimed"), ("Rejected", "Rejected"), ("Cancelled", "Cancelled") };
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/stocks.css" asp-append-version="true" />
+    <style>
+        .rq-tabs {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 4px 0 18px;
+        }
+
+        .rq-tab {
+            display: inline-block;
+            padding: 8px 18px;
+            border-radius: 999px;
+            border: 2px solid #3b1f12;
+            background: #fff6e5;
+            color: #3b1f12;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+            .rq-tab:hover {
+                background: #f4d9a6;
+                color: #3b1f12;
+            }
+
+            .rq-tab.active {
+                background: #3b1f12;
+                color: #fff;
+            }
+
+        .rq-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .rq-card {
+            background: #fff6e5;
+            border: 3px solid #3b1f12;
+            border-radius: 22px;
+            box-shadow: 0 5px 0 #3b1f12;
+            padding: 16px 20px;
+        }
+
+        .rq-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .rq-code {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .rq-date {
+            font-size: .85rem;
+            opacity: .7;
+        }
+
+        .rq-badge {
+            display: inline-block;
+            padding: 4px 14px;
+            border-radius: 999px;
+            border: 2px solid #3b1f12;
+            font-size: .8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            background: #f2b632;
+        }
+
+        .rq-badge-ReadyForPickup {
+            background: #cfe8c6;
+        }
+
+        .rq-badge-Claimed {
+            background: #5fa55a;
+            color: #fff;
+        }
+
+        .rq-badge-Cancelled {
+            background: #b9a79a;
+            color: #fff;
+        }
+
+        .rq-badge-Rejected {
+            background: #e0645a;
+            color: #fff;
+        }
+
+        .rq-body {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 14px 24px;
+            margin-top: 12px;
+        }
+
+        .rq-label {
+            display: block;
+            font-size: .75rem;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+            opacity: .65;
+            margin-bottom: 2px;
+        }
+
+        .rq-item {
+            margin-bottom: 4px;
+        }
+
+        .rq-low {
+            display: inline-block;
+            background: #e0645a;
+            color: #fff;
+            border-radius: 999px;
+            padding: 1px 10px;
+            font-size: .75rem;
+            font-weight: 700;
+        }
+
+        .rq-add {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+            .rq-add .st-input {
+                width: auto;
+                min-width: 0;
+                margin: 0;
+                flex: 1 1 130px;
+            }
+
+            .rq-add .rq-qty {
+                flex: 0 0 76px;
+            }
+
+        .rq-foot {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+
+            .rq-foot form {
+                margin: 0;
+            }
+
+        /* view mode vs edit mode of the medicines list */
+        .rq-editrow {
+            display: none;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 6px;
+            flex-wrap: wrap;
+        }
+
+            .rq-editrow form {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                flex-wrap: wrap;
+                margin: 0;
+            }
+
+            .rq-editrow .rq-name {
+                flex: 1 1 100%;
+                font-weight: 700;
+            }
+
+            .rq-editrow .st-input {
+                width: 84px;
+                margin: 0;
+            }
+
+        .rq-card.rq-editing .rq-viewrow {
+            display: none;
+        }
+
+        .rq-card.rq-editing .rq-editrow {
+            display: flex;
+        }
+
+        .rq-btn-sm {
+            padding: 6px 14px;
+            font-size: .85rem;
+        }
+    </style>
+}
+
+<div class="st-page">
+
+    <!-- Header -->
+    <div class="st-header">
+        <div>
+            <h1>Medicine Requests</h1>
+            <p>Review resident requests, attach medicines, and track pickups</p>
+        </div>
+        <a class="st-btn st-btn-green" asp-controller="Stock" asp-action="Index">Medicine Stocks</a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="st-alert st-alert-success">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="st-alert st-alert-success" style="background:#f8d7da;color:#842029;border-color:#f1aeb5;">@TempData["Error"]</div>
+    }
+
+    <!-- Status tabs -->
+    <nav class="rq-tabs" aria-label="Filter by status">
+        @foreach (var (value, label) in tabs)
+        {
+            <a asp-action="Index" asp-route-status="@value"
+               class="rq-tab @(current == value ? "active" : "")">@label</a>
+        }
+    </nav>
+
+    <!-- 4 stat cards -->
+    <div class="st-stats">
+        <div class="st-stat st-stat-pink">
+            <h3>Pending</h3>
+            <div class="num">@Model.PendingCount</div>
+            <small>waiting for review</small>
+        </div>
+        <div class="st-stat st-stat-yellow">
+            <h3>Ready for Pickup</h3>
+            <div class="num">@Model.ReadyCount</div>
+            <small>waiting to be claimed</small>
+        </div>
+        <div class="st-stat st-stat-green">
+            <h3>Claimed</h3>
+            <div class="num">@Model.ClaimedCount</div>
+            <small>already picked up</small>
+        </div>
+        <div class="st-stat st-stat-orange">
+            <h3>Rejected / Cancelled</h3>
+            <div class="num">@Model.ClosedCount</div>
+            <small>closed requests</small>
+        </div>
+    </div>
+
+    <h2 class="st-section-title">Request list</h2>
+
+    @if (!Model.Rows.Any())
+    {
+        <p class="st-empty">No requests found.</p>
+    }
+    else
+    {
+        <div class="rq-list">
+            @foreach (var r in Model.Rows)
+            {
+                var open = r.Status == "Pending" || r.Status == "ReadyForPickup";
+                <div class="rq-card" id="rq-card-@r.Id">
+                    <div class="rq-top">
+                        <div>
+                            <p class="rq-code">#@r.Code</p>
+                            <span class="rq-date">@r.CreatedAt.ToString("MMM d, yyyy h:mm tt")</span>
+                        </div>
+                        <span class="rq-badge rq-badge-@r.Status">@r.StatusText</span>
+                    </div>
+
+                    <div class="rq-body">
+                        <div>
+                            <span class="rq-label">Resident</span>
+                            <strong>@r.PatientName</strong>
+                        </div>
+
+                        <div>
+                            <span class="rq-label">Request</span>
+                            <strong>@r.ServiceName</strong><br />
+                            <small>@r.Details</small>
+                        </div>
+
+                        <div>
+                            <span class="rq-label">Claim</span>
+                            @r.ClaimMethod<br />
+                            <small>@r.ClaimDateText</small>
+                        </div>
+
+                        <div>
+                            <span class="rq-label">Medicines</span>
+
+                            @foreach (var i in r.Items)
+                            {
+                                <div class="rq-item rq-viewrow">
+                                    @i.MedicineName x @i.Quantity
+                                    @if (i.NotEnough && open)
+                                    {
+                                        <span class="rq-low">Low stock (@i.InStock)</span>
+                                    }
+                                </div>
+
+                                @if (open)
+                                {
+                                    <div class="rq-editrow">
+                                        <span class="rq-name">@i.MedicineName <small>(in stock: @i.InStock)</small></span>
+                                        <form method="post" asp-action="UpdateItem">
+                                            <input type="hidden" name="itemId" value="@i.Id" />
+                                            <input type="number" name="quantity" value="@i.Quantity" min="1" max="1000" class="st-input" />
+                                            <button type="submit" class="st-btn st-btn-green rq-btn-sm">Save</button>
+                                            <button type="submit" class="st-btn st-btn-red rq-btn-sm"
+                                                    formaction="@Url.Action("RemoveItem", "AdminRequest")"
+                                                    onclick="return confirm('Remove @i.MedicineName from this request?');">
+                                                Remove
+                                            </button>
+                                        </form>
+                                    </div>
+                                }
+                            }
+
+                            @if (!r.Items.Any())
+                            {
+                                <small>None attached yet</small>
+                            }
+
+                            @if (open)
+                            {
+                                <form class="rq-add" asp-action="AddItem" method="post">
+                                    <input type="hidden" name="id" value="@r.Id" />
+                                    <select name="medicineId" class="st-input" required>
+                                        @foreach (var m in Model.Medicines)
+                                        {
+                                            <option value="@m.Id">@m.Name (@m.Quantity)</option>
+                                        }
+                                    </select>
+                                    <input type="number" name="quantity" value="1" min="1" max="1000" class="st-input rq-qty" />
+                                    <button type="submit" class="st-btn st-btn-brown">Add</button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+
+                    @if (open)
+                    {
+                        <div class="rq-foot">
+                            @if (r.Items.Any())
+                            {
+                                <button type="button" class="st-btn st-btn-brown" data-edit-toggle="@r.Id">Edit</button>
+                            }
+
+                            <button type="button" class="st-btn st-btn-red"
+                                    data-reject="@r.Id" data-code="@r.Code">
+                                Reject
+                            </button>
+
+                            @if (r.Status == "Pending")
+                            {
+                                <form asp-action="MarkReady" method="post">
+                                    <input type="hidden" name="id" value="@r.Id" />
+                                    <button type="submit" class="st-btn st-btn-green">Mark Ready</button>
+                                </form>
+                            }
+                            else
+                            {
+                                <form asp-action="MarkClaimed" method="post">
+                                    <input type="hidden" name="id" value="@r.Id" />
+                                    <button type="submit" class="st-btn st-btn-green">Mark Claimed</button>
+                                </form>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    }
+
+    <!-- Bottom waves + mascot -->
+    <div class="st-deco">
+        <img src="~/images/stocks/bottom-deco.png" alt="" />
+    </div>
+</div>
+
+<!-- ===== Reject pop-up ===== -->
+<div class="modal fade st-modal" id="rqRejectModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <h2>Reject Request?</h2>
+            <p id="rqRejectText">The resident will be notified.</p>
+
+            <form method="post" asp-action="Reject">
+                <input type="hidden" name="id" id="rqRejectId" />
+
+                <label for="rqRejectReason">Reason (optional)</label>
+                <input type="text" name="reason" id="rqRejectReason" class="st-input" maxlength="150"
+                       placeholder="e.g., Out of stock, please visit the health center" />
+
+                <div class="st-modal-actions">
+                    <button type="submit" class="st-btn st-btn-red">Reject</button>
+                    <button type="button" class="st-btn st-btn-green" data-bs-dismiss="modal">Keep it</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // @@ts-nocheck
+        (function () {
+            // Edit button: switch the medicines list between view and edit mode
+            document.querySelectorAll('[data-edit-toggle]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    const card = document.getElementById('rq-card-' + btn.dataset.editToggle);
+                    const editing = card.classList.toggle('rq-editing');
+                    btn.textContent = editing ? 'Done' : 'Edit';
+                });
+            });
+
+            // Reject button: open the pop-up for that request
+            const modalEl = document.getElementById('rqRejectModal');
+            const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+            document.querySelectorAll('[data-reject]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    document.getElementById('rqRejectId').value = btn.dataset.reject;
+                    document.getElementById('rqRejectReason').value = '';
+                    document.getElementById('rqRejectText').textContent =
+                        'Request ' + btn.dataset.code + ' will be closed and the resident will be notified.';
+                    modal.show();
+                });
+            });
+        })();
+    </script>
 }

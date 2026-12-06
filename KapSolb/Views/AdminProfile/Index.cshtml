@@ -1,0 +1,138 @@
+﻿@model KapSolb.ViewModels.AdminProfileViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Admin Profile";
+}
+
+<link rel="stylesheet" href="~/css/admin-profile.css" asp-append-version="true" />
+
+<div class="ap-page">
+
+    <div class="ap-head">
+        <h1>Admin Profile</h1>
+        <span class="ap-pill ap-pill-pink">BARANGAY HEALTH ADMIN</span>
+        <label for="apPhotoInput" class="ap-btn ap-btn-gold ap-head-btn">Edit Photo</label>
+    </div>
+
+    @if (TempData["ProfileSuccess"] is string ok)
+    {
+        <div class="ap-alert ap-alert-ok">@ok</div>
+    }
+    @if (TempData["ProfileError"] is string err)
+    {
+        <div class="ap-alert ap-alert-err">@err</div>
+    }
+
+    <!-- Hidden photo upload form (opened by "Edit Photo" or the camera button) -->
+    <form asp-action="UploadPhoto" method="post" enctype="multipart/form-data" id="apPhotoForm" class="ap-hidden">
+        <input type="file" id="apPhotoInput" name="photo" accept=".jpg,.jpeg,.png,.webp" />
+    </form>
+
+    <div class="ap-grid">
+
+        <!-- ===== Staff Identity Card ===== -->
+        <section class="ap-card ap-id">
+            <h2>Staff Identity Card</h2>
+
+            <div class="ap-avatar">
+                @if (Model.PhotoUrl != null)
+                {
+                    <img src="@Model.PhotoUrl" alt="Profile photo" />
+                }
+                else
+                {
+                    <span class="ap-initials">@Model.Initials</span>
+                }
+                <label for="apPhotoInput" class="ap-cam" title="Change photo">📷</label>
+            </div>
+
+            <div class="ap-label">Admin Name</div>
+            <div class="ap-name">@Model.FullName</div>
+            <div>Barangay Health Worker / Clinic Staff</div>
+            <div class="ap-strong">Staff ID: #@Model.IdNumber</div>
+            <div>Role: @Model.Role</div>
+            <div>Assigned Center: Barangay Health Center</div>
+
+            <span class="ap-pill ap-pill-green ap-status">ACTIVE ACCOUNT</span>
+        </section>
+
+        <div class="ap-col">
+
+            <!-- ===== Personal & Contact Information ===== -->
+            <section class="ap-card">
+                <h2>Personal &amp; Contact Information</h2>
+
+                <form asp-action="UpdateInfo" method="post" class="ap-form">
+                    <div class="ap-two">
+                        <div>
+                            <label asp-for="Info.FirstName"></label>
+                            <input asp-for="Info.FirstName" class="ap-field" />
+                            <span asp-validation-for="Info.FirstName" class="ap-error"></span>
+                        </div>
+                        <div>
+                            <label asp-for="Info.LastName"></label>
+                            <input asp-for="Info.LastName" class="ap-field" />
+                            <span asp-validation-for="Info.LastName" class="ap-error"></span>
+                        </div>
+
+                        <div>
+                            <label>Barangay Staff ID</label>
+                            <input class="ap-field" value="#@Model.IdNumber" readonly />
+                            <span class="ap-error"></span>
+                        </div>
+                        <div>
+                            <label asp-for="Info.Email"></label>
+                            <input asp-for="Info.Email" class="ap-field" />
+                            <span asp-validation-for="Info.Email" class="ap-error"></span>
+                        </div>
+
+                        <div>
+                            <label asp-for="Info.ContactNo"></label>
+                            <input asp-for="Info.ContactNo" class="ap-field" />
+                            <span asp-validation-for="Info.ContactNo" class="ap-error"></span>
+                        </div>
+                        <div class="ap-actions">
+                            <button type="submit" class="ap-btn ap-btn-gold">Save Changes</button>
+                        </div>
+                    </div>
+                </form>
+            </section>
+
+            <!-- ===== Account Security ===== -->
+            <section class="ap-card">
+                <h2>Account Security</h2>
+
+                <form asp-action="UpdatePassword" method="post" class="ap-form">
+                    <div class="ap-two">
+                        <div>
+                            <label asp-for="Security.CurrentPassword"></label>
+                            <input asp-for="Security.CurrentPassword" class="ap-field" autocomplete="current-password" />
+                            <span asp-validation-for="Security.CurrentPassword" class="ap-error"></span>
+                        </div>
+                        <div>
+                            <label asp-for="Security.NewPassword"></label>
+                            <input asp-for="Security.NewPassword" class="ap-field" placeholder="Enter new password" autocomplete="new-password" />
+                            <span asp-validation-for="Security.NewPassword" class="ap-error"></span>
+                        </div>
+
+                        <div>
+                            <label asp-for="Security.ConfirmPassword"></label>
+                            <input asp-for="Security.ConfirmPassword" class="ap-field" placeholder="Re-enter new password" autocomplete="new-password" />
+                            <span asp-validation-for="Security.ConfirmPassword" class="ap-error"></span>
+                        </div>
+                        <div class="ap-actions">
+                            <button type="submit" class="ap-btn ap-btn-red">Update Password</button>
+                        </div>
+                    </div>
+                </form>
+            </section>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('apPhotoInput').addEventListener('change', function () {
+        if (this.files.length) document.getElementById('apPhotoForm').submit();
+    });
+</script>
