@@ -124,7 +124,10 @@ namespace KapSolb.Services
             announcement.Type = model.Type.Trim();
             announcement.Message = model.Message.Trim();
             announcement.SendSms = model.SendSms;
-            // Schedule / Location are not on her form, so they are kept as they are
+
+            // NEW: When / Where are now on the form, so save them too
+            announcement.Schedule = string.IsNullOrWhiteSpace(model.Schedule) ? null : model.Schedule.Trim();
+            announcement.Location = string.IsNullOrWhiteSpace(model.Location) ? null : model.Location.Trim();
 
             await _context.SaveChangesAsync();
             return (true, $"\"{announcement.Title}\" updated.");
@@ -152,6 +155,8 @@ namespace KapSolb.Services
                 Title = a.Title,
                 Type = a.Type,
                 Message = a.Message,
+                Schedule = a.Schedule,   // NEW
+                Location = a.Location,   // NEW
                 Date = a.PostedAt
             };
         }

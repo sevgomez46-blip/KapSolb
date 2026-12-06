@@ -12,17 +12,20 @@ namespace KapSolb.ViewModels
         public string Title { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Choose a type.")]
-        [StringLength(50)]
+        [StringLength(40)]
         public string Type { get; set; } = "Advisory";   // Advisory, Event, Urgent
 
         [Required(ErrorMessage = "Enter the message.")]
         [StringLength(1000)]
         public string Message { get; set; } = string.Empty;
 
-        [StringLength(100)]
+        // Max 80 = same size as the database column
+        [StringLength(80, ErrorMessage = "Keep it under 80 characters.")]
+        [Display(Name = "When (Schedule)")]
         public string? Schedule { get; set; }
 
-        [StringLength(100)]
+        [StringLength(80, ErrorMessage = "Keep it under 80 characters.")]
+        [Display(Name = "Where (Location)")]
         public string? Location { get; set; }
 
         [Display(Name = "Send SMS to residents")]
