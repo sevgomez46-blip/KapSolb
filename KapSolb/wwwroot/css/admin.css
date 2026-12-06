@@ -155,3 +155,8 @@
     .k-modal-actions form {
         margin: 0;
     }
+
+.admin-sidebar-tools a.active .admin-avatar {
+    outline: 3px solid #3B1F12;
+    border-radius: 50%;
+}

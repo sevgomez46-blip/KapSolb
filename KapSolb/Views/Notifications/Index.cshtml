@@ -1,0 +1,126 @@
+﻿@model KapSolb.ViewModels.NotificationsPageViewModel
+@{
+    ViewData["Title"] = "Notifications";
+    Layout = "_UserLayout";
+    ViewData["HasUnreadNotifications"] = Model.UnreadCount > 0;
+
+    string? selected = Model.SelectedType;
+
+    var tabs = new[]
+    {
+        (Label: $"All({Model.TotalCount})", Type: (string?)null, Css: "nt-tab--yellow"),
+        (Label: "Appointments", Type: (string?)"Appointment", Css: "nt-tab--pink"),
+        (Label: "Health Advisories", Type: (string?)"Advisory", Css: "nt-tab--coral"),
+        (Label: "Trivia And Reminders", Type: (string?)"Trivia", Css: "nt-tab--orange")
+    };
+
+    // Figma icon + card color per type
+    (string Icon, string Css) Look(string type) => type switch
+    {
+        "Appointment" => ("calendar.png", "nt-card--pink"),
+        "Medicine" => ("bell.png", "nt-card--orange"),
+        "Advisory" => ("megaphone.png", "nt-card--coral"),
+        "Trivia" => ("fire.png", "nt-card--orange"),
+        _ => ("bell.png", "nt-card--pink")
+    };
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/user-notifications.css" asp-append-version="true" />
+}
+
+<div class="nt-page">
+    @Html.AntiForgeryToken()
+
+    <div class="nt-head">
+        <h1 class="nt-title">Notifications</h1>
+        @if (Model.UnreadCount > 0)
+        {
+            <form asp-controller="Notifications" asp-action="MarkAllRead" method="post">
+                <input type="hidden" name="type" value="@selected" />
+                <button type="submit" class="nt-markall">Mark all as read</button>
+            </form>
+        }
+    </div>
+
+    @if (TempData["Success"] is string ok)
+    {
+        <div class="nt-alert" role="status">@ok</div>
+    }
+
+    <nav class="nt-tabs" aria-label="Filter notifications">
+        @foreach (var t in tabs)
+        {
+            bool isActive = t.Type == selected;
+            <a class="nt-tab @t.Css @(isActive ? "is-active" : "")"
+               asp-controller="Notifications" asp-action="Index" asp-route-type="@t.Type"
+               aria-current="@(isActive ? "page" : null)">@t.Label</a>
+        }
+    </nav>
+
+    @if (Model.Items.Count == 0)
+    {
+        <p class="nt-empty">No notifications here yet.</p>
+    }
+    else
+    {
+        <ul class="nt-list">
+            @foreach (var n in Model.Items)
+            {
+                var look = Look(n.Type);
+                <li>
+                    <button type="button"
+                            class="nt-card @look.Css @(n.IsRead ? "is-read" : "")"
+                            data-id="@n.Id" data-read="@(n.IsRead ? "1" : "0")"
+                            aria-expanded="false">
+                        <img class="nt-icon" src="~/images/notifications/@look.Icon" alt="" />
+
+                        <span class="nt-body">
+                            <span class="nt-top">
+                                <span class="nt-card-title">@n.Title</span>
+                                <span class="nt-time">
+                                    @n.TimeAgo
+                                    @if (!n.IsRead)
+                                    {
+                                        <span class="nt-dot" aria-hidden="true"></span>
+                                        <span class="visually-hidden">(unread)</span>
+                                    }
+                                </span>
+                            </span>
+                            <span class="nt-msg">@n.Message</span>
+                        </span>
+                    </button>
+                </li>
+            }
+        </ul>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        // Click a card: expand / collapse it, and mark it as read (once)
+        (function () {
+            var tokenEl = document.querySelector('input[name="__RequestVerificationToken"]');
+            var token = tokenEl ? tokenEl.value : "";
+
+            document.querySelectorAll(".nt-card").forEach(function (card) {
+                card.addEventListener("click", function () {
+                    var open = card.getAttribute("aria-expanded") === "true";
+                    card.setAttribute("aria-expanded", open ? "false" : "true");
+                    card.classList.toggle("is-open", !open);
+
+                    if (card.dataset.read === "0") {
+                        card.dataset.read = "1";
+                        card.classList.add("is-read");
+                        var dot = card.querySelector(".nt-dot");
+                        if (dot) dot.remove();
+
+                        var body = new URLSearchParams();
+                        body.append("__RequestVerificationToken", token);
+                        fetch("/Notifications/MarkRead/" + card.dataset.id, { method: "POST", body: body });
+                    }
+                });
+            });
+        })();
+    </script>
+}

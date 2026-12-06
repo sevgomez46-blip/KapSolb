@@ -72,8 +72,11 @@
             <div class="admin-sidebar-bottom">
                 <hr />
                 <div class="admin-sidebar-tools">
-                    <a asp-controller="AdminProfile" asp-action="Index" title="Admin Profile">
-                        <img class="admin-avatar" src="~/images/mascot/mascot-avatar.png" alt="Admin Profile" />
+                    <button type="button" class="theme-toggle" id="themeToggle" title="Light / Dark mode">
+                        <img src="~/images/icons/sun.png" alt="Theme" />
+                    </button>
+                    <a asp-controller="AdminProfile" asp-action="Index" title="Profile">
+                        <img class="admin-avatar" src="~/images/mascot/mascot-avatar.png" alt="Profile" />
                     </a>
                 </div>
                 <button type="button" class="btn-logout" data-bs-toggle="modal" data-bs-target="#logoutModal">Log out</button>

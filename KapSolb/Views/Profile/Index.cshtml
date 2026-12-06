@@ -1,0 +1,71 @@
+﻿@model KapSolb.ViewModels.ProfileViewModel
+@{
+    ViewData["Title"] = "My Profile";
+    Layout = "_UserLayout";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/profile.css" asp-append-version="true" />
+}
+
+<div class="pf-page">
+    <h1 class="pf-title">Resident Profile</h1>
+
+    @if (TempData["Success"] is string ok)
+    {
+        <div class="pf-alert pf-alert--ok" role="status">@ok</div>
+    }
+
+    <!-- Top card: photo, name, Health ID, address -->
+    <section class="pf-card pf-card--main">
+        <img class="pf-avatar" src="~/images/mascot/mascot-avatar.png" alt="Profile picture" />
+        <div class="pf-main-info">
+            <h2 class="pf-name">@Model.FullName</h2>
+            <span class="pf-id">Barangay Health ID: #@Model.BarangayHealthId</span>
+            <p class="pf-address">@Model.Address</p>
+        </div>
+        <a class="pf-btn pf-btn--red pf-edit-btn" asp-controller="Profile" asp-action="Edit">Edit Profile</a>
+    </section>
+
+    <div class="pf-grid">
+        <!-- Personal & Medical -->
+        <section class="pf-card pf-card--cream">
+            <h2 class="pf-card-title">Personal &amp; Medical Information</h2>
+            <dl class="pf-list">
+                <div><dt>Birthdate:</dt><dd>@(Model.Birthdate?.ToString("MMMM d, yyyy") ?? "—")</dd></div>
+                <div><dt>Age:</dt><dd>@(Model.Age?.ToString() ?? "—")</dd></div>
+                <div><dt>Sex:</dt><dd>@(Model.Sex ?? "—")</dd></div>
+                <div><dt>Blood Type:</dt><dd>@(Model.BloodType ?? "—")</dd></div>
+                <div><dt>Contact Number:</dt><dd>@Model.ContactNo</dd></div>
+                <div><dt>Email:</dt><dd>@Model.Email</dd></div>
+            </dl>
+        </section>
+
+        <!-- Health & Emergency -->
+        <section class="pf-card pf-card--coral">
+            <h2 class="pf-card-title">Health &amp; Emergency Overview</h2>
+
+            <h3 class="pf-sub">Emergency Contact</h3>
+            @if (!string.IsNullOrWhiteSpace(Model.EmergencyName))
+            {
+                <p>
+                    @Model.EmergencyName
+                    @if (!string.IsNullOrWhiteSpace(Model.EmergencyRelationship))
+                    {
+                        <span>(@Model.EmergencyRelationship)</span>
+                    }
+                </p>
+                <p>@Model.EmergencyContactNo</p>
+            }
+            else
+            {
+                <p class="pf-muted">No emergency contact yet.</p>
+            }
+
+            <h3 class="pf-sub">Allergies / Medical Note</h3>
+            <p>@(string.IsNullOrWhiteSpace(Model.MedicalNotes) ? "None" : Model.MedicalNotes)</p>
+
+            <p class="pf-member">Member since @Model.MemberSince.ToString("MMMM yyyy")</p>
+        </section>
+    </div>
+</div>
