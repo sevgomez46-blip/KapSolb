@@ -29,15 +29,24 @@
 
         <!-- ================= SIDEBAR ================= -->
         <aside class="user-sidebar">
-            <a class="user-logo" asp-controller="User" asp-action="Dashboard">
+            <a class="user-logo" asp-controller="Dashboard" asp-action="Index">
                 <img src="~/images/logo.png" alt="KapSolb" />
             </a>
 
             <nav class="user-nav">
-                <a class="user-nav-link @Active("User", "Dashboard")" asp-controller="User" asp-action="Dashboard">Dashboard</a>
-                <a class="user-nav-link @Active("HealthTracker")" asp-controller="HealthTracker" asp-action="Bmi">Health Tracker</a>
+                <a class="user-nav-link @Active("Dashboard")" asp-controller="Dashboard" asp-action="Index">Dashboard</a>
+                <div class="user-ht-group">
+                    <button type="button" class="user-nav-link @Active("HealthTracker")" id="htMenuToggle"
+                            aria-expanded="false" aria-controls="htSubmenu">
+                        Health Tracker
+                    </button>
+                    <div class="user-ht-popover" id="htSubmenu" hidden>
+                        <a class="user-ht-pop-btn" asp-controller="HealthTracker" asp-action="Bmi">BMI Calculator</a>
+                        <a class="user-ht-pop-btn user-ht-pop-btn--sm" asp-controller="HealthTracker" asp-action="Calories">Calories Intake Calculator</a>
+                    </div>
+                </div>
                 <a class="user-nav-link @Active("Trivia")" asp-controller="Trivia" asp-action="Index">Trivia Game</a>
-                <a class="user-nav-link @Active("Appointment")" asp-controller="Appointment" asp-action="Index">Appointments</a>
+                <a class="user-nav-link @Active("Appointments")" asp-controller="Appointments" asp-action="Index">Appointments</a>
                 <a class="user-nav-link @Active("Notification")" asp-controller="Notification" asp-action="Index">
                     Notifications
                     @if (hasUnread)

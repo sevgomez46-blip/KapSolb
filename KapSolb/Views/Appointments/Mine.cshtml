@@ -1,0 +1,134 @@
+﻿@model List<KapSolb.ViewModels.MyAppointmentItemViewModel>
+@{
+    ViewData["Title"] = "My Appointments";
+    Layout = "_UserLayout";
+}
+
+<div class="appt-page">
+
+    <div class="appt-header">
+        <h1 class="appt-title">My Appointments</h1>
+        <a class="appt-my-btn" href="/Appointments">Book New</a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="mine-alert mine-alert--success">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="mine-alert mine-alert--error">@TempData["Error"]</div>
+    }
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="mine-empty">
+            <p>You don't have any appointments or assistance requests yet.</p>
+            <a class="appt-my-btn" href="/Appointments">Book or Request Now</a>
+        </div>
+    }
+    else
+    {
+        <div class="mine-list">
+            @foreach (var item in Model)
+            {
+                var cardTint = item.Status is "Completed" or "Cancelled"
+                    ? "mine-card--cream"
+                    : (item.IsRequest ? "mine-card--yellow" : "mine-card--pink");
+
+                var statusClass = item.Status switch
+                {
+                    "Pending" => "mine-status--pending",
+                    "Confirmed" => "mine-status--confirmed",
+                    "Rescheduled" => "mine-status--rescheduled",
+                    "Approved" => "mine-status--approved",
+                    "Ready for Pickup" => "mine-status--ready",
+                    "Completed" => "mine-status--completed",
+                    "Cancelled" => "mine-status--cancelled",
+                    _ => "mine-status--pending"
+                };
+
+                var detailsUrl = item.IsRequest
+                    ? $"/Requests/Details/{item.Id}"
+                    : $"/Appointments/Details/{item.Id}";
+
+                var cancelUrl = item.IsRequest
+                    ? $"/Requests/Cancel/{item.Id}"
+                    : $"/Appointments/Cancel/{item.Id}";
+
+                var deleteUrl = item.IsRequest
+                    ? $"/Requests/Delete/{item.Id}"
+                    : $"/Appointments/Delete/{item.Id}";
+
+                <div class="mine-card @cardTint">
+                    <div class="mine-top">
+                        <span class="mine-code">#@item.Code</span>
+                        <span class="mine-status @statusClass">@item.Status</span>
+                    </div>
+
+                    <h2 class="mine-title">@item.Title</h2>
+                    <p class="mine-meta">@item.Date.ToString("MMM dd, yyyy") &middot; @item.TimeOrPlace</p>
+
+                    @if (!string.IsNullOrWhiteSpace(item.Summary))
+                    {
+                        <p class="mine-summary">@item.Summary</p>
+                    }
+
+                    <div class="mine-actions">
+                        <button type="button"
+                                class="mine-btn mine-btn--details js-details"
+                                data-details-url="@detailsUrl"
+                                data-code="@item.Code"
+                                data-title="@item.Title"
+                                data-date="@item.Date.ToString("MMM dd, yyyy")"
+                                data-time="@item.TimeOrPlace"
+                                data-status="@item.Status"
+                                data-summary="@(item.Summary ?? "")">
+                            View Details
+                        </button>
+
+                        @if (item.CanCancel)
+                        {
+                            <button type="button"
+                                    class="mine-btn mine-btn--cancel js-cancel"
+                                    data-cancel-url="@cancelUrl"
+                                    data-code="@item.Code">
+                                Cancel
+                            </button>
+                        }
+
+                        @if (item.CanDelete)
+                        {
+                            <form action="@deleteUrl" method="post" class="mine-delete-form">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="mine-btn mine-btn--delete">Delete</button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+</div>
+
+<!-- View Details Modal -->
+<div class="modal fade" id="detailsModal" tabindex="-1" aria-labelledby="detailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content appt-modal">
+            <div class="appt-modal-header">
+                <h2 class="appt-modal-title" id="detailsModalLabel">Appointment Details</h2>
+                <button type="button" class="appt-modal-close" data-bs-dismiss="modal" aria-label="Close">&times;</button>
+            </div>
+            <div class="appt-modal-body" id="detailsModalBody">
+                <p class="text-center fw-bold mb-0">Loading details...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@await Html.PartialAsync("_CancelModal")
+
+@section Scripts {
+    <script src="~/js/user-appointments.js" asp-append-version="true"></script>
+}

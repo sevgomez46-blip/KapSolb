@@ -1,0 +1,331 @@
+﻿/* ===== Admin Settings (Figma) ===== */
+:root {
+    --cs-brown: #3B1E12;
+    --cs-muted: #7A5A4A;
+    --cs-cream: #FFF8E7;
+    --cs-line: #F3D9A0;
+    --cs-yellow: #F2B632;
+    --cs-yellow-soft: #F8E3A6;
+    --cs-green: #5FA35A;
+    --cs-magenta: #F66BDC;
+}
+
+.cs-page {
+    position: relative;
+    overflow: hidden;
+    color: var(--cs-brown);
+    padding-bottom: 240px;
+    min-height: calc(100vh - 60px);
+}
+
+    .cs-page > *:not(.cs-deco) {
+        position: relative;
+        z-index: 1;
+    }
+
+.cs-deco {
+    position: absolute;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.cs-blob-yellow {
+    width: 340px;
+    height: 300px;
+    left: -90px;
+    bottom: -110px;
+    background: var(--cs-yellow);
+    border-radius: 45% 55% 50% 50%;
+    transform: rotate(-20deg);
+}
+
+.cs-blob-pink {
+    width: 300px;
+    height: 230px;
+    right: -90px;
+    bottom: -70px;
+    background: var(--cs-magenta);
+    border-radius: 55% 45% 40% 60%;
+    transform: rotate(-15deg);
+}
+
+.cs-mascot {
+    width: 140px;
+    left: 50%;
+    bottom: 0;
+    transform: translateX(-50%);
+}
+
+/* header */
+.cs-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+    .cs-header h1 {
+        font-size: 2.1rem;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .cs-header p {
+        font-size: .9rem;
+        color: var(--cs-muted);
+        margin: 2px 0 0;
+    }
+
+.cs-subbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 10px 0 18px;
+}
+
+    .cs-subbar h2 {
+        font-size: 1.15rem;
+        font-weight: 400;
+        margin: 0;
+    }
+
+/* buttons */
+.cs-btn {
+    display: inline-block;
+    border: 2px solid var(--cs-brown);
+    border-radius: 999px;
+    padding: 8px 28px;
+    font-family: inherit;
+    font-size: 1.2rem;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 2px 3px 0 var(--cs-brown);
+}
+
+    .cs-btn:hover {
+        filter: brightness(1.1);
+    }
+
+.cs-btn-green {
+    background: var(--cs-green);
+    color: #fff;
+}
+
+    .cs-btn-green:hover {
+        color: #fff;
+    }
+
+.cs-btn-dark {
+    background: var(--cs-brown);
+    color: #fff;
+}
+
+    .cs-btn-dark:hover {
+        color: #fff;
+    }
+
+/* two panels */
+.cs-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    z-index: 5 !important;
+}
+
+.cs-panel {
+    background: var(--cs-cream);
+    border: 1.5px solid var(--cs-line);
+    border-radius: 16px;
+    padding: 18px;
+    min-height: 560px;
+}
+
+    .cs-panel h3 {
+        font-size: 1.3rem;
+        font-weight: 700;
+        margin: 0 0 8px;
+    }
+
+.cs-label {
+    display: block;
+    font-size: .9rem;
+    font-weight: 700;
+    margin: 14px 0 6px;
+}
+
+.cs-input {
+    width: 100%;
+    background: #fff;
+    border: 2px solid var(--cs-brown);
+    border-radius: 12px;
+    padding: 9px 16px;
+    font-family: inherit;
+    font-size: 1.05rem;
+    color: var(--cs-brown);
+}
+
+textarea.cs-input {
+    min-height: 96px;
+    resize: vertical;
+}
+
+.cs-panel .field-validation-error {
+    display: block;
+    color: #C62121;
+    font-size: .85rem;
+    margin-top: 3px;
+}
+
+/* toggle switch */
+.cs-switch {
+    position: relative;
+    display: inline-block;
+    width: 56px;
+    height: 30px;
+    cursor: pointer;
+}
+
+    .cs-switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+    .cs-switch span {
+        position: absolute;
+        inset: 0;
+        background: var(--cs-yellow-soft);
+        border: 2px solid var(--cs-brown);
+        border-radius: 999px;
+        transition: background .15s;
+    }
+
+        .cs-switch span::before {
+            content: "";
+            position: absolute;
+            width: 22px;
+            height: 22px;
+            left: 2px;
+            top: 2px;
+            background: #fff;
+            border: 2px solid var(--cs-brown);
+            border-radius: 50%;
+            transition: transform .15s;
+        }
+
+    .cs-switch input:checked + span {
+        background: var(--cs-green);
+    }
+
+        .cs-switch input:checked + span::before {
+            transform: translateX(26px);
+        }
+
+/* checkbox */
+.cs-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.1rem;
+    cursor: pointer;
+}
+
+    .cs-check input {
+        width: 22px;
+        height: 22px;
+        accent-color: var(--cs-yellow);
+    }
+
+/* custom dropdowns (Figma: Appointment Duration / User Roles) */
+.cs-dd {
+    position: relative;
+    width: 100%;
+}
+
+.cs-dd-toggle {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--cs-cream);
+    border: 2px solid var(--cs-brown);
+    border-radius: 999px;
+    padding: 9px 20px;
+    font-family: inherit;
+    font-size: 1.05rem;
+    color: var(--cs-brown);
+    box-shadow: 2px 2px 0 var(--cs-brown);
+    cursor: pointer;
+}
+
+    .cs-dd-toggle svg {
+        transition: transform .15s;
+    }
+
+.cs-dd.open .cs-dd-toggle svg {
+    transform: rotate(180deg);
+}
+
+.cs-dd-menu {
+    display: none;
+    position: absolute;
+    z-index: 10;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    list-style: none;
+    margin: 0;
+    padding: 7px;
+    background: var(--cs-cream);
+    border: 2px solid var(--cs-brown);
+    border-radius: 14px;
+    box-shadow: 2px 3px 0 var(--cs-brown);
+}
+
+.cs-dd.open .cs-dd-menu {
+    display: block;
+}
+
+.cs-dd-menu li {
+    padding: 6px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+    .cs-dd-menu li:hover, .cs-dd-menu li.active {
+        background: var(--cs-yellow-soft);
+    }
+
+/* pop-up (Figma: Settings / Saved Success) */
+.cs-modal .modal-dialog {
+    max-width: 560px;
+}
+
+.cs-modal .modal-content {
+    background: var(--cs-cream);
+    border: 3px solid var(--cs-brown);
+    border-radius: 22px;
+    padding: 26px 30px;
+    color: var(--cs-brown);
+    box-shadow: 0 4px 0 var(--cs-brown);
+}
+
+.cs-modal h2 {
+    font-size: 2rem;
+    font-weight: 700;
+    margin: 0 0 8px;
+}
+
+.cs-modal p {
+    font-size: 1.05rem;
+    margin: 0 0 16px;
+}
+
+@media (max-width: 1100px) {
+    .cs-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .cs-mascot {
+        display: none;
+    }
+}

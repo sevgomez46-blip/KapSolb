@@ -10,7 +10,7 @@ using AuthService = KapSolb.Services.Interfaces.IAuthenticationService;
 
 namespace KapSolb.Controllers
 {
-    [Authorize(AuthenticationSchemes = KapSolb.Services.AuthenticationService.AdminScheme)]
+    [Authorize(AuthenticationSchemes = KapSolb.Services.AuthenticationService.AdminCookie)]
     public class AdminProfileController : Controller
     {
         private static readonly string[] PhotoExtensions = { ".jpg", ".jpeg", ".png", ".webp" };
