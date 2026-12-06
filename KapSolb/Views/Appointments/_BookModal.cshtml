@@ -1,34 +1,81 @@
 ﻿@model KapSolb.ViewModels.AppointmentsIndexViewModel
 
-<div class="modal fade bk-modal" id="bookModal" tabindex="-1" aria-labelledby="bookModalTitle" aria-hidden="true">
+<style>
+    #bookModal .bk-input[readonly] {
+        background-color: #E5E5E5;
+        border-color: #999999;
+        color: #60330F;
+        cursor: default;
+        box-shadow: none;
+    }
+
+        #bookModal .bk-input[readonly]:focus {
+            border-color: #999999;
+            box-shadow: none;
+            outline: 2px solid #999999;
+            outline-offset: 2px;
+        }
+</style>
+
+<div class="modal fade bk-modal" id="bookModal"
+     tabindex="-1"
+     aria-labelledby="bookModalTitle"
+     aria-hidden="true">
+
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content">
+
             <form asp-controller="Appointments" asp-action="Book" method="post">
 
                 <div class="bk-header">
                     <h2 id="bookModalTitle">Book an Appointment</h2>
-                    <button type="button" class="bk-close" data-bs-dismiss="modal" aria-label="Close">X</button>
+
+                    <button type="button"
+                            class="bk-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Close">
+                        X
+                    </button>
                 </div>
 
                 <div class="bk-body">
+
+                    <!-- Service Category -->
                     <div class="bk-field">
                         <label for="bkCategoryLabel">Service Category</label>
-                        <input type="text" id="bkCategoryLabel" class="bk-input" readonly />
+
+                        <input type="text"
+                               id="bkCategoryLabel"
+                               class="bk-input"
+                               readonly />
                     </div>
 
+                    <!-- Specific Service -->
                     <div class="bk-field">
                         <label for="bkService">Specific Service</label>
-                        <select name="Book.ServiceId" id="bkService" class="bk-input" required>
+
+                        <select name="Book.ServiceId"
+                                id="bkService"
+                                class="bk-input"
+                                required>
+
                             @foreach (var svc in Model.Services.Where(s => s.Category != "Medicine Assistance"))
                             {
-                                <option value="@svc.ServiceId" data-category="@svc.Category">@svc.ServiceName</option>
+                                <option value="@svc.ServiceId"
+                                        data-category="@svc.Category">
+                                    @svc.ServiceName
+                                </option>
                             }
+
                         </select>
                     </div>
 
+                    <!-- Date and Time -->
                     <div class="bk-row">
+
                         <div class="bk-field">
                             <label for="bkDate">Preferred Date</label>
+
                             <input type="date"
                                    name="Book.PreferredDate"
                                    id="bkDate"
@@ -36,37 +83,88 @@
                                    value="@(Model.Book.PreferredDate == default ? DateTime.Today.ToString("yyyy-MM-dd") : Model.Book.PreferredDate.ToString("yyyy-MM-dd"))"
                                    required />
                         </div>
+
                         <div class="bk-field">
                             <label for="bkTime">Preferred Time Slot</label>
-                            <select name="Book.TimeSlot" id="bkTime" class="bk-input" required>
+
+                            <select name="Book.TimeSlot"
+                                    id="bkTime"
+                                    class="bk-input"
+                                    required>
+
                                 @foreach (var slot in Model.TimeSlotOptions)
                                 {
-                                    <option value="@slot" selected="@(Model.Book.TimeSlot == slot)">@slot</option>
+                                    <option value="@slot"
+                                            selected="@(Model.Book.TimeSlot == slot)">
+                                        @slot
+                                    </option>
                                 }
+
                             </select>
                         </div>
+
                     </div>
 
+                    <!-- Editable Patient Information -->
                     <div class="bk-row">
+
                         <div class="bk-field">
                             <label for="bkName">Patient Name</label>
-                            <input type="text" id="bkName" class="bk-input" value="@Model.ResidentName" placeholder="Full Name" readonly />
+
+                            <input type="text"
+                                   asp-for="Book.PatientName"
+                                   id="bkName"
+                                   class="bk-input"
+                                   placeholder="Full Name"
+                                   maxlength="100"
+                                   required />
+
+                            <span asp-validation-for="Book.PatientName"
+                                  class="text-danger"></span>
                         </div>
+
                         <div class="bk-field">
                             <label for="bkHealthId">Barangay Health ID</label>
-                            <input type="text" id="bkHealthId" class="bk-input" value="@Model.BarangayHealthId" placeholder="#01-1234" readonly />
+
+                            <input type="text"
+                                   asp-for="Book.BarangayHealthId"
+                                   id="bkHealthId"
+                                   class="bk-input"
+                                   placeholder="01-1234"
+                                   maxlength="10"
+                                   required />
+
+                            <span asp-validation-for="Book.BarangayHealthId"
+                                  class="text-danger"></span>
                         </div>
+
                     </div>
 
+                    <!-- Optional Notes -->
                     <div class="bk-field">
                         <label for="bkNotes">Notes / Symptoms (Optional)</label>
-                        <textarea name="Book.Notes" id="bkNotes" class="bk-input" placeholder="Optional">@Model.Book.Notes</textarea>
+
+                        <textarea name="Book.Notes"
+                                  id="bkNotes"
+                                  class="bk-input"
+                                  placeholder="Optional">@Model.Book.Notes</textarea>
                     </div>
+
                 </div>
 
                 <div class="bk-actions">
-                    <button type="button" class="bk-btn bk-btn-cancel" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="bk-btn bk-btn-confirm">Confirm Appointment</button>
+
+                    <button type="button"
+                            class="bk-btn bk-btn-cancel"
+                            data-bs-dismiss="modal">
+                        Cancel
+                    </button>
+
+                    <button type="submit"
+                            class="bk-btn bk-btn-confirm">
+                        Confirm Appointment
+                    </button>
+
                 </div>
 
             </form>

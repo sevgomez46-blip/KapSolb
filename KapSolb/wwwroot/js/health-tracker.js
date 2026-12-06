@@ -1,39 +1,101 @@
 ﻿(function () {
-    // Helper: Parse height in cm (metric) or ft'in / inches (imperial)
+    // =========================================================
+    // SHARED HELPERS
+    // =========================================================
+
     function parseHeightToCm(raw, unitSystem) {
         const val = String(raw || "").trim();
+
         if (!val) return NaN;
 
         if (unitSystem === "imperial") {
-            const ftInMatch = val.match(/^(\d+(?:\.\d+)?)\s*['ft\s]\s*(\d+(?:\.\d+)?)?/i);
+            const ftInMatch = val.match(/^(\d+(?:\.\d+)?)(?:\s*(?:['′]|ft)\s*|\s+)(\d+(?:\.\d+)?)?\s*(?:["″]|in)?$/i);
+
             if (ftInMatch) {
                 const feet = parseFloat(ftInMatch[1]) || 0;
                 const inches = parseFloat(ftInMatch[2]) || 0;
                 const totalInches = feet * 12 + inches;
-                return totalInches > 0 ? totalInches * 2.54 : NaN;
+
+                return totalInches > 0
+                    ? totalInches * 2.54
+                    : NaN;
             }
+
             const num = parseFloat(val);
+
             if (isNaN(num) || num <= 0) return NaN;
+
             const totalInches = num <= 8 ? num * 12 : num;
+
             return totalInches * 2.54;
         }
 
         const cm = parseFloat(val);
+
         return !isNaN(cm) && cm > 0 ? cm : NaN;
     }
 
-    const tokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
+    // Convert height between Metric and Imperial
+    function convertHeightInput(input, fromUnit, toUnit) {
+        if (!fromUnit || fromUnit === toUnit || !input.value.trim()) return;
 
-    // ---------------------------------------------------------
-    // 1. BMI Calculator Page Logic (saves + loads from the backend)
-    // ---------------------------------------------------------
+        const cm = parseHeightToCm(input.value, fromUnit);
+
+        if (!Number.isFinite(cm) || cm <= 0) {
+            input.value = "";
+            return;
+        }
+
+        if (toUnit === "imperial") {
+            const totalInches = Math.round(cm / 2.54);
+            const feet = Math.floor(totalInches / 12);
+            const inches = totalInches % 12;
+
+            input.value = feet + "'" + inches;
+        } else {
+            input.value = String(Math.round(cm * 100) / 100);
+        }
+    }
+
+    // Convert weight between kilograms and pounds
+    function convertWeightInput(input, fromUnit, toUnit) {
+        if (!fromUnit || fromUnit === toUnit || !input.value.trim()) return;
+
+        const weight = Number(input.value);
+
+        if (!Number.isFinite(weight) || weight <= 0) {
+            input.value = "";
+            return;
+        }
+
+        const converted = toUnit === "imperial"
+            ? weight / 0.45359237
+            : weight * 0.45359237;
+
+        input.value = String(
+            toUnit === "imperial"
+                ? Math.round(converted)
+                : Math.round(converted * 100) / 100
+        );
+    }
+
+    const tokenInput = document.querySelector(
+        'input[name="__RequestVerificationToken"]'
+    );
+
+    // =========================================================
+    // 1. BMI CALCULATOR
+    // =========================================================
+
     const bmiCalcBtn = document.getElementById("bmiCalcBtn");
+
     if (bmiCalcBtn) {
-        let bmiUnit = null; // user must pick Metric or Imperial first
+        let bmiUnit = null;
 
         const unitBtn = document.getElementById("bmiUnitBtn");
         const unitMenu = document.getElementById("bmiUnitMenu");
         const unitLabel = document.getElementById("bmiUnitLabel");
+
         const heightUnitTag = document.getElementById("bmiHeightUnit");
         const weightUnitTag = document.getElementById("bmiWeightUnit");
 
@@ -44,34 +106,52 @@
         const resultEl = document.getElementById("bmiResultVal");
         const statusEl = document.getElementById("bmiStatusVal");
         const dateEl = document.getElementById("bmiDateVal");
+
         const refItems = document.querySelectorAll(".ht-ref-item");
 
         const sumLatest = document.getElementById("summaryLatestBmi");
         const sumAvg = document.getElementById("summaryAvgBmi");
         const sumChange = document.getElementById("summaryChangeBmi");
 
+        // BMI reference categories
         function getBmiCategory(bmi) {
-            if (bmi < 18.5) return { label: "Underweight", color: "#4FA3D1" };
-            if (bmi < 25.0) return { label: "Normal", color: "#8BC34A" };
-            if (bmi < 30.0) return { label: "Pre-obesity", color: "#FF9800" };
-            if (bmi < 35.0) return { label: "Obesity", color: "#E53935" };
+            if (bmi < 18.5)
+                return { label: "Underweight", color: "#4FA3D1" };
+
+            if (bmi < 25.0)
+                return { label: "Normal", color: "#8BC34A" };
+
+            if (bmi < 30.0)
+                return { label: "Pre-obesity", color: "#FF9800" };
+
+            if (bmi < 35.0)
+                return { label: "Obesity", color: "#E53935" };
+
             return { label: "Severe Obesity", color: "#9C27B0" };
         }
 
+        // Display the saved BMI result
         function showResult(r) {
             resultEl.textContent = Number(r.bmi).toFixed(1);
             statusEl.textContent = r.status;
             dateEl.textContent = r.date;
+
             refItems.forEach(function (card) {
-                card.classList.toggle("is-active", card.dataset.category === r.status);
+                card.classList.toggle(
+                    "is-active",
+                    card.dataset.category === r.status
+                );
             });
         }
 
+        // Display monthly BMI chart
         function renderMonthlyBars(months) {
             const barsContainer = document.getElementById("bmiMonthlyBars");
+
             if (!barsContainer) return;
 
             barsContainer.innerHTML = "";
+
             months.forEach(function (entry) {
                 const col = document.createElement("div");
                 col.className = "ht-bar-col";
@@ -82,9 +162,19 @@
                 if (entry.value != null) {
                     const v = Number(entry.value);
                     const cat = getBmiCategory(v);
-                    fill.style.height = Math.max(8, Math.min(100, ((v - 14) / 22) * 100)) + "%";
+
+                    fill.style.height =
+                        Math.max(
+                            8,
+                            Math.min(100, ((v - 14) / 22) * 100)
+                        ) + "%";
+
                     fill.style.backgroundColor = cat.color;
-                    col.title = entry.label + ": " + v.toFixed(1) + " (" + cat.label + ")";
+
+                    col.title =
+                        entry.label + ": " +
+                        v.toFixed(1) + " (" +
+                        cat.label + ")";
                 } else {
                     fill.style.height = "0";
                     col.title = entry.label + ": no record";
@@ -102,21 +192,38 @@
 
         function formatChange(n) {
             if (n == null) return "";
-            return (n >= 0 ? "+ " : "- ") + Math.abs(n).toFixed(1);
+
+            return (n >= 0 ? "+ " : "- ") +
+                Math.abs(n).toFixed(1);
         }
 
+        // Load saved BMI statistics
         async function loadStats() {
             try {
-                const res = await fetch("/HealthTracker/BmiStats", { headers: { "Accept": "application/json" } });
+                const res = await fetch("/HealthTracker/BmiStats", {
+                    headers: {
+                        "Accept": "application/json"
+                    }
+                });
+
                 if (!res.ok) return;
+
                 const s = await res.json();
 
                 renderMonthlyBars(s.months || []);
-                sumLatest.textContent = s.latest ? Number(s.latest.bmi).toFixed(1) : "";
-                sumAvg.textContent = s.monthlyAverage != null ? Number(s.monthlyAverage).toFixed(1) : "";
+
+                sumLatest.textContent = s.latest
+                    ? Number(s.latest.bmi).toFixed(1)
+                    : "";
+
+                sumAvg.textContent = s.monthlyAverage != null
+                    ? Number(s.monthlyAverage).toFixed(1)
+                    : "";
+
                 sumChange.textContent = formatChange(s.change30Day);
 
                 if (s.latest) showResult(s.latest);
+
             } catch (err) {
                 console.error("Could not load BMI stats", err);
             }
@@ -124,9 +231,13 @@
 
         loadStats();
 
-        // ----- Units dropdown -----
+        // ---------------------------------------------------------
+        // BMI UNITS DROPDOWN
+        // ---------------------------------------------------------
+
         unitBtn.addEventListener("click", function (e) {
             e.stopPropagation();
+
             if (unitMenu.hasAttribute("hidden")) {
                 unitMenu.removeAttribute("hidden");
             } else {
@@ -134,29 +245,42 @@
             }
         });
 
-        document.querySelectorAll("#bmiUnitMenu .ht-unit-opt").forEach(function (opt) {
-            opt.addEventListener("click", function () {
-                bmiUnit = opt.dataset.unit;
-                if (bmiUnit === "imperial") {
-                    unitLabel.textContent = "Imperial";
-                    heightUnitTag.textContent = "ft/in";
-                    weightUnitTag.textContent = "lbs";
-                    heightInput.placeholder = "5'4";
-                } else {
-                    unitLabel.textContent = "Metric";
-                    heightUnitTag.textContent = "cm";
-                    weightUnitTag.textContent = "kg";
+        document.querySelectorAll("#bmiUnitMenu .ht-unit-opt")
+            .forEach(function (opt) {
+
+                opt.addEventListener("click", function () {
+                    const newUnit = opt.dataset.unit;
+
+                    convertHeightInput(heightInput, bmiUnit, newUnit);
+                    convertWeightInput(weightInput, bmiUnit, newUnit);
+
+                    bmiUnit = newUnit;
+
+                    if (bmiUnit === "imperial") {
+                        unitLabel.textContent = "Imperial";
+                        heightUnitTag.textContent = "ft/in";
+                        weightUnitTag.textContent = "lbs";
+                    } else {
+                        unitLabel.textContent = "Metric";
+                        heightUnitTag.textContent = "cm";
+                        weightUnitTag.textContent = "kg";
+                    }
+
+                    // No automatic placeholder
                     heightInput.placeholder = "";
-                }
-                unitMenu.setAttribute("hidden", "");
+
+                    unitMenu.setAttribute("hidden", "");
+                });
             });
-        });
 
         document.addEventListener("click", function () {
             unitMenu.setAttribute("hidden", "");
         });
 
-        // ----- Calculate: send to backend, it calculates + saves -----
+        // ---------------------------------------------------------
+        // BMI CALCULATE BUTTON
+        // ---------------------------------------------------------
+
         bmiCalcBtn.addEventListener("click", async function () {
             if (!bmiUnit) {
                 alert("Please choose Units first (Metric or Imperial).");
@@ -171,33 +295,48 @@
                 return;
             }
 
-            // Backend wants cm + kg (Metric) or inches + lbs (Imperial)
-            const height = bmiUnit === "imperial" ? Math.round((cm / 2.54) * 10) / 10 : cm;
+            const height = bmiUnit === "imperial"
+                ? Math.round((cm / 2.54) * 10) / 10
+                : cm;
 
             bmiCalcBtn.disabled = true;
+
             try {
                 const res = await fetch("/HealthTracker/Bmi", {
                     method: "POST",
+
                     headers: {
                         "Content-Type": "application/json",
-                        "RequestVerificationToken": tokenInput ? tokenInput.value : ""
+                        "RequestVerificationToken": tokenInput
+                            ? tokenInput.value
+                            : ""
                     },
+
                     body: JSON.stringify({
                         height: height,
                         weight: weight,
-                        unit: bmiUnit === "imperial" ? "Imperial" : "Metric"
+                        unit: bmiUnit === "imperial"
+                            ? "Imperial"
+                            : "Metric"
                     })
                 });
 
-                const data = await res.json().catch(function () { return null; });
+                const data = await res.json().catch(function () {
+                    return null;
+                });
 
                 if (!res.ok || !data || data.bmi == null) {
-                    alert((data && data.error) || "Something went wrong. Please log in again and retry.");
+                    alert(
+                        (data && data.error) ||
+                        "Something went wrong. Please log in again and retry."
+                    );
+
                     return;
                 }
 
                 showResult(data);
-                await loadStats(); // refresh chart + summary with the new record
+                await loadStats();
+
             } catch (err) {
                 alert("Could not reach the server. Please try again.");
             } finally {
@@ -205,29 +344,63 @@
             }
         });
 
-        // ----- Clear -----
-        document.getElementById("bmiClearBtn").addEventListener("click", function () {
-            ageInput.value = "";
-            heightInput.value = "";
-            weightInput.value = "";
-            resultEl.textContent = "";
-            statusEl.textContent = "";
-            dateEl.textContent = "";
-            refItems.forEach(function (card) { card.classList.remove("is-active"); });
-        });
+        // ---------------------------------------------------------
+        // BMI CLEAR BUTTON
+        // ---------------------------------------------------------
+
+        document.getElementById("bmiClearBtn")
+            .addEventListener("click", function () {
+
+                // Clear all text inputs
+                ageInput.value = "";
+                heightInput.value = "";
+                weightInput.value = "";
+
+                // Find the BMI calculator container
+                let calculator = ageInput.parentElement;
+
+                while (calculator && !calculator.contains(bmiCalcBtn)) {
+                    calculator = calculator.parentElement;
+                }
+
+                // Unselect gender
+                if (calculator) {
+                    calculator.querySelectorAll('input[type="radio"]')
+                        .forEach(function (radio) {
+                            radio.checked = false;
+                        });
+                }
+
+                // Reset unit selection
+                bmiUnit = null;
+                unitLabel.textContent = "Units";
+                heightUnitTag.textContent = "";
+                weightUnitTag.textContent = "";
+
+                // Remove placeholder
+                heightInput.placeholder = "";
+
+                // Close units dropdown
+                unitMenu.setAttribute("hidden", "");
+
+                // Keep the saved BMI result, status,
+                // date, chart and reference highlight.
+            });
     }
 
-    // ---------------------------------------------------------
-    // 2. Calories Intake Page Logic (saves + loads from the backend)
-    // ---------------------------------------------------------
-    const calCalcBtn = document.getElementById("calCalcBtn");
-    if (calCalcBtn) {
-        let calUnit = null; // user must pick Metric or Imperial first
+    // =========================================================
+    // 2. CALORIES INTAKE GOAL CALCULATOR
+    // =========================================================
 
-        // Gomez's backend only accepts these weekly speeds
+    const calCalcBtn = document.getElementById("calCalcBtn");
+
+    if (calCalcBtn) {
+        let calUnit = null;
+
+        // Existing backend-supported options
         const speeds = {
-            metric: [0.25, 0.5, 0.75, 1],     // kg a week
-            imperial: [0.5, 1, 1.5, 2]        // lbs a week
+            metric: [0.25, 0.5, 0.75, 1],
+            imperial: [0.5, 1, 1.5, 2]
         };
 
         const unitBtn = document.getElementById("calUnitBtn");
@@ -243,8 +416,17 @@
         const heightInput = document.getElementById("calHeight");
         const currentWeightInput = document.getElementById("calCurrentWeight");
         const goalWeightInput = document.getElementById("calGoalWeight");
+
         const activitySelect = document.getElementById("calActivity");
         const freqSelect = document.getElementById("calFrequency");
+
+        // Store original frequency labels
+        const originalFrequencyLabels = Array.from(
+            freqSelect.options,
+            function (option) {
+                return option.text;
+            }
+        );
 
         const bigTargetEl = document.getElementById("calBigTarget");
         const dailyBurnEl = document.getElementById("calDailyBurn");
@@ -254,36 +436,73 @@
         const weeksEl = document.getElementById("calWeeksToGoal");
 
         const captionEl = document.getElementById("calCaption");
-        const defaultCaption = captionEl ? captionEl.textContent.trim() : "";
 
+        const defaultCaption = captionEl
+            ? captionEl.textContent.trim()
+            : "";
+
+        // Update frequency labels according to selected units
         function updateFrequencyLabels() {
-            const list = calUnit === "imperial" ? speeds.imperial : speeds.metric;
+            const list = calUnit === "imperial"
+                ? speeds.imperial
+                : speeds.metric;
+
             const opts = freqSelect.options;
+
             for (let i = 1; i < opts.length; i++) {
                 const v = list[i - 1];
-                const unit = calUnit === "imperial" ? (v === 1 ? "lb" : "lbs") : "kg";
+
+                const unit = calUnit === "imperial"
+                    ? (v === 1 ? "lb" : "lbs")
+                    : "kg";
+
                 opts[i].text = v + " " + unit + " a week";
             }
         }
 
+        // Display saved result
         function showCalorieResult(r) {
-            bigTargetEl.textContent = Number(r.dailyFoodGoal).toLocaleString();
-            dailyBurnEl.textContent = Number(r.dailyBurn).toLocaleString();
-            energyIntakeEl.textContent = Number(r.bmr).toLocaleString();
-            foodGoalEl.textContent = Number(r.dailyFoodGoal).toLocaleString();
-            weeklyChangeEl.textContent = r.goal === "Maintain" ? "0" : String(Number(r.changePerWeek));
+            bigTargetEl.textContent =
+                Number(r.dailyFoodGoal).toLocaleString();
+
+            dailyBurnEl.textContent =
+                Number(r.dailyBurn).toLocaleString();
+
+            energyIntakeEl.textContent =
+                Number(r.bmr).toLocaleString();
+
+            foodGoalEl.textContent =
+                Number(r.dailyFoodGoal).toLocaleString();
+
+            weeklyChangeEl.textContent =
+                r.goal === "Maintain"
+                    ? "0"
+                    : String(Number(r.changePerWeek));
+
             changeUnitTag.textContent = r.changeUnit + " a week";
+
             weeksEl.textContent = String(r.weeksToGoal);
-            if (captionEl) captionEl.textContent = r.note || defaultCaption;
+
+            if (captionEl) {
+                captionEl.textContent = r.note || defaultCaption;
+            }
         }
 
-        // Show the last saved result when the page opens
+        // Load the last saved result
         async function loadLatest() {
             try {
-                const res = await fetch("/HealthTracker/CaloriesLatest", { headers: { "Accept": "application/json" } });
+                const res = await fetch("/HealthTracker/CaloriesLatest", {
+                    headers: {
+                        "Accept": "application/json"
+                    }
+                });
+
                 if (!res.ok) return;
+
                 const data = await res.json();
+
                 if (data) showCalorieResult(data);
+
             } catch (err) {
                 console.error("Could not load latest calories", err);
             }
@@ -291,9 +510,13 @@
 
         loadLatest();
 
-        // ----- Units dropdown -----
+        // ---------------------------------------------------------
+        // CALORIES UNITS DROPDOWN
+        // ---------------------------------------------------------
+
         unitBtn.addEventListener("click", function (e) {
             e.stopPropagation();
+
             if (unitMenu.hasAttribute("hidden")) {
                 unitMenu.removeAttribute("hidden");
             } else {
@@ -301,32 +524,64 @@
             }
         });
 
-        document.querySelectorAll("#calUnitMenu .ht-unit-opt").forEach(function (opt) {
-            opt.addEventListener("click", function () {
-                calUnit = opt.dataset.unit;
-                if (calUnit === "imperial") {
-                    unitLabel.textContent = "Imperial";
-                    heightUnitTag.textContent = "ft/in";
-                    weightUnitTag.textContent = "lbs";
-                    goalUnitTag.textContent = "lbs";
-                    heightInput.placeholder = "5'4";
-                } else {
-                    unitLabel.textContent = "Metric";
-                    heightUnitTag.textContent = "cm";
-                    weightUnitTag.textContent = "kg";
-                    goalUnitTag.textContent = "kg";
+        document.querySelectorAll("#calUnitMenu .ht-unit-opt")
+            .forEach(function (opt) {
+
+                opt.addEventListener("click", function () {
+                    const newUnit = opt.dataset.unit;
+
+                    // Convert height
+                    convertHeightInput(
+                        heightInput,
+                        calUnit,
+                        newUnit
+                    );
+
+                    // Convert current weight
+                    convertWeightInput(
+                        currentWeightInput,
+                        calUnit,
+                        newUnit
+                    );
+
+                    // Convert weight goal
+                    convertWeightInput(
+                        goalWeightInput,
+                        calUnit,
+                        newUnit
+                    );
+
+                    calUnit = newUnit;
+
+                    if (calUnit === "imperial") {
+                        unitLabel.textContent = "Imperial";
+                        heightUnitTag.textContent = "ft/in";
+                        weightUnitTag.textContent = "lbs";
+                        goalUnitTag.textContent = "lbs";
+                    } else {
+                        unitLabel.textContent = "Metric";
+                        heightUnitTag.textContent = "cm";
+                        weightUnitTag.textContent = "kg";
+                        goalUnitTag.textContent = "kg";
+                    }
+
+                    // No automatic placeholder
                     heightInput.placeholder = "";
-                }
-                updateFrequencyLabels();
-                unitMenu.setAttribute("hidden", "");
+
+                    updateFrequencyLabels();
+
+                    unitMenu.setAttribute("hidden", "");
+                });
             });
-        });
 
         document.addEventListener("click", function () {
             unitMenu.setAttribute("hidden", "");
         });
 
-        // ----- Calculate: send to backend, it calculates + saves -----
+        // ---------------------------------------------------------
+        // CALORIES CALCULATE BUTTON
+        // ---------------------------------------------------------
+
         calCalcBtn.addEventListener("click", async function () {
             if (!calUnit) {
                 alert("Please choose Units first (Metric or Imperial).");
@@ -334,35 +589,64 @@
             }
 
             const age = parseInt(ageInput.value, 10);
-            const genderInput = document.querySelector('input[name="calGender"]:checked');
+
+            const genderInput = document.querySelector(
+                'input[name="calGender"]:checked'
+            );
+
             const cm = parseHeightToCm(heightInput.value, calUnit);
+
             const weight = parseFloat(currentWeightInput.value);
             const targetWeight = parseFloat(goalWeightInput.value);
             const activityLevel = activitySelect.value;
             const speedIndex = parseInt(freqSelect.value, 10);
 
-            if (isNaN(age) || !genderInput || isNaN(cm) || isNaN(weight) || isNaN(targetWeight)
-                || !activityLevel || isNaN(speedIndex)) {
-                alert("Please complete Age, Gender, Height, Current Weight, Weight Goal, Activity Level, and Frequency.");
+            if (
+                isNaN(age) ||
+                !genderInput ||
+                isNaN(cm) ||
+                isNaN(weight) ||
+                isNaN(targetWeight) ||
+                !activityLevel ||
+                isNaN(speedIndex)
+            ) {
+                alert(
+                    "Please complete Age, Gender, Height, " +
+                    "Current Weight, Weight Goal, Activity Level, and Frequency."
+                );
+
                 return;
             }
 
-            // Backend wants cm (Metric) or total inches (Imperial)
-            const height = calUnit === "imperial" ? Math.round((cm / 2.54) * 10) / 10 : cm;
-            const changePerWeek = (calUnit === "imperial" ? speeds.imperial : speeds.metric)[speedIndex - 1];
+            const height = calUnit === "imperial"
+                ? Math.round((cm / 2.54) * 10) / 10
+                : cm;
+
+            const changePerWeek = (
+                calUnit === "imperial"
+                    ? speeds.imperial
+                    : speeds.metric
+            )[speedIndex - 1];
 
             calCalcBtn.disabled = true;
+
             try {
                 const res = await fetch("/HealthTracker/Calories", {
                     method: "POST",
+
                     headers: {
                         "Content-Type": "application/json",
-                        "RequestVerificationToken": tokenInput ? tokenInput.value : ""
+                        "RequestVerificationToken": tokenInput
+                            ? tokenInput.value
+                            : ""
                     },
+
                     body: JSON.stringify({
                         age: age,
                         sex: genderInput.value,
-                        unit: calUnit === "imperial" ? "Imperial" : "Metric",
+                        unit: calUnit === "imperial"
+                            ? "Imperial"
+                            : "Metric",
                         height: height,
                         weight: weight,
                         targetWeight: targetWeight,
@@ -371,14 +655,21 @@
                     })
                 });
 
-                const data = await res.json().catch(function () { return null; });
+                const data = await res.json().catch(function () {
+                    return null;
+                });
 
                 if (!res.ok || !data || data.dailyFoodGoal == null) {
-                    alert((data && data.error) || "Something went wrong. Please log in again and retry.");
+                    alert(
+                        (data && data.error) ||
+                        "Something went wrong. Please log in again and retry."
+                    );
+
                     return;
                 }
 
                 showCalorieResult(data);
+
             } catch (err) {
                 alert("Could not reach the server. Please try again.");
             } finally {
@@ -386,24 +677,49 @@
             }
         });
 
-        // ----- Clear -----
-        document.getElementById("calClearBtn").addEventListener("click", function () {
-            ageInput.value = "";
-            heightInput.value = "";
-            currentWeightInput.value = "";
-            goalWeightInput.value = "";
-            activitySelect.value = "";
-            freqSelect.value = "";
-            document.querySelectorAll('input[name="calGender"]').forEach(function (r) { r.checked = false; });
+        // ---------------------------------------------------------
+        // CALORIES CLEAR BUTTON
+        // ---------------------------------------------------------
 
-            bigTargetEl.textContent = "";
-            dailyBurnEl.textContent = "";
-            energyIntakeEl.textContent = "";
-            foodGoalEl.textContent = "";
-            weeklyChangeEl.textContent = "";
-            changeUnitTag.textContent = "units a week";
-            weeksEl.textContent = "";
-            if (captionEl) captionEl.textContent = defaultCaption;
-        });
+        document.getElementById("calClearBtn")
+            .addEventListener("click", function () {
+
+                // Clear all text inputs
+                ageInput.value = "";
+                heightInput.value = "";
+                currentWeightInput.value = "";
+                goalWeightInput.value = "";
+
+                // Reset dropdown selections
+                activitySelect.value = "";
+                freqSelect.value = "";
+
+                // Unselect gender
+                document.querySelectorAll('input[name="calGender"]')
+                    .forEach(function (radio) {
+                        radio.checked = false;
+                    });
+
+                // Reset unit selection
+                calUnit = null;
+                unitLabel.textContent = "Units";
+                heightUnitTag.textContent = "";
+                weightUnitTag.textContent = "";
+                goalUnitTag.textContent = "";
+
+                // Remove placeholder
+                heightInput.placeholder = "";
+
+                // Close units dropdown
+                unitMenu.setAttribute("hidden", "");
+
+                // Restore original frequency labels
+                Array.from(freqSelect.options)
+                    .forEach(function (option, index) {
+                        option.text = originalFrequencyLabels[index];
+                    });
+
+                // Keep the saved calorie results visible.
+            });
     }
 })();

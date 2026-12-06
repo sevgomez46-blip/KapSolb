@@ -1,38 +1,261 @@
 ﻿@model List<KapSolb.ViewModels.MyAppointmentItemViewModel>
+
 @{
     ViewData["Title"] = "My Appointments";
     Layout = "_UserLayout";
+
+    var statusFilters = new[]
+    {
+        "Pending",
+        "Confirmed",
+        "Rescheduled",
+        "Ready for Pickup",
+        "Completed",
+        "Claimed",
+        "Cancelled"
+    };
 }
 
-<div class="appt-page">
+@section Styles {
+    <style>
+        /* ===== My Appointments Filters ===== */
 
+        .mine-page .mine-filters {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 24px;
+            color: var(--u-brown, #60330F);
+        }
+
+        .mine-page .mine-filter-label {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin: 0 0 8px;
+        }
+
+        .mine-page .mine-filter-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .mine-page .mine-filter-btn {
+            padding: 8px 20px;
+            border: 2px solid var(--u-brown, #60330F);
+            border-radius: 999px;
+            background: var(--u-cream, #FFF0CA);
+            color: var(--u-brown, #60330F);
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.15s;
+        }
+
+        .mine-page .mine-filter-btn:hover {
+            filter: brightness(0.95);
+        }
+
+        .mine-page .mine-filter-btn[data-mine-type-filter="appointment"] {
+            background: var(--u-pink, #FAD8DE);
+        }
+
+        .mine-page .mine-filter-btn[data-mine-type-filter="request"] {
+            background: #FFD54F;
+        }
+
+        .mine-page .mine-filter-btn.is-active {
+            background: var(--u-brown, #60330F);
+            color: #FFFFFF;
+        }
+
+        .mine-page .mine-filter-btn:focus-visible {
+            outline: 2px solid var(--u-brown, #60330F);
+            outline-offset: 3px;
+        }
+
+        .mine-page .mine-filter-footer {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .mine-page .mine-result-count {
+            margin: 0;
+            font-size: 1rem;
+        }
+
+        .mine-page .mine-reset-btn {
+            background: transparent;
+            border: none;
+            color: var(--u-brown, #60330F);
+            font-family: inherit;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        .mine-page .mine-card[hidden],
+        .mine-page .mine-empty[hidden] {
+            display: none !important;
+        }
+
+        /* ===== Responsive header and buttons ===== */
+
+        .mine-page .appt-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .mine-page .appt-title {
+            min-width: 0;
+            max-width: 100%;
+            overflow-wrap: anywhere;
+        }
+
+        .mine-page .appt-my-btn {
+            min-width: 0;
+            max-width: 100%;
+            box-sizing: border-box;
+            white-space: normal;
+            text-align: center;
+            overflow-wrap: anywhere;
+        }
+
+        .mine-page .mine-empty .appt-my-btn {
+            display: inline-block;
+        }
+    </style>
+}
+
+<div class="appt-page mine-page">
+
+    <!-- Header -->
     <div class="appt-header">
         <h1 class="appt-title">My Appointments</h1>
         <a class="appt-my-btn" href="/Appointments">Book New</a>
     </div>
 
+    <!-- Success and error messages -->
     @if (TempData["Success"] != null)
     {
-        <div class="mine-alert mine-alert--success">@TempData["Success"]</div>
+        <div class="mine-alert mine-alert--success">
+            @TempData["Success"]
+        </div>
     }
+
     @if (TempData["Error"] != null)
     {
-        <div class="mine-alert mine-alert--error">@TempData["Error"]</div>
+        <div class="mine-alert mine-alert--error">
+            @TempData["Error"]
+        </div>
     }
 
     @if (Model == null || !Model.Any())
     {
+        <!-- Empty appointment history -->
         <div class="mine-empty">
+
             <p>You don't have any appointments or assistance requests yet.</p>
-            <a class="appt-my-btn" href="/Appointments">Book or Request Now</a>
+
+            <a class="appt-my-btn" href="/Appointments">
+                Book or Request Now
+            </a>
+
         </div>
     }
     else
     {
-        <div class="mine-list">
+        <!-- ===== FILTERS ===== -->
+        <div class="mine-filters" id="mineFilters">
+
+            <!-- Filter by record type -->
+            <div>
+                <p class="mine-filter-label">Type</p>
+
+                <div class="mine-filter-row"
+                     role="group"
+                     aria-label="Filter by type">
+
+                    <button type="button"
+                            class="mine-filter-btn is-active"
+                            data-mine-type-filter="all"
+                            aria-pressed="true">
+                        All
+                    </button>
+
+                    <button type="button"
+                            class="mine-filter-btn"
+                            data-mine-type-filter="appointment"
+                            aria-pressed="false">
+                        Appointments
+                    </button>
+
+                    <button type="button"
+                            class="mine-filter-btn"
+                            data-mine-type-filter="request"
+                            aria-pressed="false">
+                        Requests
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filter by status -->
+            <div>
+                <p class="mine-filter-label">Status</p>
+
+                <div class="mine-filter-row"
+                     role="group"
+                     aria-label="Filter by status">
+
+                    <button type="button"
+                            class="mine-filter-btn is-active"
+                            data-mine-status-filter="all"
+                            aria-pressed="true">
+                        All Statuses
+                    </button>
+
+                    @foreach (var status in statusFilters)
+                    {
+                        <button type="button"
+                                class="mine-filter-btn"
+                                data-mine-status-filter="@status"
+                                aria-pressed="false">
+                            @status
+                        </button>
+                    }
+                </div>
+            </div>
+
+            <!-- Number of matching records -->
+            <div class="mine-filter-footer">
+
+                <p class="mine-result-count"
+                   id="mineResultCount"
+                   aria-live="polite">
+                    @Model.Count record(s)
+                </p>
+
+                <button type="button"
+                        class="mine-reset-btn"
+                        id="mineResetFilters">
+                    Reset Filters
+                </button>
+
+            </div>
+        </div>
+
+        <!-- ===== APPOINTMENT AND REQUEST CARDS ===== -->
+        <div class="mine-list" id="mineList">
+
             @foreach (var item in Model)
             {
-                var cardTint = item.Status is "Completed" or "Cancelled"
+                var cardTint = item.Status is "Completed" or "Claimed" or "Cancelled"
                     ? "mine-card--cream"
                     : (item.IsRequest ? "mine-card--yellow" : "mine-card--pink");
 
@@ -44,6 +267,7 @@
                     "Approved" => "mine-status--approved",
                     "Ready for Pickup" => "mine-status--ready",
                     "Completed" => "mine-status--completed",
+                    "Claimed" => "mine-status--completed",
                     "Cancelled" => "mine-status--cancelled",
                     _ => "mine-status--pending"
                 };
@@ -60,21 +284,40 @@
                     ? $"/Requests/Delete/{item.Id}"
                     : $"/Appointments/Delete/{item.Id}";
 
-                <div class="mine-card @cardTint">
+                <div class="mine-card @cardTint"
+                     data-mine-type="@(item.IsRequest ? "request" : "appointment")"
+                     data-mine-status="@item.Status">
+
                     <div class="mine-top">
-                        <span class="mine-code">#@item.Code</span>
-                        <span class="mine-status @statusClass">@item.Status</span>
+
+                        <span class="mine-code">
+                            #@item.Code
+                        </span>
+
+                        <span class="mine-status @statusClass">
+                            @item.Status
+                        </span>
+
                     </div>
 
                     <h2 class="mine-title">@item.Title</h2>
-                    <p class="mine-meta">@item.Date.ToString("MMM dd, yyyy") &middot; @item.TimeOrPlace</p>
+
+                    <p class="mine-meta">
+                        @item.Date.ToString("MMM dd, yyyy")
+                        &middot;
+                        @item.TimeOrPlace
+                    </p>
 
                     @if (!string.IsNullOrWhiteSpace(item.Summary))
                     {
-                        <p class="mine-summary">@item.Summary</p>
+                        <p class="mine-summary">
+                            @item.Summary
+                        </p>
                     }
 
                     <div class="mine-actions">
+
+                        <!-- View Details -->
                         <button type="button"
                                 class="mine-btn mine-btn--details js-details"
                                 data-details-url="@detailsUrl"
@@ -87,6 +330,7 @@
                             View Details
                         </button>
 
+                        <!-- Cancel -->
                         @if (item.CanCancel)
                         {
                             <button type="button"
@@ -97,32 +341,72 @@
                             </button>
                         }
 
+                        <!-- Delete -->
                         @if (item.CanDelete)
                         {
-                            <form action="@deleteUrl" method="post" class="mine-delete-form">
+                            <form action="@deleteUrl"
+                                  method="post"
+                                  class="mine-delete-form">
+
                                 @Html.AntiForgeryToken()
-                                <button type="submit" class="mine-btn mine-btn--delete">Delete</button>
+
+                                <button type="submit"
+                                        class="mine-btn mine-btn--delete">
+                                    Delete
+                                </button>
+
                             </form>
                         }
+
                     </div>
                 </div>
             }
+
+        </div>
+
+        <!-- No matching records -->
+        <div class="mine-empty" id="mineFilterEmpty" hidden>
+
+            <p>No appointments or requests match your selected filters.</p>
+
         </div>
     }
 
 </div>
 
-<!-- View Details Modal -->
-<div class="modal fade" id="detailsModal" tabindex="-1" aria-labelledby="detailsModalLabel" aria-hidden="true">
+<!-- ===== VIEW DETAILS MODAL ===== -->
+<div class="modal fade"
+     id="detailsModal"
+     tabindex="-1"
+     aria-labelledby="detailsModalLabel"
+     aria-hidden="true">
+
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content appt-modal">
+
             <div class="appt-modal-header">
-                <h2 class="appt-modal-title" id="detailsModalLabel">Appointment Details</h2>
-                <button type="button" class="appt-modal-close" data-bs-dismiss="modal" aria-label="Close">&times;</button>
+
+                <h2 class="appt-modal-title" id="detailsModalLabel">
+                    Appointment Details
+                </h2>
+
+                <button type="button"
+                        class="appt-modal-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Close">
+                    &times;
+                </button>
+
             </div>
+
             <div class="appt-modal-body" id="detailsModalBody">
-                <p class="text-center fw-bold mb-0">Loading details...</p>
+
+                <p class="text-center fw-bold mb-0">
+                    Loading details...
+                </p>
+
             </div>
+
         </div>
     </div>
 </div>
@@ -130,5 +414,121 @@
 @await Html.PartialAsync("_CancelModal")
 
 @section Scripts {
-    <script src="~/js/user-appointments.js" asp-append-version="true"></script>
+
+    <script src="~/js/user-appointments.js"
+            asp-append-version="true"></script>
+
+    <script>
+        (function () {
+            const filters = document.getElementById("mineFilters");
+
+            if (!filters) return;
+
+            const typeButtons = filters.querySelectorAll(
+                "[data-mine-type-filter]"
+            );
+
+            const statusButtons = filters.querySelectorAll(
+                "[data-mine-status-filter]"
+            );
+
+            const cards = document.querySelectorAll(
+                "#mineList [data-mine-type]"
+            );
+
+            const emptyState = document.getElementById(
+                "mineFilterEmpty"
+            );
+
+            const resultCount = document.getElementById(
+                "mineResultCount"
+            );
+
+            let selectedType = "all";
+            let selectedStatus = "all";
+
+            // Update active filter buttons
+            function updatePressed(buttons, key, selected) {
+                buttons.forEach(function (btn) {
+                    const active = btn.dataset[key] === selected;
+
+                    btn.classList.toggle("is-active", active);
+
+                    btn.setAttribute(
+                        "aria-pressed",
+                        String(active)
+                    );
+                });
+            }
+
+            // Apply both filters
+            function applyFilters() {
+                let visible = 0;
+
+                cards.forEach(function (card) {
+                    const matchesType =
+                        selectedType === "all" ||
+                        card.dataset.mineType === selectedType;
+
+                    const matchesStatus =
+                        selectedStatus === "all" ||
+                        card.dataset.mineStatus === selectedStatus;
+
+                    const show = matchesType && matchesStatus;
+
+                    card.hidden = !show;
+
+                    if (show) visible++;
+                });
+
+                updatePressed(
+                    typeButtons,
+                    "mineTypeFilter",
+                    selectedType
+                );
+
+                updatePressed(
+                    statusButtons,
+                    "mineStatusFilter",
+                    selectedStatus
+                );
+
+                // Show a message if there are no results
+                emptyState.hidden = visible !== 0;
+
+                resultCount.textContent =
+                    visible +
+                    (visible === 1 ? " record" : " records");
+            }
+
+            // Type filter
+            typeButtons.forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    selectedType = btn.dataset.mineTypeFilter;
+
+                    applyFilters();
+                });
+            });
+
+            // Status filter
+            statusButtons.forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    selectedStatus = btn.dataset.mineStatusFilter;
+
+                    applyFilters();
+                });
+            });
+
+            // Reset both filters
+            document.getElementById("mineResetFilters")
+                .addEventListener("click", function () {
+                    selectedType = "all";
+                    selectedStatus = "all";
+
+                    applyFilters();
+                });
+
+            applyFilters();
+        })();
+    </script>
 }

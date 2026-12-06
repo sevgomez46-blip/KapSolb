@@ -1,129 +1,464 @@
 ﻿@model KapSolb.ViewModels.SettingsViewModel
+
 @{
     ViewData["Title"] = "Settings";
     Layout = "_UserLayout";
 }
 
 @section Styles {
-    <link rel="stylesheet" href="~/css/user-settings.css" asp-append-version="true" />
+    <link rel="stylesheet"
+          href="~/css/user-settings.css"
+          asp-append-version="true" />
 }
 
 <div class="st-page">
+
     <h1 class="st-title">Settings</h1>
 
     @if (TempData["Success"] is string ok)
     {
-        <div class="st-alert st-alert--ok" role="status">@ok</div>
+        <div class="st-alert st-alert--ok" role="status">
+            @ok
+        </div>
     }
+
     @if (TempData["Error"] is string err)
     {
-        <div class="st-alert st-alert--err" role="alert">@err</div>
+        <div class="st-alert st-alert--err" role="alert">
+            @err
+        </div>
     }
 
     <div class="st-grid">
 
-        <!-- ===== LEFT: Account & Security ===== -->
+        <!-- Account & Security -->
         <section class="st-card st-card--pink">
-            <h2 class="st-card-title">Account &amp; Security</h2>
-            <p class="st-email"><strong>Account Email:</strong> @Model.Email</p>
-            <span class="st-id">Barangay Health ID: #@Model.BarangayHealthId</span>
+
+            <h2 class="st-card-title">
+                Account &amp; Security
+            </h2>
+
+            <p class="st-email">
+                <strong>Account Email:</strong>
+                @Model.Email
+            </p>
+
+            <span class="st-id">
+                Barangay Health ID: #@Model.BarangayHealthId
+            </span>
 
             <h3 class="st-sub">Change Password</h3>
-            <form asp-controller="Settings" asp-action="ChangePassword" method="post" class="st-pw-form">
-                <label class="visually-hidden" for="CurrentPassword">Current Password</label>
-                <input type="password" id="CurrentPassword" name="CurrentPassword" class="st-input"
-                       placeholder="Current Password" autocomplete="current-password" required />
 
-                <label class="visually-hidden" for="NewPassword">New Password</label>
-                <input type="password" id="NewPassword" name="NewPassword" class="st-input"
-                       placeholder="New Password" autocomplete="new-password" minlength="8" required />
+            <form asp-controller="Settings"
+                  asp-action="ChangePassword"
+                  method="post"
+                  class="st-pw-form">
 
-                <label class="visually-hidden" for="ConfirmPassword">Confirm New Password</label>
-                <input type="password" id="ConfirmPassword" name="ConfirmPassword" class="st-input"
-                       placeholder="Confirm New Password" autocomplete="new-password" minlength="8" required />
+                <!-- Current Password -->
+                <label class="visually-hidden"
+                       for="CurrentPassword">
+                    Current Password
+                </label>
 
-                <p class="st-hint">At least 8 characters.</p>
-                <button type="submit" class="st-btn st-btn--red st-btn--big">Update Password</button>
+                <div class="st-password-field">
+
+                    <input type="password"
+                           id="CurrentPassword"
+                           name="CurrentPassword"
+                           class="st-input"
+                           placeholder="Current Password"
+                           autocomplete="current-password"
+                           required />
+
+                    <button type="button"
+                            class="st-password-toggle"
+                            aria-controls="CurrentPassword"
+                            aria-label="Show current password"
+                            title="Show current password">
+
+                        <svg viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2"
+                             stroke-linecap="round"
+                             stroke-linejoin="round"
+                             aria-hidden="true">
+
+                            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
+
+                            <circle cx="12" cy="12" r="3" />
+
+                            <path class="st-eye-slash"
+                                  d="M3 3L21 21" />
+
+                        </svg>
+
+                    </button>
+
+                </div>
+
+                <!-- New Password -->
+                <label class="visually-hidden"
+                       for="NewPassword">
+                    New Password
+                </label>
+
+                <div class="st-password-field">
+
+                    <input type="password"
+                           id="NewPassword"
+                           name="NewPassword"
+                           class="st-input"
+                           placeholder="New Password"
+                           autocomplete="new-password"
+                           minlength="8"
+                           required />
+
+                    <button type="button"
+                            class="st-password-toggle"
+                            aria-controls="NewPassword"
+                            aria-label="Show new password"
+                            title="Show new password">
+
+                        <svg viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2"
+                             stroke-linecap="round"
+                             stroke-linejoin="round"
+                             aria-hidden="true">
+
+                            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
+
+                            <circle cx="12" cy="12" r="3" />
+
+                            <path class="st-eye-slash"
+                                  d="M3 3L21 21" />
+
+                        </svg>
+
+                    </button>
+
+                </div>
+
+                <!-- Confirm Password -->
+                <label class="visually-hidden"
+                       for="ConfirmPassword">
+                    Confirm New Password
+                </label>
+
+                <div class="st-password-field">
+
+                    <input type="password"
+                           id="ConfirmPassword"
+                           name="ConfirmPassword"
+                           class="st-input"
+                           placeholder="Confirm New Password"
+                           autocomplete="new-password"
+                           minlength="8"
+                           required />
+
+                    <button type="button"
+                            class="st-password-toggle"
+                            aria-controls="ConfirmPassword"
+                            aria-label="Show confirm password"
+                            title="Show confirm password">
+
+                        <svg viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2"
+                             stroke-linecap="round"
+                             stroke-linejoin="round"
+                             aria-hidden="true">
+
+                            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
+
+                            <circle cx="12" cy="12" r="3" />
+
+                            <path class="st-eye-slash"
+                                  d="M3 3L21 21" />
+
+                        </svg>
+
+                    </button>
+
+                </div>
+
+                <p class="st-hint">
+                    At least 8 characters.
+                </p>
+
+                <button type="submit"
+                        class="st-btn st-btn--red st-btn--big">
+                    Update Password
+                </button>
+
             </form>
+
         </section>
 
-        <!-- ===== RIGHT: Notifications + buttons + mascot ===== -->
+        <!-- Notifications and other settings -->
         <div class="st-right">
-            <section class="st-card st-card--cream">
-                <h2 class="st-card-title st-card-title--sm">Notification Preferences</h2>
 
-                <form asp-controller="Settings" asp-action="SaveNotifications" method="post" id="notifForm">
+            <section class="st-card st-card--cream">
+
+                <h2 class="st-card-title st-card-title--sm">
+                    Notification Preferences
+                </h2>
+
+                <form asp-controller="Settings"
+                      asp-action="SaveNotifications"
+                      method="post"
+                      id="notifForm">
+
                     <label class="st-toggle-row">
+
                         <span>Appointment Reminders</span>
-                        <input asp-for="NotifyAppointments" type="checkbox" class="st-toggle" />
+
+                        <input asp-for="NotifyAppointments"
+                               type="checkbox"
+                               class="st-toggle" />
+
                     </label>
+
                     <label class="st-toggle-row">
+
                         <span>Medicine Pickup Alerts</span>
-                        <input asp-for="NotifyMedicine" type="checkbox" class="st-toggle" />
+
+                        <input asp-for="NotifyMedicine"
+                               type="checkbox"
+                               class="st-toggle" />
+
                     </label>
+
                     <label class="st-toggle-row">
+
                         <span>Barangay Health Advisories</span>
-                        <input asp-for="NotifyAdvisories" type="checkbox" class="st-toggle" />
+
+                        <input asp-for="NotifyAdvisories"
+                               type="checkbox"
+                               class="st-toggle" />
+
                     </label>
+
                     <label class="st-toggle-row">
+
                         <span>Daily Trivia Reminders</span>
-                        <input asp-for="NotifyTrivia" type="checkbox" class="st-toggle" />
+
+                        <input asp-for="NotifyTrivia"
+                               type="checkbox"
+                               class="st-toggle" />
+
                     </label>
+
                 </form>
+
             </section>
 
             <div class="st-bottom">
-                <img class="st-mascot" src="~/images/mascot/mascot-settings.png" alt="" />
+
+                <img class="st-mascot"
+                     src="~/images/mascot/mascot-settings.png"
+                     alt="" />
 
                 <div class="st-buttons">
-                    <form asp-controller="Settings" asp-action="ResetDefaults" method="post">
-                        <button type="submit" class="st-btn st-btn--gray">Reset Defaults</button>
+
+                    <form asp-controller="Settings"
+                          asp-action="ResetDefaults"
+                          method="post">
+
+                        <button type="submit"
+                                class="st-btn st-btn--gray">
+                            Reset Defaults
+                        </button>
+
                     </form>
 
-                    <!-- belongs to the notifications form above -->
-                    <button type="submit" form="notifForm" class="st-btn st-btn--red">Save Settings</button>
+                    <button type="submit"
+                            form="notifForm"
+                            class="st-btn st-btn--red">
+                        Save Settings
+                    </button>
 
-                    <button type="button" class="st-btn st-btn--yellow" id="deleteToggle"
-                            aria-expanded="false" aria-controls="deleteBox">
+                    <button type="button"
+                            class="st-btn st-btn--yellow"
+                            id="deleteToggle"
+                            aria-expanded="false"
+                            aria-controls="deleteBox">
                         Delete Account
                     </button>
 
-                    <!-- Delete confirm (Figma: delete) -->
-                    <form asp-controller="Profile" asp-action="Delete" method="post"
-                          class="st-delete-box" id="deleteBox" hidden>
-                        <p>Are you sure you want to delete your account?</p>
-                        <p class="st-delete-warn">This removes all your appointments, requests and health records. It cannot be undone.</p>
-                        <label class="visually-hidden" for="DeletePassword">Password</label>
-                        <input type="password" id="DeletePassword" name="Password" class="st-input"
-                               placeholder="Enter your password" autocomplete="current-password" required />
+                    <!-- Delete Account confirmation -->
+                    <form asp-controller="Profile"
+                          asp-action="Delete"
+                          method="post"
+                          class="st-delete-box"
+                          id="deleteBox"
+                          hidden>
+
+                        <p>
+                            Are you sure you want to delete your account?
+                        </p>
+
+                        <p class="st-delete-warn">
+                            This removes all your appointments,
+                            requests and health records.
+                            It cannot be undone.
+                        </p>
+
+                        <label class="visually-hidden"
+                               for="DeletePassword">
+                            Password
+                        </label>
+
+                        <input type="password"
+                               id="DeletePassword"
+                               name="Password"
+                               class="st-input"
+                               placeholder="Enter your password"
+                               autocomplete="current-password"
+                               required />
+
                         <div class="st-delete-actions">
-                            <button type="submit" class="st-btn st-btn--red st-btn--sm">Yes</button>
-                            <button type="button" class="st-btn st-btn--gray st-btn--sm" id="deleteNo">No</button>
+
+                            <button type="submit"
+                                    class="st-btn st-btn--red st-btn--sm">
+                                Yes
+                            </button>
+
+                            <button type="button"
+                                    class="st-btn st-btn--gray st-btn--sm"
+                                    id="deleteNo">
+                                No
+                            </button>
+
                         </div>
+
                     </form>
+
                 </div>
+
             </div>
+
         </div>
+
     </div>
+
 </div>
 
 @section Scripts {
+
     <script>
-        // Show / hide the delete confirm box
+        // Show or hide password fields.
         (function () {
-            var toggle = document.getElementById("deleteToggle");
-            var box = document.getElementById("deleteBox");
-            var no = document.getElementById("deleteNo");
+
+            document.querySelectorAll(".st-password-toggle")
+                .forEach(function (button) {
+
+                    if (!(button instanceof HTMLButtonElement)) {
+                        return;
+                    }
+
+                    button.addEventListener("click", function () {
+
+                        const inputId =
+                            button.getAttribute("aria-controls");
+
+                        if (!inputId) return;
+
+                        const input =
+                            document.getElementById(inputId);
+
+                        if (!(input instanceof HTMLInputElement)) {
+                            return;
+                        }
+
+                        const show =
+                            input.type === "password";
+
+                        input.type = show
+                            ? "text"
+                            : "password";
+
+                        button.classList.toggle(
+                            "is-visible", show
+                        );
+
+                        let fieldName = "password";
+
+                        if (inputId === "CurrentPassword") {
+                            fieldName = "current password";
+                        }
+                        else if (inputId === "NewPassword") {
+                            fieldName = "new password";
+                        }
+                        else if (inputId === "ConfirmPassword") {
+                            fieldName = "confirm password";
+                        }
+
+                        const label = show
+                            ? "Hide " + fieldName
+                            : "Show " + fieldName;
+
+                        button.setAttribute(
+                            "aria-label", label
+                        );
+
+                        button.title = label;
+                    });
+                });
+
+        })();
+
+        // Show or hide the delete confirmation box.
+        (function () {
+
+            const toggle =
+                document.getElementById("deleteToggle");
+
+            const box =
+                document.getElementById("deleteBox");
+
+            const no =
+                document.getElementById("deleteNo");
+
             if (!toggle || !box) return;
 
-            function setOpen(open) {
+            toggle.addEventListener("click", function () {
+
+                const open = box.hidden;
+
                 box.hidden = !open;
-                toggle.setAttribute("aria-expanded", open ? "true" : "false");
-                if (open) document.getElementById("DeletePassword").focus();
+
+                toggle.setAttribute(
+                    "aria-expanded",
+                    open ? "true" : "false"
+                );
+
+                if (open) {
+
+                    const password =
+                        document.getElementById("DeletePassword");
+
+                    if (password) {
+                        password.focus();
+                    }
+                }
+            });
+
+            if (no) {
+
+                no.addEventListener("click", function () {
+
+                    box.hidden = true;
+
+                    toggle.setAttribute(
+                        "aria-expanded", "false"
+                    );
+                });
             }
 
-            toggle.addEventListener("click", function () { setOpen(box.hidden); });
-            no.addEventListener("click", function () { setOpen(false); });
         })();
     </script>
 }

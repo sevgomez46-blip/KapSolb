@@ -9,13 +9,16 @@ public class Appointment
     public int AppointmentId { get; set; }
 
     [Required, StringLength(20)]
-    public string Code { get; set; } = "";                 // APT-2026-001
+    public string Code { get; set; } = "";
 
     public int UserId { get; set; }
     public User? User { get; set; }
 
     [Required, StringLength(100)]
     public string PatientName { get; set; } = "";
+
+    [StringLength(10)]
+    public string? PatientBarangayHealthId { get; set; }
 
     [Required, StringLength(15)]
     public string ContactNo { get; set; } = "";
@@ -39,6 +42,7 @@ public class Appointment
     public AppointmentStatus Status { get; set; } = AppointmentStatus.Pending;
 
     public int? ApprovedBy { get; set; }
+
     [ForeignKey(nameof(ApprovedBy))]
     public Admin? ApprovedByAdmin { get; set; }
 

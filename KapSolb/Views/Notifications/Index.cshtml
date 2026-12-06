@@ -1,4 +1,5 @@
 ﻿@model KapSolb.ViewModels.NotificationsPageViewModel
+
 @{
     ViewData["Title"] = "Notifications";
     Layout = "_UserLayout";
@@ -8,13 +9,23 @@
 
     var tabs = new[]
     {
-        (Label: $"All({Model.TotalCount})", Type: (string?)null, Css: "nt-tab--yellow"),
-        (Label: "Appointments", Type: (string?)"Appointment", Css: "nt-tab--pink"),
-        (Label: "Health Advisories", Type: (string?)"Advisory", Css: "nt-tab--coral"),
-        (Label: "Trivia And Reminders", Type: (string?)"Trivia", Css: "nt-tab--orange")
+        (Label: $"All({Model.TotalCount})",
+            Type: (string?)null,
+            Css: "nt-tab--yellow"),
+
+        (Label: "Appointments",
+            Type: (string?)"Appointment",
+            Css: "nt-tab--pink"),
+
+        (Label: "Health Advisories",
+            Type: (string?)"Advisory",
+            Css: "nt-tab--coral"),
+
+        (Label: "Trivia And Reminders",
+            Type: (string?)"Trivia",
+            Css: "nt-tab--orange")
     };
 
-    // Figma icon + card color per type
     (string Icon, string Css) Look(string type) => type switch
     {
         "Appointment" => ("calendar.png", "nt-card--pink"),
@@ -26,101 +37,469 @@
 }
 
 @section Styles {
-    <link rel="stylesheet" href="~/css/user-notifications.css" asp-append-version="true" />
+    <link rel="stylesheet"
+          href="~/css/user-notifications.css"
+          asp-append-version="true" />
 }
 
 <div class="nt-page">
+
     @Html.AntiForgeryToken()
 
+    <!-- Header -->
     <div class="nt-head">
+
         <h1 class="nt-title">Notifications</h1>
+
         @if (Model.UnreadCount > 0)
         {
-            <form asp-controller="Notifications" asp-action="MarkAllRead" method="post">
-                <input type="hidden" name="type" value="@selected" />
-                <button type="submit" class="nt-markall">Mark all as read</button>
+            <form asp-controller="Notifications"
+                  asp-action="MarkAllRead"
+                  method="post"
+                  id="ntMarkAllForm">
+
+                <input type="hidden"
+                       name="type"
+                       value="@selected" />
+
+                <button type="submit" class="nt-markall">
+                    Mark all as read
+                </button>
+
             </form>
         }
+
     </div>
 
     @if (TempData["Success"] is string ok)
     {
-        <div class="nt-alert" role="status">@ok</div>
+        <div class="nt-alert" role="status">
+            @ok
+        </div>
     }
 
+    <!-- Notification filters -->
     <nav class="nt-tabs" aria-label="Filter notifications">
+
         @foreach (var t in tabs)
         {
             bool isActive = t.Type == selected;
+
             <a class="nt-tab @t.Css @(isActive ? "is-active" : "")"
-               asp-controller="Notifications" asp-action="Index" asp-route-type="@t.Type"
-               aria-current="@(isActive ? "page" : null)">@t.Label</a>
+               asp-controller="Notifications"
+               asp-action="Index"
+               asp-route-type="@t.Type"
+               aria-current="@(isActive ? "page" : null)">
+                @t.Label
+            </a>
         }
+
     </nav>
 
+    <!-- Notification cards -->
     @if (Model.Items.Count == 0)
     {
-        <p class="nt-empty">No notifications here yet.</p>
+        <p class="nt-empty">
+            No notifications here yet.
+        </p>
     }
     else
     {
         <ul class="nt-list">
+
             @foreach (var n in Model.Items)
             {
                 var look = Look(n.Type);
+
                 <li>
+
                     <button type="button"
                             class="nt-card @look.Css @(n.IsRead ? "is-read" : "")"
-                            data-id="@n.Id" data-read="@(n.IsRead ? "1" : "0")"
-                            aria-expanded="false">
-                        <img class="nt-icon" src="~/images/notifications/@look.Icon" alt="" />
+                            data-id="@n.Id"
+                            data-read="@(n.IsRead ? "1" : "0")"
+                            data-details-url="@Url.Action("OpenDetails", "Notifications", new { id = n.Id })"
+                            data-bs-toggle="modal"
+                            data-bs-target="#ntDetailsModal"
+                            aria-haspopup="dialog">
+
+                        <img class="nt-icon"
+                             src="~/images/notifications/@look.Icon"
+                             alt="" />
 
                         <span class="nt-body">
+
                             <span class="nt-top">
-                                <span class="nt-card-title">@n.Title</span>
+
+                                <span class="nt-card-title">
+                                    @n.Title
+                                </span>
+
                                 <span class="nt-time">
+
                                     @n.TimeAgo
+
                                     @if (!n.IsRead)
                                     {
-                                        <span class="nt-dot" aria-hidden="true"></span>
-                                        <span class="visually-hidden">(unread)</span>
+                                        <span class="nt-dot"
+                                              aria-hidden="true">
+                                        </span>
+
+                                        <span class="visually-hidden nt-unread-label">
+                                            (unread)
+                                        </span>
                                     }
+
                                 </span>
+
                             </span>
-                            <span class="nt-msg">@n.Message</span>
+
+                            <span class="nt-msg">
+                                @n.Message
+                            </span>
+
                         </span>
+
                     </button>
+
                 </li>
             }
+
         </ul>
     }
+
+</div>
+
+<!-- ========================================== -->
+<!-- NOTIFICATION DETAILS MODAL -->
+<!-- ========================================== -->
+
+<div class="modal fade nt-detail-modal"
+     id="ntDetailsModal"
+     tabindex="-1"
+     aria-labelledby="ntDetailsTitle"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <h2 class="modal-title" id="ntDetailsTitle">
+                    Notification Details
+                </h2>
+
+                <button type="button"
+                        class="nt-modal-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Close">
+                    &times;
+                </button>
+
+            </div>
+
+            <div class="modal-body nt-detail-body"
+                 id="ntDetailsBody"
+                 aria-live="polite">
+
+                <p>Loading notification details...</p>
+
+            </div>
+
+        </div>
+
+    </div>
+
 </div>
 
 @section Scripts {
+
     <script>
-        // Click a card: expand / collapse it, and mark it as read (once)
         (function () {
-            var tokenEl = document.querySelector('input[name="__RequestVerificationToken"]');
-            var token = tokenEl ? tokenEl.value : "";
 
-            document.querySelectorAll(".nt-card").forEach(function (card) {
-                card.addEventListener("click", function () {
-                    var open = card.getAttribute("aria-expanded") === "true";
-                    card.setAttribute("aria-expanded", open ? "false" : "true");
-                    card.classList.toggle("is-open", !open);
+            const modalEl = document.getElementById(
+                "ntDetailsModal"
+            );
 
-                    if (card.dataset.read === "0") {
-                        card.dataset.read = "1";
-                        card.classList.add("is-read");
-                        var dot = card.querySelector(".nt-dot");
-                        if (dot) dot.remove();
+            if (modalEl) {
+                document.body.appendChild(modalEl);
+            }
 
-                        var body = new URLSearchParams();
-                        body.append("__RequestVerificationToken", token);
-                        fetch("/Notifications/MarkRead/" + card.dataset.id, { method: "POST", body: body });
+            let activeRequest = 0;
+
+                    // Create a safely displayed detail row.
+                    /**
+                     * @@param { string } label
+                     * @@param { string } value
+                    */
+            function detailRow(label, value) {
+
+                const row = document.createElement("p");
+
+                const strong = document.createElement("strong");
+
+                strong.textContent = label + ": ";
+
+                row.appendChild(strong);
+
+                row.appendChild(
+                    document.createTextNode(value)
+                );
+
+                return row;
+            }
+
+            document.querySelectorAll(".nt-card")
+                .forEach(function (card) {
+
+                    if (!(card instanceof HTMLButtonElement)) {
+                        return;
                     }
+
+                    card.addEventListener(
+                        "click",
+                        async function () {
+
+                            const detailsTitle =
+                                document.getElementById(
+                                    "ntDetailsTitle"
+                                );
+
+                            const detailsBody =
+                                document.getElementById(
+                                    "ntDetailsBody"
+                                );
+
+                            if (!detailsTitle || !detailsBody) {
+                                return;
+                            }
+
+                            const requestId = ++activeRequest;
+
+                            detailsTitle.textContent =
+                                "Notification Details";
+
+                            detailsBody.textContent =
+                                "Loading notification details...";
+
+                            const tokenEl = document.querySelector(
+                                '.nt-page input[name="__RequestVerificationToken"]'
+                            );
+
+                            const url = card.dataset.detailsUrl;
+
+                            if (!url ||
+                                !(tokenEl instanceof HTMLInputElement)) {
+
+                                detailsBody.textContent =
+                                    "Notification details are unavailable.";
+
+                                return;
+                            }
+
+                            const body = new URLSearchParams();
+
+                            body.append(
+                                "__RequestVerificationToken",
+                                tokenEl.value
+                            );
+
+                            try {
+
+                                const response = await fetch(url, {
+                                    method: "POST",
+
+                                    headers: {
+                                        "X-Requested-With":
+                                            "XMLHttpRequest",
+
+                                        "Accept":
+                                            "application/json"
+                                    },
+
+                                    body: body
+                                });
+
+                                if (!response.ok ||
+                                    response.redirected) {
+
+                                    throw new Error(
+                                        "Unable to load notification."
+                                    );
+                                }
+
+                                const data = await response.json();
+
+                                // Update the card after successfully
+                                // marking the notification as read.
+                                card.dataset.read = "1";
+
+                                card.classList.add("is-read");
+
+                                const dot =
+                                    card.querySelector(".nt-dot");
+
+                                if (dot) {
+                                    dot.remove();
+                                }
+
+                                const unreadLabel =
+                                    card.querySelector(
+                                        ".nt-unread-label"
+                                    );
+
+                                if (unreadLabel) {
+                                    unreadLabel.remove();
+                                }
+
+                                // Hide Mark All as Read when nothing
+                                // remains unread.
+                                if (data.unreadCount === 0) {
+
+                                    const markAllForm =
+                                        document.getElementById(
+                                            "ntMarkAllForm"
+                                        );
+
+                                    if (markAllForm) {
+                                        markAllForm.hidden = true;
+                                    }
+                                }
+
+                                // Ignore an older response if another
+                                // notification has been opened.
+                                if (requestId !== activeRequest) {
+                                    return;
+                                }
+
+                                detailsTitle.textContent =
+                                    data.title || "Notification Details";
+
+                                detailsBody.textContent = "";
+
+                                detailsBody.appendChild(
+                                    detailRow(
+                                        "Type",
+                                        data.category || "Notification"
+                                    )
+                                );
+
+                                const message =
+                                    document.createElement("p");
+
+                                message.className =
+                                    "nt-detail-message";
+
+                                message.textContent =
+                                    data.message || "";
+
+                                detailsBody.appendChild(message);
+
+                                if (data.schedule) {
+                                    detailsBody.appendChild(
+                                        detailRow(
+                                            "Schedule",
+                                            data.schedule
+                                        )
+                                    );
+                                }
+
+                                if (data.location) {
+                                    detailsBody.appendChild(
+                                        detailRow(
+                                            "Location",
+                                            data.location
+                                        )
+                                    );
+                                }
+
+                                if (data.posted) {
+                                    detailsBody.appendChild(
+                                        detailRow(
+                                            "Posted",
+                                            data.posted
+                                        )
+                                    );
+                                }
+
+                                // Load actual appointment or
+                                // assistance request information.
+                                if (data.relatedUrl) {
+
+                                    const related =
+                                        document.createElement("div");
+
+                                    related.className =
+                                        "nt-detail-related";
+
+                                    const heading =
+                                        document.createElement("h3");
+
+                                    heading.className =
+                                        "nt-detail-related-title";
+
+                                    heading.textContent =
+                                        data.category === "Appointment"
+                                            ? "Current Appointment Details"
+                                            : "Current Request Details";
+
+                                    related.appendChild(heading);
+
+                                    const relatedBody =
+                                        document.createElement("div");
+
+                                    relatedBody.textContent =
+                                        "Loading related details...";
+
+                                    related.appendChild(relatedBody);
+
+                                    detailsBody.appendChild(related);
+
+                                    try {
+
+                                        const relatedResponse =
+                                            await fetch(data.relatedUrl, {
+                                                headers: {
+                                                    "X-Requested-With":
+                                                        "XMLHttpRequest"
+                                                }
+                                            });
+
+                                        if (!relatedResponse.ok ||
+                                            relatedResponse.redirected) {
+
+                                            throw new Error(
+                                                "Details unavailable."
+                                            );
+                                        }
+
+                                        const html =
+                                            await relatedResponse.text();
+
+                                        if (requestId === activeRequest) {
+
+                                            relatedBody.innerHTML = html;
+                                        }
+
+                                    } catch (error) {
+
+                                        relatedBody.textContent =
+                                            "The related record is unavailable. Please check My Appointments.";
+                                    }
+                                }
+
+                            } catch (error) {
+
+                                if (requestId === activeRequest) {
+
+                                    detailsBody.textContent =
+                                        "Unable to load notification details. Please try again.";
+                                }
+                            }
+                        }
+                    );
                 });
-            });
+
         })();
     </script>
 }
