@@ -1,7 +1,9 @@
-﻿@{
+﻿@inject KapSolb.Services.Interfaces.IClinicInfoService ClinicInfo
+@{
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
     var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
     var isHome = currentController == "Home" && currentAction == "Index";
+    var footerContact = await ClinicInfo.GetFooterAsync();
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -65,11 +67,7 @@
 
             <div>
                 <h4>Barangay Health Center</h4>
-                <ul>
-                    <li>Mon – Sat: 8:00 AM – 5:00 PM</li>
-                    <li class="footer-hotline">Emergency Hotline: (02) 8765-4321</li>
-                    <li class="footer-hotline">0912-345-6789</li>
-                </ul>
+                <partial name="~/Views/Shared/Partials/_FooterContact.cshtml" model="footerContact" />
             </div>
 
             <div>

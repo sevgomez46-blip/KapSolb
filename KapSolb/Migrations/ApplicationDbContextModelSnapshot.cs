@@ -385,8 +385,20 @@ namespace KapSolb.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("ContactNumber")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
                     b.Property<int>("DefaultAppointmentDuration")
                         .HasColumnType("int");
+
+                    b.Property<string>("EmergencyNumber")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("OperatingHours")
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
 
                     b.Property<bool>("RequireStaffConfirmation")
                         .HasColumnType("bit");
