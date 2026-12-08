@@ -190,4 +190,14 @@
     });
 
     nextBtn.addEventListener("click", function () {
-        if (index
+        if (index < questions.length - 1) {
+            index++;
+            showQuestion();
+        } else {
+            finishGame();
+        }
+    });
+
+    // ----- start the game -----
+    showQuestion();
+})();

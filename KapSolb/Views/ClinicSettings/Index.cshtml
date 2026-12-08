@@ -34,6 +34,18 @@
             <input asp-for="ContactEmail" class="field" />
             <span asp-validation-for="ContactEmail" class="error"></span>
 
+            <label asp-for="ContactNumber">Official contact number</label>
+            <input asp-for="ContactNumber" class="field" placeholder="e.g., (02) 8765-4321" />
+            <span asp-validation-for="ContactNumber" class="error"></span>
+
+            <label asp-for="EmergencyNumber">Emergency hotline</label>
+            <input asp-for="EmergencyNumber" class="field" placeholder="e.g., 0912-345-6789" />
+            <span asp-validation-for="EmergencyNumber" class="error"></span>
+
+            <label asp-for="OperatingHours">Operating hours</label>
+            <input asp-for="OperatingHours" class="field" placeholder="e.g., Mon – Sat: 8:00 AM – 5:00 PM" />
+            <span asp-validation-for="OperatingHours" class="error"></span>
+
             <label asp-for="Address">Address</label>
             <textarea asp-for="Address" class="field" rows="3"></textarea>
             <span asp-validation-for="Address" class="error"></span>

@@ -40,6 +40,7 @@ builder.Services.AddScoped<IDoctorService, DoctorService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<IAnnouncementService, AnnouncementService>();
 builder.Services.AddScoped<IStatisticsService, StatisticsService>();   // admin-dashboard branch: remove the // once it's merged
+builder.Services.AddScoped<IClinicInfoService, ClinicInfoService>();   // landing footer: reads the saved clinic contact info
 
 var app = builder.Build();
 

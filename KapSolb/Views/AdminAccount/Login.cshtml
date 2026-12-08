@@ -25,7 +25,7 @@
     <span asp-validation-for="Username"></span>
 
     <label asp-for="Password" class="ua-label">Password</label>
-    <input asp-for="Password" class="ua-input" placeholder="Password" />
+    <input asp-for="Password" type="password" class="ua-input" placeholder="Password" />
     <span asp-validation-for="Password"></span>
 
     <button type="submit" class="ua-btn ua-btn-yellow">Log In</button>
@@ -38,4 +38,5 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <partial name="~/Views/Shared/Partials/_PasswordToggle.cshtml" />
 }

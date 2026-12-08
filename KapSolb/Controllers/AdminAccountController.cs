@@ -1,6 +1,8 @@
 ﻿using System.Security.Claims;
 using KapSolb.Data;
 using KapSolb.Models;
+using KapSolb.Models.Enums;
+using KapSolb.ViewModels;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -12,11 +14,17 @@ namespace KapSolb.Controllers
     public class AdminAccountController : Controller
     {
         private const string Scheme = KapSolb.Services.AuthenticationService.AdminCookie;
-        private readonly ApplicationDbContext _context;
+        private const string AdminType = KapSolb.Services.AuthenticationService.AdminType;
 
-        public AdminAccountController(ApplicationDbContext context)
+        private readonly ApplicationDbContext _context;
+        private readonly KapSolb.Services.Interfaces.IAuthenticationService _authService;
+
+        public AdminAccountController(
+            ApplicationDbContext context,
+            KapSolb.Services.Interfaces.IAuthenticationService authService)
         {
             _context = context;
+            _authService = authService;
         }
 
         // ---------- LOGIN (GET) ----------
@@ -42,7 +50,7 @@ namespace KapSolb.Controllers
             var password = Request.Form["Password"].ToString();
 
             var admin = await _context.Admins
-                .FirstOrDefaultAsync(a => a.Email == login || a.IdNumber.ToString() == login);
+                .FirstOrDefaultAsync(a => a.Email == login || a.IdNumber == login);
 
             if (admin == null || password == "" ||
                 new PasswordHasher<Admin>().VerifyHashedPassword(admin, admin.PasswordHash, password)
@@ -71,6 +79,127 @@ namespace KapSolb.Controllers
             }
 
             return RedirectToAction("Dashboard", "Admin");
+        }
+
+        // ---------- REGISTER (GET) ----------
+        [HttpGet]
+        [AllowAnonymous]
+        public IActionResult Register()
+        {
+            return View(new AdminRegisterViewModel());
+        }
+
+        // ---------- REGISTER (POST) ----------
+        [HttpPost]
+        [AllowAnonymous]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Register(AdminRegisterViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            var admin = new Admin
+            {
+                IdNumber = model.IdNumber.Trim(),
+                FirstName = model.FirstName.Trim(),
+                MiddleName = string.IsNullOrWhiteSpace(model.MiddleName) ? null : model.MiddleName.Trim(),
+                LastName = model.LastName.Trim(),
+                Email = model.Email.Trim(),
+                ContactNo = model.ContactNo.Trim(),
+                Role = AdminRole.Staff
+            };
+
+            // Checks for a duplicate email or ID number, hashes the password, and saves
+            var (success, error) = await _authService.RegisterAdminAsync(admin, model.Password);
+            if (!success)
+            {
+                ModelState.AddModelError(string.Empty, error);
+                return View(model);
+            }
+
+            TempData["Success"] = "Account created! You can log in now.";
+            return RedirectToAction(nameof(Login));
+        }
+
+        // ---------- FORGOT PASSWORD (GET) ----------
+        [HttpGet]
+        [AllowAnonymous]
+        public IActionResult ForgotPassword()
+        {
+            return View(new AdminForgotPasswordViewModel());
+        }
+
+        // ---------- FORGOT PASSWORD (POST) ----------
+        [HttpPost]
+        [AllowAnonymous]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ForgotPassword(AdminForgotPasswordViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            var id = model.IdNumber.Trim();
+            var contact = model.ContactNo.Trim();
+
+            // The ID number and the contact number must belong to the same admin
+            var admin = await _context.Admins
+                .FirstOrDefaultAsync(a => a.IdNumber == id && a.ContactNo == contact);
+
+            if (admin == null)
+            {
+                ModelState.AddModelError(string.Empty,
+                    "We couldn't find an admin account with that ID number and contact number.");
+                return View(model);
+            }
+
+            // Saves a 6-digit code (valid for 15 minutes) and "emails" it
+            await _authService.SendResetCodeAsync(admin.Email, AdminType);
+
+            TempData["Success"] = "A verification code was sent to your email.";
+            return RedirectToAction(nameof(ResetPassword), new { email = admin.Email });
+        }
+
+        // ---------- RESET PASSWORD (GET) ----------
+        [HttpGet]
+        [AllowAnonymous]
+        public IActionResult ResetPassword(string? email = null)
+        {
+            if (string.IsNullOrWhiteSpace(email))
+            {
+                return RedirectToAction(nameof(ForgotPassword));
+            }
+
+            return View(new AdminResetPasswordViewModel { Email = email });
+        }
+
+        // ---------- RESET PASSWORD (POST) ----------
+        [HttpPost]
+        [AllowAnonymous]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ResetPassword(AdminResetPasswordViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            // Checks the code, saves the new hashed password, and marks the code as used
+            var ok = await _authService.ResetPasswordAsync(
+                model.Email.Trim(), AdminType, model.Code.Trim(), model.NewPassword);
+
+            if (!ok)
+            {
+                ModelState.AddModelError(string.Empty,
+                    "That code is wrong or has expired. Go back and ask for a new one.");
+                return View(model);
+            }
+
+            TempData["Success"] = "Password updated! You can log in now.";
+            return RedirectToAction(nameof(Login));
         }
 
         // ---------- LOGOUT (link or form) ----------

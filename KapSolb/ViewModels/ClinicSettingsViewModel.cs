@@ -9,10 +9,13 @@
 
     public class ClinicSettingsViewModel
     {
-        // Clinic details
+        // Clinic details (saved in the database)
         public string ClinicName { get; set; } = "";
         public string ContactEmail { get; set; } = "";
         public string Address { get; set; } = "";
+        public string OperatingHours { get; set; } = "";
+        public string ContactNumber { get; set; } = "";
+        public string EmergencyNumber { get; set; } = "";
 
         // Notifications & access
         public bool SendReminders { get; set; }
@@ -21,9 +24,7 @@
         public int DefaultDuration { get; set; } = 30;
         public string DefaultRole { get; set; } = "Administrator";
 
-        // Health Trivia & Admin Access
-        public List<string> TriviaTopics { get; set; } = new();
-        public string SelectedTriviaTopic { get; set; } = "";
+        // Admin Access
         public List<SettingsStaffItem> AdminStaff { get; set; } = new();
 
         // Notifications, Alerts & Maintenance
