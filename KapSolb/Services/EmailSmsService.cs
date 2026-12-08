@@ -1,10 +1,12 @@
-﻿using System.Net;
-using System.Net.Mail;
-using KapSolb.Services.Interfaces;
+﻿using KapSolb.Services.Interfaces;
+using MailKit;
+using MailKit.Net.Smtp;
+using MailKit.Security;
+using MimeKit;
 
 namespace KapSolb.Services;
 
-// Sends email through SMTP if an "Email" section is set up (User Secrets or appsettings.json).
+// Sends email through SMTP (MailKit) if an "Email" section is set up (User Secrets).
 // If not, the message is written to the Output window so you can still test.
 // Verification is by EMAIL only. SMS is only simulated (for the announcement checkbox).
 public class EmailSmsService : IEmailSmsService
@@ -38,15 +40,23 @@ public class EmailSmsService : IEmailSmsService
 
         try
         {
-            using var client = new SmtpClient(host, port);
-            client.EnableSsl = true;
-            client.DeliveryMethod = SmtpDeliveryMethod.Network;
-            client.UseDefaultCredentials = false;              // must be set BEFORE Credentials
-            client.Credentials = new NetworkCredential(username, password);
-            client.Timeout = 20000;                            // 20 seconds
+            var message = new MimeMessage();
+            message.From.Add(new MailboxAddress("KapSolb", from));
+            message.To.Add(MailboxAddress.Parse(toEmail));
+            message.Subject = subject;
+            message.Body = new TextPart("plain") { Text = body };
 
-            using var message = new MailMessage(from, toEmail, subject, body);
-            await client.SendMailAsync(message);
+            using var client = new SmtpClient();
+            client.Timeout = 20000; // 20 seconds
+
+            var security = port == 465
+                ? SecureSocketOptions.SslOnConnect
+                : SecureSocketOptions.StartTls;
+
+            await client.ConnectAsync(host, port, security);
+            await client.AuthenticateAsync(username, password);
+            await client.SendAsync(message);
+            await client.DisconnectAsync(true);
 
             _logger.LogInformation("EMAIL sent To: {To} | {Subject}", toEmail, subject);
         }

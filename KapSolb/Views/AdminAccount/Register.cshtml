@@ -29,8 +29,9 @@
     <input asp-for="IdNumber" class="ua-input" placeholder="e.g., 87654321" maxlength="8" inputmode="numeric" />
     <span asp-validation-for="IdNumber"></span>
 
-    <label asp-for="Email" class="ua-label">E-mail</label>
-    <input asp-for="Email" class="ua-input" placeholder="e.g., juandelacruz@gmail.com" />
+    <label asp-for="Email" class="ua-label">Gmail</label>
+    <input asp-for="Email" type="email" class="ua-input" placeholder="e.g., juandelacruz@gmail.com"
+           autocapitalize="off" autocomplete="email" spellcheck="false" />
     <span asp-validation-for="Email"></span>
 
     <label asp-for="ContactNo" class="ua-label">Contact number</label>

@@ -20,8 +20,9 @@
     <input asp-for="IdNumber" class="ua-input" placeholder="8 digit ID number" maxlength="8" inputmode="numeric" />
     <span asp-validation-for="IdNumber"></span>
 
-    <label asp-for="Username" class="ua-label">E-mail or Number</label>
-    <input asp-for="Username" class="ua-input" placeholder="E-mail or Number" />
+    <label asp-for="Username" class="ua-label">E-mail</label>
+    <input asp-for="Username" type="email" class="ua-input" placeholder="e.g., juandelacruz@gmail.com"
+           autocapitalize="off" autocomplete="email" spellcheck="false" />
     <span asp-validation-for="Username"></span>
 
     <label asp-for="Password" class="ua-label">Password</label>

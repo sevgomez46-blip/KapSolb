@@ -43,22 +43,31 @@ namespace KapSolb.Controllers
         [ActionName("Login")]
         public async Task<IActionResult> LoginPost(string? returnUrl = null)
         {
-            // Accepts either an email or an ID number field from the form
-            var login = new[] { "Email", "IdNumber", "IDNumber", "LoginId", "Username" }
-                .Select(key => Request.Form[key].ToString().Trim())
-                .FirstOrDefault(value => value != "") ?? "";
+            // The form sends ID number, e-mail (in the "Username" box) and password
+            var idNumber = Request.Form["IdNumber"].ToString().Trim();
+            var email = Request.Form["Username"].ToString().Trim().ToLower();
             var password = Request.Form["Password"].ToString();
 
-            var admin = await _context.Admins
-                .FirstOrDefaultAsync(a => a.Email == login || a.IdNumber == login);
+            // Keeps what the user typed if the page has to be shown again
+            var form = new AdminLoginViewModel { IdNumber = idNumber, Username = email };
+            ViewData["ReturnUrl"] = returnUrl;
 
-            if (admin == null || password == "" ||
+            if (idNumber == "" || email == "" || password == "")
+            {
+                ModelState.AddModelError(string.Empty, "Enter your ID number, e-mail and password.");
+                return View("Login", form);
+            }
+
+            // The ID number and the e-mail must belong to the same admin
+            var admin = await _context.Admins
+                .FirstOrDefaultAsync(a => a.IdNumber == idNumber && a.Email.ToLower() == email);
+
+            if (admin == null ||
                 new PasswordHasher<Admin>().VerifyHashedPassword(admin, admin.PasswordHash, password)
                     == PasswordVerificationResult.Failed)
             {
-                ModelState.AddModelError(string.Empty, "Invalid login or password.");
-                ViewData["ReturnUrl"] = returnUrl;
-                return View("Login");
+                ModelState.AddModelError(string.Empty, "Invalid ID number, e-mail or password.");
+                return View("Login", form);
             }
 
             var claims = new List<Claim>
@@ -143,20 +152,20 @@ namespace KapSolb.Controllers
             }
 
             var id = model.IdNumber.Trim();
-            var contact = model.ContactNo.Trim();
+            var email = model.Email.Trim().ToLower();
 
-            // The ID number and the contact number must belong to the same admin
+            // The ID number and the e-mail must belong to the same admin
             var admin = await _context.Admins
-                .FirstOrDefaultAsync(a => a.IdNumber == id && a.ContactNo == contact);
+                .FirstOrDefaultAsync(a => a.IdNumber == id && a.Email.ToLower() == email);
 
             if (admin == null)
             {
                 ModelState.AddModelError(string.Empty,
-                    "We couldn't find an admin account with that ID number and contact number.");
+                    "We couldn't find an admin account with that ID number and e-mail.");
                 return View(model);
             }
 
-            // Saves a 6-digit code (valid for 15 minutes) and "emails" it
+            // Saves a 6-digit code (valid for 15 minutes) and emails it to the saved address
             await _authService.SendResetCodeAsync(admin.Email, AdminType);
 
             TempData["Success"] = "A verification code was sent to your email.";

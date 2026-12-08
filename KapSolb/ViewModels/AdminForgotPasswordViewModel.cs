@@ -9,9 +9,10 @@ namespace KapSolb.ViewModels
         [Display(Name = "ID Number")]
         public string IdNumber { get; set; } = "";
 
-        [Required(ErrorMessage = "Enter your contact number.")]
-        [RegularExpression(@"^09\d{9}$", ErrorMessage = "Use the format 09123456789.")]
-        [Display(Name = "Contact Number")]
-        public string ContactNo { get; set; } = "";
+        [Required(ErrorMessage = "Enter your e-mail.")]
+        [EmailAddress(ErrorMessage = "Enter a valid e-mail.")]
+        [StringLength(100)]
+        [Display(Name = "E-mail")]
+        public string Email { get; set; } = "";
     }
 }
