@@ -194,6 +194,76 @@
     <partial name="_ValidationScriptsPartial" />
     <script>
         (function () {
+            // ----- date box + time list (keep hours the same as the controller) -----
+            const OPEN = 8 * 60;      // 8:00 AM
+            const LAST = 16 * 60;     // 4:00 PM
+            const STEP = 30;          // minutes between slots
+
+            const pad = n => String(n).padStart(2, '0');
+            const dayText = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+
+            function buildPicker(original) {
+                const date = document.createElement('input');
+                date.type = 'date';
+                date.className = 'ap-input';
+                date.required = true;
+                date.min = dayText(new Date());
+
+                const time = document.createElement('select');
+                time.className = 'ap-input';
+                time.required = true;
+
+                original.required = false;
+                original.style.display = 'none';
+                original.after(date, time);
+
+                function fillTimes(wanted) {
+                    const now = new Date();
+                    const isToday = date.value === dayText(now);
+                    const nowMinutes = now.getHours() * 60 + now.getMinutes();
+
+                    time.innerHTML = '';
+                    time.add(new Option('Choose a time', ''));
+
+                    for (let m = OPEN; m <= LAST; m += STEP) {
+                        if (isToday && m <= nowMinutes) continue;
+                        const h = Math.floor(m / 60);
+                        const label = (h % 12 || 12) + ':' + pad(m % 60) + (h < 12 ? ' AM' : ' PM');
+                        time.add(new Option(label, pad(h) + ':' + pad(m % 60)));
+                    }
+
+                    if (time.options.length === 1) time.options[0].text = 'No more slots today';
+                    if ([...time.options].some(o => o.value === wanted)) time.value = wanted;
+                }
+
+                function save() {
+                    original.value = date.value && time.value ? date.value + 'T' + time.value : '';
+                }
+
+                date.addEventListener('change', function () {
+                    if (date.value && date.value < date.min) date.value = '';
+                    fillTimes(time.value);
+                    save();
+                });
+                time.addEventListener('change', save);
+
+                // copy the current value of the hidden box into the date box and time list
+                function load() {
+                    const value = original.value || '';
+                    const day = value.slice(0, 10);
+                    date.value = day >= date.min ? day : '';
+                    fillTimes(date.value ? value.slice(11, 16) : '');
+                    save();
+                }
+
+                load();
+                return load;
+            }
+
+            buildPicker(document.getElementById('NewAppointment_ScheduledAt'));
+            const loadReschedule = buildPicker(document.getElementById('aprDate'));
+
+            // ----- pop-ups -----
             const detailsEl = document.getElementById('apDetailsModal');
             const detailsModal = new bootstrap.Modal(detailsEl);
             const rescheduleModal = new bootstrap.Modal(document.getElementById('apRescheduleModal'));
@@ -219,6 +289,7 @@
                 document.getElementById('aprId').value = card.dataset.id;
                 document.getElementById('aprPatient').textContent = card.dataset.patient;
                 document.getElementById('aprDate').value = card.dataset.start;
+                loadReschedule();
 
                 if (detailsEl.classList.contains('show')) {
                     detailsEl.addEventListener('hidden.bs.modal', function () { rescheduleModal.show(); }, { once: true });

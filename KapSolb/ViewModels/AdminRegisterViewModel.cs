@@ -17,8 +17,12 @@ namespace KapSolb.ViewModels
         [RegularExpression(@"^\d{8}$", ErrorMessage = "ID number must be 8 digits.")]
         public string IdNumber { get; set; } = "";
 
-        [Required(ErrorMessage = "Enter your e-mail.")]
-        [EmailAddress(ErrorMessage = "Enter a valid e-mail."), StringLength(100)]
+        // Gmail rules: 6-30 characters before @gmail.com, only letters, numbers and dots,
+        // no dot at the start or end, and no two dots in a row.
+        [Required(ErrorMessage = "Enter your Gmail address.")]
+        [StringLength(100)]
+        [RegularExpression(@"^(?=[a-zA-Z0-9.]{6,30}@)[a-zA-Z0-9]+(\.[a-zA-Z0-9]+)*@gmail\.com$",
+            ErrorMessage = "Use a valid Gmail address, e.g., juandelacruz@gmail.com.")]
         public string Email { get; set; } = "";
 
         [Required(ErrorMessage = "Enter your contact number.")]

@@ -143,20 +143,20 @@ namespace KapSolb.Controllers
             }
 
             var id = model.IdNumber.Trim();
-            var contact = model.ContactNo.Trim();
+            var email = model.Email.Trim().ToLower();
 
-            // The ID number and the contact number must belong to the same admin
+            // The ID number and the e-mail must belong to the same admin
             var admin = await _context.Admins
-                .FirstOrDefaultAsync(a => a.IdNumber == id && a.ContactNo == contact);
+                .FirstOrDefaultAsync(a => a.IdNumber == id && a.Email.ToLower() == email);
 
             if (admin == null)
             {
                 ModelState.AddModelError(string.Empty,
-                    "We couldn't find an admin account with that ID number and contact number.");
+                    "We couldn't find an admin account with that ID number and e-mail.");
                 return View(model);
             }
 
-            // Saves a 6-digit code (valid for 15 minutes) and "emails" it
+            // Saves a 6-digit code (valid for 15 minutes) and emails it to the saved address
             await _authService.SendResetCodeAsync(admin.Email, AdminType);
 
             TempData["Success"] = "A verification code was sent to your email.";

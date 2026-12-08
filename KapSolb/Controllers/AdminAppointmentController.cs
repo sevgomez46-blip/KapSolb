@@ -9,6 +9,11 @@ namespace KapSolb.Controllers
     [Authorize(AuthenticationSchemes = "AdminCookie")]   // <-- your admin scheme name
     public class AdminAppointmentController : Controller
     {
+        // Booking hours (4:00 PM is the last slot). Keep the same values in the view.
+        private static readonly TimeSpan OpeningTime = new TimeSpan(8, 0, 0);
+        private static readonly TimeSpan LastSlot = new TimeSpan(16, 0, 0);
+        private const string HoursMessage = "Pick a time from 8:00 AM to 4:00 PM.";
+
         private readonly IAdminAppointmentService _service;
 
         public AdminAppointmentController(IAdminAppointmentService service)
@@ -48,6 +53,11 @@ namespace KapSolb.Controllers
                 TempData["Error"] = "Pick a future date and time.";
                 return RedirectToAction(nameof(Index));
             }
+            if (!IsWithinHours(model.NewSchedule.Value))
+            {
+                TempData["Error"] = HoursMessage;
+                return RedirectToAction(nameof(Index));
+            }
 
             var ok = await _service.RescheduleAsync(model.Id, model.NewSchedule.Value, CurrentAdminId);
             SetMessage(ok, "Appointment rescheduled.", "This appointment can't be rescheduled.");
@@ -80,6 +90,10 @@ namespace KapSolb.Controllers
             {
                 ModelState.AddModelError("NewAppointment.ScheduledAt", "Pick a future date and time.");
             }
+            else if (model.ScheduledAt != null && !IsWithinHours(model.ScheduledAt.Value))
+            {
+                ModelState.AddModelError("NewAppointment.ScheduledAt", HoursMessage);
+            }
 
             if (ModelState.IsValid)
             {
@@ -96,6 +110,11 @@ namespace KapSolb.Controllers
             vm.NewAppointment = model;
             ViewData["ShowNewModal"] = true;
             return View("Index", vm);
+        }
+
+        private static bool IsWithinHours(DateTime value)
+        {
+            return value.TimeOfDay >= OpeningTime && value.TimeOfDay <= LastSlot;
         }
 
         private void SetMessage(bool ok, string success, string error)
