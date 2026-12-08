@@ -166,6 +166,10 @@ namespace KapSolb.Migrations
                         .HasMaxLength(300)
                         .HasColumnType("nvarchar(300)");
 
+                    b.Property<string>("PatientBarangayHealthId")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
                     b.Property<string>("PatientName")
                         .IsRequired()
                         .HasMaxLength(100)

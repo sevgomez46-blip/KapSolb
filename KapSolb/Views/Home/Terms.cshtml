@@ -1,0 +1,243 @@
+﻿@{
+    ViewData["Title"] = "Terms of Agreement";
+    Layout = null;
+
+    var sourcePage = Context.Request.Query["from"].ToString();
+
+    var backUrl = (sourcePage switch
+    {
+        "register" => Url.Action("Register", "Account"),
+        "choose" => Url.Action("Choose", "Account"),
+        _ => Url.Action("Index", "Home")
+    }) ?? "/";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0" />
+
+    <title>Terms of Agreement - KapSolb</title>
+
+    <link rel="stylesheet"
+          href="~/css/privacy.css"
+          asp-append-version="true" />
+</head>
+
+<body class="pp-body pp-terms">
+
+    <header class="pp-header">
+
+        <img src="~/images/landing/logo.png"
+             class="pp-logo"
+             alt="KapSolb!" />
+
+        <h1 class="pp-title">Terms of Agreement</h1>
+
+        <a href="@backUrl"
+           class="pp-back"
+           id="legalBack">
+            BACK
+        </a>
+
+    </header>
+
+    <main class="pp-main">
+
+        <p class="pp-effective">
+            <strong>Effective Date:</strong> November 2026
+        </p>
+
+        <p>
+            Welcome to KapSolb! By creating an account,
+            logging in, or using any feature of the KapSolb!
+            Barangay Healthcare Web Application, you agree
+            to comply with and be bound by these Terms
+            of Agreement.
+        </p>
+
+        <!-- SECTION 1 -->
+
+        <section class="pp-section">
+
+            <h2>1. Purpose of the Platform</h2>
+
+            <p>
+                KapSolb! is a digital service portal
+                designed to help barangay residents book
+                health center appointments, request
+                available maintenance medicines, track
+                basic wellness metrics, and receive
+                official barangay health advisories.
+            </p>
+
+        </section>
+
+        <!-- SECTION 2 -->
+
+        <section class="pp-section">
+
+            <h2>
+                2. Account Registration &amp;
+                Resident Responsibilities
+            </h2>
+
+            <ul>
+                <li>
+                    <strong>Accurate Information:</strong>
+                    You agree to provide truthful, current,
+                    and complete details during
+                    registration—including your full name,
+                    Purok/residential address, birthdate,
+                    contact details, and emergency contact.
+                </li>
+
+                <li>
+                    <strong>Account Security:</strong>
+                    You are responsible for keeping your
+                    password confidential and for all
+                    activities performed under your
+                    Barangay Health ID. Notify the
+                    Barangay Health Center immediately
+                    if you suspect unauthorized access
+                    to your account.
+                </li>
+
+                <li>
+                    <strong>One Resident Account:</strong>
+                    Each resident should maintain only
+                    one personal account unless assisting
+                    a registered minor or dependent
+                    household member.
+                </li>
+            </ul>
+
+        </section>
+
+        <!-- SECTION 3 -->
+
+        <section class="pp-section">
+
+            <h2>3. Medical &amp; Wellness Disclaimer</h2>
+
+            <ul>
+                <li>
+                    <strong>Not for Medical Emergencies:</strong>
+                    KapSolb! is for scheduled outpatient
+                    services and routine barangay health
+                    support only. Do not use this platform
+                    for life-threatening emergencies.
+                    In an emergency, call <strong>911</strong>
+                    or proceed immediately to the nearest
+                    hospital emergency room.
+                </li>
+
+                <li>
+                    <strong>Informational Tools Only:</strong>
+                    The BMI Calculator, Calorie Intake
+                    Tracker, and BarangayCare Trivia
+                    features are provided for general
+                    wellness awareness and health education.
+                    They do not constitute a medical
+                    diagnosis, prescription, or substitute
+                    for professional consultation with
+                    a licensed physician.
+                </li>
+            </ul>
+
+        </section>
+
+        <!-- SECTION 4 -->
+
+        <section class="pp-section">
+
+            <h2>
+                4. Appointments &amp;
+                Medicine Assistance Rules
+            </h2>
+
+            <ul>
+                <li>
+                    <strong>Appointment Attendance:</strong>
+                    Please arrive at the Barangay Health
+                    Center at least 15 minutes before your
+                    scheduled check-up, vaccination,
+                    maternal care, or disease screening
+                    slot. If you cannot attend, cancel
+                    or update your booking ahead of time
+                    so the slot can be offered to another
+                    resident.
+                </li>
+
+                <li>
+                    <strong>
+                        Medicine Pickup &amp; Verification:
+                    </strong>
+                    Medicine assistance requests are
+                    subject to barangay pharmacy stock
+                    availability and verification by
+                    authorized health staff. When claiming
+                    approved medicines, present your
+                    Request Reference Number / Pickup
+                    Slip and valid identification at
+                    the health center counter.
+                </li>
+            </ul>
+
+        </section>
+
+        <!-- SECTION 5 -->
+
+        <section class="pp-section">
+
+            <h2>5. Acceptable Use</h2>
+
+            <p>You agree not to misuse KapSolb! by:</p>
+
+            <ul>
+                <li>
+                    Submitting false appointment
+                    bookings, duplicate medicine
+                    requests, or inaccurate medical
+                    records.
+                </li>
+
+                <li>
+                    Attempting to access restricted
+                    admin portals, bypass authentication,
+                    or disrupt the platform's database
+                    and services.
+                </li>
+            </ul>
+
+        </section>
+
+        <!-- SECTION 6 -->
+
+        <section class="pp-section">
+
+            <h2>6. System Availability &amp; Changes</h2>
+
+            <p>
+                The Barangay Health Center may update
+                platform features, clinic schedules,
+                or these Terms of Agreement at any
+                time to improve public health service
+                delivery. Continued use of KapSolb!
+                after updates constitutes acceptance
+                of the revised terms.
+            </p>
+
+        </section>
+
+    </main>
+
+    <script src="~/js/legal-back.js"
+            asp-append-version="true">
+    </script>
+
+</body>
+</html>

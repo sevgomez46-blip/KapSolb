@@ -1,0 +1,227 @@
+﻿/* ================== PRIVACY POLICY ================== */
+
+:root {
+    --pp-gray: #D4D4D4;
+    --pp-pink: #FBEAEC;
+    --pp-black: #111111;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+.pp-body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--pp-gray);
+    color: var(--pp-black);
+    font-family: 'Comic Sans MS', 'Comic Neue', cursive;
+}
+
+/* ================== HEADER ================== */
+
+.pp-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 15px;
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 20px 3.5%;
+}
+
+.pp-logo {
+    display: block;
+    width: 100%;
+    max-width: 350px;
+    height: auto;
+    object-fit: contain;
+}
+
+.pp-title {
+    margin: 0;
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+}
+
+.pp-back {
+    justify-self: end;
+    align-self: start;
+    padding: 4px 24px;
+    background: var(--pp-pink);
+    border: 1.5px solid var(--pp-black);
+    border-radius: 999px;
+    color: var(--pp-black);
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+    transition: background .2s ease;
+}
+
+    .pp-back:hover {
+        background: #F7C6D3;
+    }
+
+    .pp-back:focus-visible {
+        outline: 3px solid #723611;
+        outline-offset: 3px;
+    }
+
+/* ================== MAIN CONTENT ================== */
+
+.pp-main {
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 20px 4.5% 50px;
+    font-size: clamp(1.05rem, 1.65vw, 1.5rem);
+    line-height: 1.5;
+    letter-spacing: normal;
+    word-spacing: normal;
+}
+
+    .pp-main p {
+        margin: 0 0 12px;
+        text-align: left;
+        overflow-wrap: break-word;
+    }
+
+    .pp-main .pp-effective {
+        margin-bottom: 30px;
+    }
+
+    .pp-main strong {
+        font-weight: 700;
+    }
+
+/* ================== NUMBERED SECTIONS ================== */
+
+.pp-section {
+    margin-top: 30px;
+}
+
+    .pp-section h2 {
+        margin: 0 0 4px;
+        font-size: 1.05em;
+        font-weight: 700;
+        line-height: 1.4;
+    }
+
+    .pp-section p {
+        margin: 0 0 5px;
+    }
+
+    .pp-section ul {
+        margin: 4px 0 0;
+        padding-left: 1.5em;
+    }
+
+    .pp-section li {
+        margin: 3px 0;
+        padding-left: 2px;
+        line-height: 1.5;
+        text-align: left;
+        overflow-wrap: break-word;
+    }
+
+/* ================== SMALLER WINDOWS ================== */
+
+@media (max-width: 1000px) {
+
+    .pp-header {
+        padding: 20px 4%;
+    }
+
+    .pp-logo {
+        max-width: 240px;
+    }
+
+    .pp-title {
+        font-size: 2.5rem;
+    }
+
+    .pp-main {
+        padding: 20px 5% 40px;
+        font-size: 1.15rem;
+        line-height: 1.6;
+    }
+}
+
+/* ================== MOBILE ================== */
+
+@media (max-width: 600px) {
+
+    .pp-header {
+        grid-template-columns: 1fr auto;
+        gap: 20px;
+        padding: 15px 5%;
+    }
+
+    .pp-logo {
+        grid-column: 1;
+        grid-row: 1;
+        max-width: 185px;
+    }
+
+    .pp-back {
+        grid-column: 2;
+        grid-row: 1;
+        padding: 5px 16px;
+        font-size: .9rem;
+    }
+
+    .pp-title {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        font-size: 2.2rem;
+        margin: 10px 0;
+    }
+
+    .pp-main {
+        padding: 15px 6% 35px;
+        font-size: 1.05rem;
+        line-height: 1.6;
+    }
+
+    .pp-section {
+        margin-top: 24px;
+    }
+
+        .pp-section h2 {
+            font-size: 1.15rem;
+        }
+
+        .pp-section li {
+            margin-bottom: 8px;
+        }
+}
+
+/* ================== TERMS OF AGREEMENT ================== */
+
+.pp-body.pp-terms {
+    background: #FFFFFF;
+}
+
+.pp-terms .pp-title {
+    font-size: clamp(1.8rem, 3.2vw, 3.2rem);
+}
+
+@media (max-width: 1000px) {
+
+    .pp-terms .pp-title {
+        font-size: 2.1rem;
+    }
+}
+
+@media (max-width: 600px) {
+
+    .pp-terms .pp-title {
+        font-size: 2rem;
+        line-height: 1.25;
+    }
+}

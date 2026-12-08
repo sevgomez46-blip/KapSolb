@@ -16,8 +16,12 @@ namespace KapSolb.ViewModels
         [StringLength(300)]
         public string? Notes { get; set; }
 
-        // Shown read-only; always filled from the logged-in resident
+        [Required(ErrorMessage = "Please enter the patient's name.")]
+        [StringLength(100)]
         public string? PatientName { get; set; }
+
+        [Required(ErrorMessage = "Please enter the patient's Barangay Health ID.")]
+        [StringLength(10)]
         public string? BarangayHealthId { get; set; }
     }
 }

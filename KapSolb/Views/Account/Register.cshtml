@@ -1,61 +1,309 @@
 ﻿@model KapSolb.ViewModels.RegisterViewModel
+
 @{
     ViewData["Title"] = "Sign Up";
     Layout = "_UserAuthLayout";
+
     ViewData["AuthHeading"] = "JOIN US!";
-    ViewData["AuthText"] = "Create your resident account to access KapSolb Barangay Healthcare Services.";
+
+    ViewData["AuthText"] =
+        "Create your resident account to access KapSolb Barangay Healthcare Services.";
+
     ViewData["BackUrl"] = Url.Action("Login", "Account");
 }
 
-<img class="ua-logo-sm" src="~/images/user-auth/kapsolb-logo-big.png" alt="KapSolb!" />
-<span class="ua-pill">No account yet? Let's get you signed up!</span>
+<img class="ua-logo-sm"
+     src="~/images/user-auth/kapsolb-logo-big.png"
+     alt="KapSolb!" />
 
-<form class="ua-form ua-form-compact" asp-action="Register" method="post">
-    <div asp-validation-summary="ModelOnly" class="ua-error"></div>
+<span class="ua-pill">
+    No account yet? Let's get you signed up!
+</span>
 
-    <label asp-for="FirstName" class="ua-label">First Name</label>
-    <input asp-for="FirstName" class="ua-input" placeholder="e.g., Juan" />
+<form class="ua-form ua-form-compact"
+      asp-action="Register"
+      method="post">
+
+    <div asp-validation-summary="ModelOnly"
+         class="ua-error">
+    </div>
+
+    <!-- First Name -->
+
+    <label asp-for="FirstName" class="ua-label">
+        First Name
+    </label>
+
+    <input asp-for="FirstName"
+           class="ua-input"
+           placeholder="e.g., Juan" />
+
     <span asp-validation-for="FirstName"></span>
 
-    <label asp-for="MiddleName" class="ua-label">Middle Name</label>
-    <input asp-for="MiddleName" class="ua-input" placeholder="Optional" />
+    <!-- Middle Name -->
+
+    <label asp-for="MiddleName" class="ua-label">
+        Middle Name
+    </label>
+
+    <input asp-for="MiddleName"
+           class="ua-input"
+           placeholder="Optional" />
+
     <span asp-validation-for="MiddleName"></span>
 
-    <label asp-for="LastName" class="ua-label">Last Name</label>
-    <input asp-for="LastName" class="ua-input" placeholder="e.g., Dela Cruz" />
+    <!-- Last Name -->
+
+    <label asp-for="LastName" class="ua-label">
+        Last Name
+    </label>
+
+    <input asp-for="LastName"
+           class="ua-input"
+           placeholder="e.g., Dela Cruz" />
+
     <span asp-validation-for="LastName"></span>
 
-    <label asp-for="Address" class="ua-label">Address</label>
-    <input asp-for="Address" class="ua-input" placeholder="e.g., Purok 3, Sampaloc, Manila" />
+    <!-- Address -->
+
+    <label asp-for="Address" class="ua-label">
+        Address
+    </label>
+
+    <input asp-for="Address"
+           class="ua-input"
+           placeholder="e.g., Purok 3, Sampaloc, Manila" />
+
     <span asp-validation-for="Address"></span>
 
-    <label asp-for="BarangayHealthId" class="ua-label">Barangay Health ID Number</label>
-    <input asp-for="BarangayHealthId" class="ua-input" placeholder="e.g., 01-1234" />
+    <!-- Barangay Health ID -->
+
+    <label asp-for="BarangayHealthId" class="ua-label">
+        Barangay Health ID Number
+    </label>
+
+    <input asp-for="BarangayHealthId"
+           class="ua-input"
+           placeholder="e.g., 01-1234" />
+
     <span asp-validation-for="BarangayHealthId"></span>
 
-    <label asp-for="Email" class="ua-label">E-mail</label>
-    <input asp-for="Email" class="ua-input" placeholder="e.g., juandelacruz@gmail.com" />
+    <!-- Email -->
+
+    <label asp-for="Email" class="ua-label">
+        E-mail
+    </label>
+
+    <input asp-for="Email"
+           class="ua-input"
+           placeholder="e.g., juandelacruz@gmail.com" />
+
     <span asp-validation-for="Email"></span>
 
-    <label asp-for="ContactNo" class="ua-label">Contact number</label>
-    <input asp-for="ContactNo" class="ua-input" placeholder="e.g., 09123456789" />
+    <!-- Contact Number -->
+
+    <label asp-for="ContactNo" class="ua-label">
+        Contact number
+    </label>
+
+    <input asp-for="ContactNo"
+           class="ua-input"
+           placeholder="e.g., 09123456789" />
+
     <span asp-validation-for="ContactNo"></span>
 
-    <label asp-for="Password" class="ua-label">Password</label>
-    <input asp-for="Password" class="ua-input" placeholder="Password" />
+    <!-- Password -->
+
+    <label asp-for="Password" class="ua-label">
+        Password
+    </label>
+
+    <div class="ua-password-field">
+
+        <input asp-for="Password"
+               type="password"
+               class="ua-input"
+               placeholder="Password"
+               autocomplete="new-password" />
+
+        <button type="button"
+                class="ua-password-toggle"
+                aria-controls="Password"
+                aria-label="Show password"
+                title="Show password">
+
+            <svg viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2"
+                 stroke-linecap="round"
+                 stroke-linejoin="round"
+                 aria-hidden="true">
+
+                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
+
+                <circle cx="12" cy="12" r="3" />
+
+                <path class="ua-eye-slash"
+                      d="M3 3L21 21" />
+
+            </svg>
+
+        </button>
+
+    </div>
+
     <span asp-validation-for="Password"></span>
 
-    <label asp-for="ConfirmPassword" class="ua-label">Confirm Password</label>
-    <input asp-for="ConfirmPassword" class="ua-input" placeholder="Re-enter password" />
+    <!-- Confirm Password -->
+
+    <label asp-for="ConfirmPassword" class="ua-label">
+        Confirm Password
+    </label>
+
+    <div class="ua-password-field">
+
+        <input asp-for="ConfirmPassword"
+               type="password"
+               class="ua-input"
+               placeholder="Re-enter password"
+               autocomplete="new-password" />
+
+        <button type="button"
+                class="ua-password-toggle"
+                aria-controls="ConfirmPassword"
+                aria-label="Show confirm password"
+                title="Show confirm password">
+
+            <svg viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2"
+                 stroke-linecap="round"
+                 stroke-linejoin="round"
+                 aria-hidden="true">
+
+                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
+
+                <circle cx="12" cy="12" r="3" />
+
+                <path class="ua-eye-slash"
+                      d="M3 3L21 21" />
+
+            </svg>
+
+        </button>
+
+    </div>
+
     <span asp-validation-for="ConfirmPassword"></span>
 
-    <button type="submit" class="ua-btn ua-btn-red">Create Account</button>
+    <!-- Privacy Policy and Terms of Agreement -->
+
+    <p class="ua-legal">
+
+        Before creating an account, please review our
+
+        <a asp-controller="Home"
+           asp-action="Privacy"
+           asp-route-from="register"
+           asp-route-newTab="1"
+           target="_blank"
+           rel="noopener noreferrer">
+            Privacy Policy
+        </a>
+
+        and
+
+        <a asp-controller="Home"
+           asp-action="Terms"
+           asp-route-from="register"
+           asp-route-newTab="1"
+           target="_blank"
+           rel="noopener noreferrer">
+            Terms of Agreement
+        </a>.
+
+    </p>
+
+    <!-- Create Account -->
+
+    <button type="submit"
+            class="ua-btn ua-btn-red">
+        Create Account
+    </button>
 
     <div class="ua-links">
-        Already have an account? <a class="ua-link" asp-action="Login">Log In</a>
+
+        Already have an account?
+
+        <a class="ua-link"
+           asp-action="Login">
+            Log In
+        </a>
+
     </div>
+
 </form>
 
 @section Scripts {
+
     <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        (function () {
+
+            document.querySelectorAll(".ua-password-toggle")
+                .forEach(function (button) {
+
+                    if (!(button instanceof HTMLButtonElement)) {
+                        return;
+                    }
+
+                    button.addEventListener("click", function () {
+
+                        const inputId =
+                            button.getAttribute("aria-controls");
+
+                        if (!inputId) return;
+
+                        const input =
+                            document.getElementById(inputId);
+
+                        if (!(input instanceof HTMLInputElement)) {
+                            return;
+                        }
+
+                        const show =
+                            input.type === "password";
+
+                        input.type = show
+                            ? "text"
+                            : "password";
+
+                        button.classList.toggle(
+                            "is-visible", show
+                        );
+
+                        const fieldName =
+                            inputId === "ConfirmPassword"
+                                ? "confirm password"
+                                : "password";
+
+                        const label = show
+                            ? "Hide " + fieldName
+                            : "Show " + fieldName;
+
+                        button.setAttribute(
+                            "aria-label", label
+                        );
+
+                        button.title = label;
+
+                    });
+
+                });
+
+        })();
+    </script>
 }

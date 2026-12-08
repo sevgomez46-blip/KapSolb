@@ -397,3 +397,116 @@ textarea.pf-input {
         align-self: center;
     }
 }
+
+/* ================== PASSWORD VISIBILITY ================== */
+
+.ua-password-field {
+    position: relative;
+    width: 100%;
+    margin-bottom: 20px;
+}
+
+    .ua-password-field .ua-input {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+        margin-bottom: 0;
+        padding-right: 58px;
+    }
+
+.ua-password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 14px;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--ua-brown);
+    cursor: pointer;
+    padding: 6px;
+}
+
+    .ua-password-toggle svg {
+        width: 24px;
+        height: 24px;
+        flex-shrink: 0;
+    }
+
+    .ua-password-toggle:hover {
+        background: #FFF3F5;
+    }
+
+    .ua-password-toggle:focus-visible {
+        outline: 2px solid var(--ua-brown);
+        outline-offset: 2px;
+    }
+
+/* Crossed-out eye appears when password is visible. */
+
+.ua-eye-slash {
+    display: none;
+}
+
+.ua-password-toggle.is-visible .ua-eye-slash {
+    display: block;
+}
+
+/* Compact Sign Up fields */
+
+.ua-form-compact .ua-password-field {
+    margin-bottom: 8px;
+}
+
+    .ua-form-compact .ua-password-field .ua-input {
+        padding-right: 48px;
+        margin-bottom: 0;
+    }
+
+.ua-form-compact .ua-password-toggle {
+    right: 10px;
+    width: 28px;
+    height: 28px;
+    padding: 4px;
+}
+
+    .ua-form-compact .ua-password-toggle svg {
+        width: 20px;
+        height: 20px;
+    }
+
+/* Avoid duplicate native password reveal buttons in Edge. */
+
+.ua-password-field input::-ms-reveal {
+    display: none;
+}
+
+/* ================== REGISTRATION LEGAL LINKS ================== */
+
+.ua-legal {
+    margin: 14px 0;
+    color: var(--ua-brown);
+    font-size: .95rem;
+    line-height: 1.5;
+    text-align: center;
+}
+
+    .ua-legal a {
+        color: var(--ua-brown);
+        font-weight: 700;
+        text-decoration: underline;
+    }
+
+        .ua-legal a:hover {
+            color: var(--ua-red);
+        }
+
+        .ua-legal a:focus-visible {
+            outline: 2px solid var(--ua-yellow);
+            outline-offset: 3px;
+        }

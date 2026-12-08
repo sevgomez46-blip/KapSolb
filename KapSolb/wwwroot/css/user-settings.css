@@ -306,3 +306,62 @@
         width: 40%;
     }
 }
+
+/* ================== PASSWORD VISIBILITY ================== */
+
+.st-password-field {
+    position: relative;
+    width: 100%;
+}
+
+    .st-password-field .st-input {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+        padding-right: 48px;
+    }
+
+.st-password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 10px;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 5px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--u-brown);
+    cursor: pointer;
+}
+
+    .st-password-toggle svg {
+        width: 22px;
+        height: 22px;
+        flex-shrink: 0;
+    }
+
+    .st-password-toggle:hover {
+        background: rgba(255, 255, 255, 0.4);
+    }
+
+    .st-password-toggle:focus-visible {
+        outline: 2px solid var(--u-brown);
+        outline-offset: 2px;
+    }
+
+.st-eye-slash {
+    display: none;
+}
+
+.st-password-toggle.is-visible .st-eye-slash {
+    display: block;
+}
+
+.st-password-field input::-ms-reveal {
+    display: none;
+}
