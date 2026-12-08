@@ -90,6 +90,12 @@ namespace KapSolb.Services
 
             appt.Status = AppointmentStatus.Confirmed;
             appt.ApprovedBy = adminId;
+
+            AddNotification(appt.UserId, NotificationType.Appointment,
+                "Appointment confirmed",
+                $"Your appointment {appt.Code} on {appt.AppointmentDate:MMM d, yyyy} ({appt.TimeSlot}) has been confirmed.",
+                appt.AppointmentId);
+
             await _context.SaveChangesAsync();
             return true;
         }
@@ -104,6 +110,12 @@ namespace KapSolb.Services
             appt.TimeSlot = SlotFor(newSchedule);
             appt.Status = AppointmentStatus.Rescheduled;
             appt.ApprovedBy = adminId;
+
+            AddNotification(appt.UserId, NotificationType.Appointment,
+                "Appointment rescheduled",
+                $"Your appointment {appt.Code} was moved to {appt.AppointmentDate:MMM d, yyyy} ({appt.TimeSlot}).",
+                appt.AppointmentId);
+
             await _context.SaveChangesAsync();
             return true;
         }
@@ -112,8 +124,15 @@ namespace KapSolb.Services
         {
             var appt = await _context.Appointments.FindAsync(id);
             if (appt == null || appt.Status == AppointmentStatus.Completed) return false;
+            if (appt.Status == AppointmentStatus.Cancelled) return false;
 
             appt.Status = AppointmentStatus.Cancelled;
+
+            AddNotification(appt.UserId, NotificationType.Appointment,
+                "Appointment cancelled",
+                $"Your appointment {appt.Code} on {appt.AppointmentDate:MMM d, yyyy} was cancelled by the health center.",
+                appt.AppointmentId);
+
             await _context.SaveChangesAsync();
             return true;
         }
@@ -164,7 +183,14 @@ namespace KapSolb.Services
             };
 
             _context.Appointments.Add(appt);
+            await _context.SaveChangesAsync();   // saved first so the appointment has its ID
+
+            AddNotification(appt.UserId, NotificationType.Appointment,
+                "Appointment confirmed",
+                $"The health center booked appointment {appt.Code} for you on {appt.AppointmentDate:MMM d, yyyy} ({appt.TimeSlot}).",
+                appt.AppointmentId);
             await _context.SaveChangesAsync();
+
             return (true, $"Appointment {appt.Code} created.");
         }
 
@@ -325,16 +351,10 @@ namespace KapSolb.Services
             if (cleanReason.Length > 150) cleanReason = cleanReason.Substring(0, 150);
             var extra = cleanReason == "" ? "" : $" Reason: {cleanReason}";
 
-            _context.Notifications.Add(new Notification
-            {
-                UserId = req.UserId,
-                Type = NotificationType.Medicine,
-                Title = "Request rejected",
-                Message = $"Your request {req.Code} was rejected.{extra}",
-                ReferenceId = req.RequestId,
-                IsRead = false,
-                CreatedAt = DateTime.Now
-            });
+            AddNotification(req.UserId, NotificationType.Medicine,
+                "Request rejected",
+                $"Your request {req.Code} was rejected.{extra}",
+                req.RequestId);
 
             await _context.SaveChangesAsync();
             return (true, $"{req.Code} rejected. The resident was notified.");
@@ -347,6 +367,12 @@ namespace KapSolb.Services
 
             req.Status = RequestStatus.ReadyForPickup;
             req.HandledBy = adminId;
+
+            AddNotification(req.UserId, NotificationType.Medicine,
+                "Request ready for pickup",
+                $"Your request {req.Code} is ready. Show your pickup slip at the health center.",
+                req.RequestId);
+
             await _context.SaveChangesAsync();
             return true;
         }
@@ -385,6 +411,12 @@ namespace KapSolb.Services
 
             req.Status = RequestStatus.Claimed;
             req.HandledBy = adminId;
+
+            AddNotification(req.UserId, NotificationType.Medicine,
+                "Request claimed",
+                $"Your request {req.Code} was marked as claimed. Thank you!",
+                req.RequestId);
+
             await _context.SaveChangesAsync();
 
             return items.Count == 0
@@ -393,6 +425,21 @@ namespace KapSolb.Services
         }
 
         // ===================== HELPERS =====================
+
+        // Adds a new notification for a resident. The caller saves it together with its own change.
+        private void AddNotification(int userId, NotificationType type, string title, string message, int referenceId)
+        {
+            _context.Notifications.Add(new Notification
+            {
+                UserId = userId,
+                Type = type,
+                Title = title,
+                Message = message,
+                ReferenceId = referenceId,
+                IsRead = false,
+                CreatedAt = DateTime.Now
+            });
+        }
 
         private static bool IsOpen(RequestStatus status) =>
             status == RequestStatus.Pending || status == RequestStatus.ReadyForPickup;
