@@ -1,4 +1,5 @@
-﻿using KapSolb.Models;
+﻿
+using KapSolb.Models;
 using KapSolb.Models.Enums;
 using KapSolb.ViewModels;
 using Microsoft.AspNetCore.Mvc;
@@ -6,7 +7,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace KapSolb.Controllers
 {
-    // Calorie part of HealthTrackerController (same controller, second file)
     public partial class HealthTrackerController
     {
         // GET /HealthTracker/Calories
@@ -16,87 +16,136 @@ namespace KapSolb.Controllers
             return View();
         }
 
-        // POST /HealthTracker/Calories   (JSON in, JSON out)
+        // POST /HealthTracker/Calories
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Calories([FromBody] CalorieInputViewModel input)
+        public async Task<IActionResult> Calories(
+            [FromBody] CalorieInputViewModel input)
         {
-            if (input == null)
+            if (input == null || !ModelState.IsValid)
             {
-                return BadRequest(new { error = "Please fill in the form." });
+                return BadRequest(new
+                {
+                    error = "Please fill in the form correctly."
+                });
             }
 
-            string unit = input.Unit == "Imperial" ? "Imperial" : "Metric";
+            string unit = input.Unit == "Imperial"
+                ? "Imperial"
+                : "Metric";
 
-            if (input.Sex != "Male" && input.Sex != "Female")
+            // Validate gender
+            if (input.Sex != "Male" &&
+                input.Sex != "Female")
             {
-                return BadRequest(new { error = "Please choose a gender." });
+                return BadRequest(new
+                {
+                    error = "Please choose a gender."
+                });
             }
 
+            // Validate age
             if (input.Age < 15 || input.Age > 100)
             {
-                return BadRequest(new { error = "Age must be 15 to 100." });
+                return BadRequest(new
+                {
+                    error = "Age must be 15 to 100."
+                });
             }
 
-            string? error = CheckRange(input.Height, input.Weight, unit);
+            // Validate height and current weight
+            string? error = CheckRange(
+                input.Height,
+                input.Weight,
+                unit
+            );
+
             if (error != null)
             {
-                return BadRequest(new { error = error });
+                return BadRequest(new
+                {
+                    error = error
+                });
             }
 
-            if (CheckRange(input.Height, input.TargetWeight, unit) != null)
+            // Validate target weight
+            if (CheckRange(
+                input.Height,
+                input.TargetWeight,
+                unit) != null)
             {
-                return BadRequest(new { error = "Please enter a realistic goal weight." });
+                return BadRequest(new
+                {
+                    error = "Please enter a valid goal weight."
+                });
             }
 
-            bool activityOk = Enum.TryParse<ActivityLevel>(input.ActivityLevel, out var activity)
-                && Enum.IsDefined(typeof(ActivityLevel), activity);
+            // Validate activity level
+            bool activityOk =
+                Enum.TryParse<ActivityLevel>(
+                    input.ActivityLevel,
+                    out var activity
+                )
+                && Enum.IsDefined(
+                    typeof(ActivityLevel),
+                    activity
+                );
+
             if (!activityOk)
             {
-                return BadRequest(new { error = "Please choose an activity level." });
+                return BadRequest(new
+                {
+                    error = "Please choose an activity level."
+                });
             }
+
+            // Detect maintenance, weight loss or gain
+            string goal = GoalText(
+                input.Weight,
+                input.TargetWeight
+            );
+
+            bool maintaining = goal == "Maintain";
 
             decimal[] allowed = unit == "Imperial"
                 ? new[] { 0.5m, 1m, 1.5m, 2m }
                 : new[] { 0.25m, 0.5m, 0.75m, 1m };
-            if (!allowed.Contains(input.ChangePerWeek))
+
+            // Frequency is required only for weight change
+            if (!maintaining &&
+                !allowed.Contains(input.ChangePerWeek))
             {
-                return BadRequest(new { error = "Please choose how fast you want to reach your goal." });
+                return BadRequest(new
+                {
+                    error = "Please choose how fast you want to reach your goal."
+                });
             }
 
-            decimal bmr = CalculateBmr(input.Height, input.Weight, input.Age, input.Sex, unit);
-            int dailyBurn = (int)Math.Round(bmr * ActivityFactor(activity));
+            decimal changePerWeek = maintaining
+                ? 0m
+                : input.ChangePerWeek;
 
-            // Calories per day for the chosen weekly change
-            decimal caloriesPerUnit = unit == "Imperial" ? 3500m : 7700m;
-            int adjust = (int)Math.Round(input.ChangePerWeek * caloriesPerUnit / 7m);
+            // Perform BMI and calorie assessment
+            var result = BuildCalorieAssessment(
+                input.Age,
+                input.Sex,
+                input.Height,
+                input.Weight,
+                input.TargetWeight,
+                unit,
+                activity,
+                changePerWeek
+            );
 
-            string goal = GoalText(input.Weight, input.TargetWeight);
-            int weeks = 0;
-
-            if (goal == "Maintain")
+            // Do not save blocked plans
+            if (!result.PlanAllowed)
             {
-                adjust = 0;
-            }
-            else
-            {
-                decimal diff = Math.Abs(input.TargetWeight - input.Weight);
-                weeks = (int)Math.Ceiling(diff / input.ChangePerWeek);
-                if (goal == "Lose") adjust = -adjust;
-            }
-
-            int foodGoal = dailyBurn + adjust;
-
-            // Safety floor
-            int minimum = input.Sex == "Male" ? 1500 : 1200;
-            string? note = null;
-            if (foodGoal < minimum)
-            {
-                foodGoal = minimum;
-                note = $"Raised to the safe minimum of {minimum} cal/day. Please consult the health center before eating less.";
+                return UnprocessableEntity(result);
             }
 
+            // Save calorie result
             var record = new CalorieRecord();
+
             record.UserId = CurrentUserId;
             record.Age = input.Age;
             record.Sex = input.Sex;
@@ -105,19 +154,33 @@ namespace KapSolb.Controllers
             record.TargetWeight = input.TargetWeight;
             record.Unit = unit;
             record.ActivityLevel = activity;
-            record.ChangePerWeek = input.ChangePerWeek;
-            record.DailyBurn = dailyBurn;
-            record.DailyFoodGoal = foodGoal;
-            record.WeeksToGoal = weeks;
+
+            record.ChangePerWeek =
+                result.ChangePerWeek!.Value;
+
+            record.DailyBurn =
+                result.DailyBurn!.Value;
+
+            record.DailyFoodGoal =
+                result.DailyFoodGoal!.Value;
+
+            record.WeeksToGoal =
+                result.WeeksToGoal!.Value;
+
             record.RecordedAt = DateTime.Now;
 
             _db.CalorieRecords.Add(record);
+
             await _db.SaveChangesAsync();
 
-            return Json(ToCalorieResult(record, note));
+            result.Date = record.RecordedAt.ToString(
+                "MMM d, yyyy"
+            );
+
+            return Json(result);
         }
 
-        // GET /HealthTracker/CaloriesLatest   (last saved result, or null)
+        // GET /HealthTracker/CaloriesLatest
         [HttpGet]
         public async Task<IActionResult> CaloriesLatest()
         {
@@ -133,53 +196,405 @@ namespace KapSolb.Controllers
                 return Json(null);
             }
 
-            return Json(ToCalorieResult(latest, null));
+            // Reassess saved results
+            var result = BuildCalorieAssessment(
+                latest.Age,
+                latest.Sex,
+                latest.Height,
+                latest.Weight,
+                latest.TargetWeight,
+                latest.Unit,
+                latest.ActivityLevel,
+                latest.ChangePerWeek
+            );
+
+            result.Date = latest.RecordedAt.ToString(
+                "MMM d, yyyy"
+            );
+
+            if (!result.PlanAllowed)
+            {
+                return UnprocessableEntity(result);
+            }
+
+            return Json(result);
         }
 
-        // ---------- calorie helpers ----------
+        // ==========================================
+        // BMI AND CALORIE ASSESSMENT
+        // ==========================================
 
-        // Mifflin-St Jeor formula (uses kg and cm)
-        private static decimal CalculateBmr(decimal height, decimal weight, int age, string sex, string unit)
+        private static CalorieResultViewModel BuildCalorieAssessment(
+            int age,
+            string sex,
+            decimal height,
+            decimal weight,
+            decimal targetWeight,
+            string unit,
+            ActivityLevel activity,
+            decimal changePerWeek)
         {
-            decimal kg = unit == "Imperial" ? weight * 0.453592m : weight;
-            decimal cm = unit == "Imperial" ? height * 2.54m : height;
+            string goal = GoalText(weight, targetWeight);
 
-            decimal bmr = 10m * kg + 6.25m * cm - 5m * age;
-            return sex == "Male" ? bmr + 5m : bmr - 161m;
+            bool maintaining = goal == "Maintain";
+
+            var result = new CalorieResultViewModel
+            {
+                Goal = goal,
+
+                CurrentWeight = weight,
+
+                TargetWeight = targetWeight,
+
+                WeightUnit = unit == "Imperial"
+                    ? "lbs"
+                    : "kg",
+
+                ChangeUnit = unit == "Imperial"
+                    ? "lbs"
+                    : "kg",
+
+                PlanAllowed = false
+            };
+
+            // Validate measurements
+            if (CheckRange(height, weight, unit) != null ||
+                CheckRange(height, targetWeight, unit) != null)
+            {
+                return BlockCaloriePlan(
+                    result,
+                    "The height or weight information is invalid."
+                );
+            }
+
+            // Adult assessment only
+            if (age < 20)
+            {
+                return BlockCaloriePlan(
+                    result,
+                    "This calculator uses adult BMI and calorie assessment. " +
+                    "Users below 20 years old should consult the barangay " +
+                    "health center for age-appropriate nutrition guidance."
+                );
+            }
+
+            if (age > 100 ||
+                (sex != "Male" && sex != "Female"))
+            {
+                return BlockCaloriePlan(
+                    result,
+                    "The age or gender information is invalid."
+                );
+            }
+
+            if (!Enum.IsDefined(
+                typeof(ActivityLevel),
+                activity))
+            {
+                return BlockCaloriePlan(
+                    result,
+                    "The activity level is invalid."
+                );
+            }
+
+            // ==========================================
+            // CALCULATE CURRENT AND TARGET BMI
+            // ==========================================
+
+            decimal currentBmi = CalculateBmi(
+                height,
+                weight,
+                unit
+            );
+
+            decimal targetBmi = CalculateBmi(
+                height,
+                targetWeight,
+                unit
+            );
+
+            result.CurrentBmi = currentBmi;
+
+            result.CurrentBmiStatus =
+                BmiStatus(currentBmi);
+
+            result.TargetBmi = targetBmi;
+
+            result.TargetBmiStatus =
+                BmiStatus(targetBmi);
+
+            // ==========================================
+            // UPDATED BMI WARNING RULES
+            // Based on TARGET BMI
+            // ==========================================
+
+            string? note = null;
+
+            // RED WARNING: UNDERWEIGHT TARGET
+            if (targetBmi < 18.5m)
+            {
+                return BlockCaloriePlan(
+                    result,
+                    "Your target BMI falls within the underweight " +
+                    "category. This weight goal requires professional " +
+                    "assessment. Please consult your barangay " +
+                    "health center."
+                );
+            }
+
+            // RED WARNING: SEVERE OBESITY TARGET
+            // Based on existing KapSolb classification
+            if (targetBmi >= 35m)
+            {
+                return BlockCaloriePlan(
+                    result,
+                    "Your target BMI falls within KapSolb's highest " +
+                    "BMI risk category. Please consult your barangay " +
+                    "health center for an appropriate weight goal."
+                );
+            }
+
+            // YELLOW WARNING: OBESITY TARGET
+            // Allow calculation if other safeguards pass
+            if (targetBmi >= 30m)
+            {
+                note =
+                    "Your target BMI falls within the obesity " +
+                    "category. The calculated result is an estimate, " +
+                    "not a medical recommendation. Please consult " +
+                    "your barangay health center before pursuing " +
+                    "this weight goal.";
+            }
+
+            // YELLOW WARNING: PRE-OBESITY TARGET
+            // Allow calculation if other safeguards pass
+            else if (targetBmi >= 25m)
+            {
+                note =
+                    "Your target BMI falls within the pre-obesity " +
+                    "category. Consider seeking guidance from " +
+                    "your barangay health center about an " +
+                    "appropriate weight goal.";
+            }
+
+            // NORMAL TARGET BMI
+            // No BMI-based warning.
+            // Current BMI alone does not block calculation.
+
+            // ==========================================
+            // VALIDATE WEEKLY WEIGHT CHANGE
+            // ==========================================
+
+            decimal[] allowed = unit == "Imperial"
+                ? new[] { 0.5m, 1m, 1.5m, 2m }
+                : new[] { 0.25m, 0.5m, 0.75m, 1m };
+
+            if (!maintaining &&
+                !allowed.Contains(changePerWeek))
+            {
+                return BlockCaloriePlan(
+                    result,
+                    "The selected weekly weight change is invalid. " +
+                    "Please calculate a new assessment."
+                );
+            }
+
+            if (maintaining)
+            {
+                changePerWeek = 0m;
+            }
+
+            // ==========================================
+            // CALCULATE DAILY ENERGY EXPENDITURE
+            // ==========================================
+
+            decimal bmr = CalculateBmr(
+                height,
+                weight,
+                age,
+                sex,
+                unit
+            );
+
+            int dailyBurn = (int)Math.Round(
+                bmr * ActivityFactor(activity)
+            );
+
+            if (bmr <= 0 || dailyBurn <= 0)
+            {
+                return BlockCaloriePlan(
+                    result,
+                    "The calculator could not produce an appropriate " +
+                    "energy estimate. Please consult your health center."
+                );
+            }
+
+            decimal caloriesPerUnit = unit == "Imperial"
+                ? 3500m
+                : 7700m;
+
+            int adjust = 0;
+            int weeks = 0;
+
+            if (!maintaining)
+            {
+                adjust = (int)Math.Round(
+                    changePerWeek * caloriesPerUnit / 7m
+                );
+
+                decimal difference =
+                    Math.Abs(targetWeight - weight);
+
+                weeks = (int)Math.Ceiling(
+                    difference / changePerWeek
+                );
+
+                if (goal == "Lose")
+                {
+                    adjust = -adjust;
+                }
+            }
+
+            int foodGoal = dailyBurn + adjust;
+
+            // ==========================================
+            // MINIMUM CALORIE SAFEGUARD
+            // ==========================================
+
+            // Existing calculator limits.
+            // These are not guaranteed safe intake levels.
+            int minimum = sex == "Male"
+                ? 1500
+                : 1200;
+
+            // RED WARNING: LOW CALORIE GOAL
+            // Overrides BMI advisory when necessary
+            if (foodGoal < minimum)
+            {
+                return BlockCaloriePlan(
+                    result,
+                    "The requested calorie goal falls below this " +
+                    "calculator's minimum limit. Please consult your " +
+                    "barangay health center for an appropriate " +
+                    "calorie and weight goal."
+                );
+            }
+
+            // ==========================================
+            // RETURN CALORIE RESULT
+            // ==========================================
+
+            result.Bmr = (int)Math.Round(bmr);
+
+            result.DailyBurn = dailyBurn;
+
+            result.DailyFoodGoal = foodGoal;
+
+            result.ChangePerWeek = changePerWeek;
+
+            result.WeeksToGoal = weeks;
+
+            // Null for normal target BMI.
+            // Advisory message for pre-obesity or obesity.
+            result.Note = note;
+
+            result.Error = null;
+
+            result.PlanAllowed = true;
+
+            return result;
         }
 
-        private static decimal ActivityFactor(ActivityLevel level)
+        // ==========================================
+        // BLOCK CALORIE PLAN
+        // ==========================================
+
+        private static CalorieResultViewModel BlockCaloriePlan(
+            CalorieResultViewModel result,
+            string message)
+        {
+            result.PlanAllowed = false;
+
+            result.Note = message;
+
+            result.Error = message;
+
+            result.Bmr = null;
+
+            result.DailyBurn = null;
+
+            result.DailyFoodGoal = null;
+
+            result.ChangePerWeek = null;
+
+            result.WeeksToGoal = null;
+
+            return result;
+        }
+
+        // ==========================================
+        // CALORIE HELPERS
+        // ==========================================
+
+        private static decimal CalculateBmr(
+            decimal height,
+            decimal weight,
+            int age,
+            string sex,
+            string unit)
+        {
+            decimal kg = unit == "Imperial"
+                ? weight * 0.453592m
+                : weight;
+
+            decimal cm = unit == "Imperial"
+                ? height * 2.54m
+                : height;
+
+            decimal bmr =
+                10m * kg +
+                6.25m * cm -
+                5m * age;
+
+            return sex == "Male"
+                ? bmr + 5m
+                : bmr - 161m;
+        }
+
+        private static decimal ActivityFactor(
+            ActivityLevel level)
         {
             switch (level)
             {
-                case ActivityLevel.Sedentary: return 1.2m;
-                case ActivityLevel.LightlyActive: return 1.375m;
-                case ActivityLevel.ModeratelyActive: return 1.55m;
-                case ActivityLevel.VeryActive: return 1.725m;
-                default: return 1.9m;   // ExtraActive
+                case ActivityLevel.Sedentary:
+                    return 1.2m;
+
+                case ActivityLevel.LightlyActive:
+                    return 1.375m;
+
+                case ActivityLevel.ModeratelyActive:
+                    return 1.55m;
+
+                case ActivityLevel.VeryActive:
+                    return 1.725m;
+
+                default:
+                    return 1.9m;
             }
         }
 
-        private static string GoalText(decimal weight, decimal target)
+        private static string GoalText(
+            decimal weight,
+            decimal target)
         {
-            if (Math.Abs(target - weight) < 0.1m) return "Maintain";
-            return target < weight ? "Lose" : "Gain";
-        }
+            if (Math.Abs(target - weight) < 0.1m)
+            {
+                return "Maintain";
+            }
 
-        private static CalorieResultViewModel ToCalorieResult(CalorieRecord record, string? note)
-        {
-            var result = new CalorieResultViewModel();
-            decimal bmr = CalculateBmr(record.Height, record.Weight, record.Age, record.Sex, record.Unit);
-            result.Bmr = (int)Math.Round(bmr);
-            result.DailyBurn = record.DailyBurn;
-            result.DailyFoodGoal = record.DailyFoodGoal;
-            result.ChangePerWeek = record.ChangePerWeek;
-            result.ChangeUnit = record.Unit == "Imperial" ? "lbs" : "kg";
-            result.WeeksToGoal = record.WeeksToGoal;
-            result.Goal = GoalText(record.Weight, record.TargetWeight);
-            result.Note = note;
-            result.Date = record.RecordedAt.ToString("MMM d, yyyy");
-            return result;
+            return target < weight
+                ? "Lose"
+                : "Gain";
         }
     }
 }

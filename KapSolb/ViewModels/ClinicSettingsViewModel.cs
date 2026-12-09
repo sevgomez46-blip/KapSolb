@@ -3,6 +3,7 @@
     // One admin account shown in the "Admin Access" card (read-only, from the database)
     public class SettingsStaffItem
     {
+        public int Id { get; set; }
         public string Name { get; set; } = "";
         public string IdNumber { get; set; } = "";
         public string Email { get; set; } = "";
@@ -26,6 +27,7 @@
 
         // Admin Access (loaded from the Admins table, not saved from the form)
         public List<SettingsStaffItem> AdminStaff { get; set; } = new();
+        public int CurrentAdminId { get; set; }   // the admin using the page (can't delete themselves here)
 
         // Notifications, Alerts & Maintenance
         public bool SmsEmailAlerts { get; set; }

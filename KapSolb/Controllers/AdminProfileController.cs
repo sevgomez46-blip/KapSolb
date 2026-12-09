@@ -121,11 +121,7 @@ namespace KapSolb.Controllers
             Directory.CreateDirectory(PhotoFolder);
 
             // Remove the old photo (it may have a different extension)
-            foreach (var oldExt in PhotoExtensions)
-            {
-                var oldPath = Path.Combine(PhotoFolder, admin.AdminId + oldExt);
-                if (System.IO.File.Exists(oldPath)) System.IO.File.Delete(oldPath);
-            }
+            DeletePhoto(admin.AdminId);
 
             var path = Path.Combine(PhotoFolder, admin.AdminId + ext);
             await using (var stream = new FileStream(path, FileMode.Create))
@@ -135,6 +131,36 @@ namespace KapSolb.Controllers
 
             TempData["ProfileSuccess"] = "Photo updated.";
             return RedirectToAction(nameof(Index));
+        }
+
+        // ---------- DELETE MY ACCOUNT ----------
+        // Needs the password. Blocked if this is the only admin. Logs out afterwards.
+        [HttpPost, ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteAccount(string? password)
+        {
+            var admin = await GetCurrentAdminAsync();
+            if (admin == null) return await SignOutToLogin();
+
+            if (string.IsNullOrEmpty(password) ||
+                _hasher.VerifyHashedPassword(admin, admin.PasswordHash, password) == PasswordVerificationResult.Failed)
+            {
+                TempData["ProfileError"] = "Your password is incorrect. Your account was not deleted.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            var adminId = admin.AdminId;
+            var (ok, message) = await _auth.DeleteAdminAsync(adminId);
+            if (!ok)
+            {
+                TempData["ProfileError"] = message;
+                return RedirectToAction(nameof(Index));
+            }
+
+            DeletePhoto(adminId);
+            await _auth.SignOutAdminAsync(HttpContext);
+
+            TempData["Success"] = "Your admin account was deleted.";
+            return RedirectToAction("Login", "AdminAccount");
         }
 
         // ---------- HELPERS ----------
@@ -157,6 +183,15 @@ namespace KapSolb.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        private void DeletePhoto(int adminId)
+        {
+            foreach (var ext in PhotoExtensions)
+            {
+                var path = Path.Combine(PhotoFolder, adminId + ext);
+                if (System.IO.File.Exists(path)) System.IO.File.Delete(path);
+            }
+        }
+
         private AdminProfileViewModel BuildViewModel(Admin admin)
         {
             var middle = string.IsNullOrWhiteSpace(admin.MiddleName)
@@ -173,6 +208,7 @@ namespace KapSolb.Controllers
                 IdNumber = admin.IdNumber,
                 Role = "Admin",   // admin roles were removed; every admin has the same access
                 PhotoUrl = FindPhotoUrl(admin.AdminId),
+                AdminCount = _db.Admins.Count(),
                 Info = new AdminProfileInfoInput
                 {
                     FirstName = admin.FirstName,

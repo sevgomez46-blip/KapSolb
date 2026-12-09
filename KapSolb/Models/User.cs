@@ -7,7 +7,7 @@ public class User
     public int UserId { get; set; }
 
     [Required, StringLength(10)]
-    public string BarangayHealthId { get; set; } = "";     // e.g. 03-1008
+    public string BarangayHealthId { get; set; } = "";
 
     [Required, StringLength(50)]
     public string FirstName { get; set; } = "";
@@ -50,6 +50,12 @@ public class User
     [StringLength(15)]
     public string? EmergencyContactNo { get; set; }
 
+    // FE-33: Profile picture
+    public byte[]? ProfilePicture { get; set; }
+
+    [StringLength(50)]
+    public string? ProfilePictureContentType { get; set; }
+
     public bool NotifyAppointments { get; set; } = true;
     public bool NotifyMedicine { get; set; } = true;
     public bool NotifyAdvisories { get; set; } = true;
@@ -57,10 +63,21 @@ public class User
 
     public DateTime CreatedAt { get; set; } = DateTime.Now;
 
-    public ICollection<BmiRecord> BmiRecords { get; set; } = new List<BmiRecord>();
-    public ICollection<CalorieRecord> CalorieRecords { get; set; } = new List<CalorieRecord>();
-    public ICollection<TriviaScore> TriviaScores { get; set; } = new List<TriviaScore>();
-    public ICollection<Appointment> Appointments { get; set; } = new List<Appointment>();
-    public ICollection<AssistanceRequest> AssistanceRequests { get; set; } = new List<AssistanceRequest>();
-    public ICollection<Notification> Notifications { get; set; } = new List<Notification>();
+    public ICollection<BmiRecord> BmiRecords { get; set; }
+        = new List<BmiRecord>();
+
+    public ICollection<CalorieRecord> CalorieRecords { get; set; }
+        = new List<CalorieRecord>();
+
+    public ICollection<TriviaScore> TriviaScores { get; set; }
+        = new List<TriviaScore>();
+
+    public ICollection<Appointment> Appointments { get; set; }
+        = new List<Appointment>();
+
+    public ICollection<AssistanceRequest> AssistanceRequests { get; set; }
+        = new List<AssistanceRequest>();
+
+    public ICollection<Notification> Notifications { get; set; }
+        = new List<Notification>();
 }

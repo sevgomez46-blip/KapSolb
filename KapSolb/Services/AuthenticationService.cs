@@ -51,14 +51,12 @@ public class AuthenticationService : Interfaces.IAuthenticationService
         return (true, "");
     }
 
-    // Residents log in with EMAIL only (BE-02)
-    public async Task<User?> ValidateUserAsync(string email, string password)
+    public async Task<User?> ValidateUserAsync(string emailOrContact, string password)
     {
-        var key = (email ?? "").Trim().ToLower();
-        if (!key.Contains('@')) return null;
+        var key = emailOrContact.Trim().ToLower();
 
         var user = await _db.Users
-            .Where(u => u.Email == key)
+            .Where(u => u.Email == key || u.ContactNo == key)
             .FirstOrDefaultAsync();
         if (user == null) return null;
 
@@ -154,24 +152,58 @@ public class AuthenticationService : Interfaces.IAuthenticationService
         return httpContext.SignOutAsync(AdminCookie);
     }
 
+    // Deletes an admin. Their appointments, requests, announcements and stock history stay,
+    // but no longer point to them. The last remaining admin can't be deleted.
+    public async Task<(bool Ok, string Message)> DeleteAdminAsync(int adminId)
+    {
+        var admin = await _db.Admins.FindAsync(adminId);
+        if (admin == null) return (false, "Admin account not found.");
+
+        if (await _db.Admins.CountAsync() <= 1)
+            return (false, "You're the only admin. Add another admin before deleting this account.");
+
+        var name = $"{admin.FirstName} {admin.LastName}";
+
+        // Remove the links to this admin (all of these are optional)
+        foreach (var a in await _db.Appointments.Where(x => x.ApprovedBy == adminId).ToListAsync())
+            a.ApprovedBy = null;
+
+        foreach (var r in await _db.AssistanceRequests.Where(x => x.HandledBy == adminId).ToListAsync())
+            r.HandledBy = null;
+
+        foreach (var n in await _db.Announcements.Where(x => x.PostedBy == adminId).ToListAsync())
+            n.PostedBy = null;
+
+        foreach (var s in await _db.StockMovements.Where(x => x.AdminId == adminId).ToListAsync())
+            s.AdminId = null;
+
+        // Old password reset codes for this admin
+        var resets = await _db.PasswordResets
+            .Where(r => r.AccountId == adminId && r.AccountType == AdminType)
+            .ToListAsync();
+        _db.PasswordResets.RemoveRange(resets);
+
+        _db.Admins.Remove(admin);
+
+        try
+        {
+            await _db.SaveChangesAsync();   // one save = all or nothing
+        }
+        catch (DbUpdateException)
+        {
+            return (false, $"{name}'s account is still linked to other records and can't be deleted.");
+        }
+
+        return (true, $"{name}'s admin account was deleted.");
+    }
+
     // =============== FORGOT PASSWORD ===============
 
     public async Task<bool> SendResetCodeAsync(string email, string accountType)
     {
         var key = email.Trim().ToLower();
         var accountId = await FindAccountIdAsync(key, accountType);
-        if (accountId == null)
-        {
-            // BE-03: no code is created. The inbox owner gets a note instead,
-            // so the screen never reveals whether the account exists.
-            await _emailSms.SendEmailAsync(
-                key,
-                "KapSolb password reset request",
-                "Someone asked to reset a KapSolb password for this email, but no KapSolb account uses it. " +
-                "If this was you, you may have registered with a different email, or you can create a new account. " +
-                "If it wasn't you, you can ignore this message.");
-            return false;
-        }
+        if (accountId == null) return false;
 
         // Cancel older unused codes for this account
         var oldCodes = await _db.PasswordResets

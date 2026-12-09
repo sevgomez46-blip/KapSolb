@@ -1,29 +1,48 @@
-﻿namespace KapSolb.ViewModels
+﻿
+namespace KapSolb.ViewModels
 {
-    // What the calorie form sends (JSON)
+    // Calorie calculator input
     public class CalorieInputViewModel
     {
         public int Age { get; set; }
-        public string Sex { get; set; } = "";              // "Male" or "Female"
-        public string Unit { get; set; } = "Metric";       // "Metric" or "Imperial"
-        public decimal Height { get; set; }                 // cm, or total inches
-        public decimal Weight { get; set; }                 // current: kg or lbs
-        public decimal TargetWeight { get; set; }           // goal: kg or lbs
-        public string ActivityLevel { get; set; } = "";     // e.g. "Sedentary"
-        public decimal ChangePerWeek { get; set; }          // kg or lbs per week
+        public string Sex { get; set; } = "";
+        public string Unit { get; set; } = "Metric";
+        public decimal Height { get; set; }
+        public decimal Weight { get; set; }
+        public decimal TargetWeight { get; set; }
+        public string ActivityLevel { get; set; } = "";
+        public decimal ChangePerWeek { get; set; }
     }
 
-    // "Your Daily Calorie Goal" card
+    // Calorie calculator result
     public class CalorieResultViewModel
     {
-        public int Bmr { get; set; }                // energy used at rest per day
-        public int DailyBurn { get; set; }          // BMR x activity level
-        public int DailyFoodGoal { get; set; }      // calories to eat per day
-        public decimal ChangePerWeek { get; set; }
+        public int? Bmr { get; set; }
+        public int? DailyBurn { get; set; }
+        public int? DailyFoodGoal { get; set; }
+        public decimal? ChangePerWeek { get; set; }
         public string ChangeUnit { get; set; } = "kg";
-        public int WeeksToGoal { get; set; }
-        public string Goal { get; set; } = "";      // "Lose", "Gain" or "Maintain"
-        public string? Note { get; set; }           // set when the safety floor was used
+        public int? WeeksToGoal { get; set; }
+        public string Goal { get; set; } = "";
+
+        // Current BMI assessment
+        public decimal? CurrentBmi { get; set; }
+        public string? CurrentBmiStatus { get; set; }
+
+        // Target BMI assessment
+        public decimal? TargetBmi { get; set; }
+        public string? TargetBmiStatus { get; set; }
+
+        // Weight information
+        public decimal CurrentWeight { get; set; }
+        public decimal TargetWeight { get; set; }
+        public string WeightUnit { get; set; } = "kg";
+
+        // Health and safety assessment
+        public bool PlanAllowed { get; set; }
+        public string? Note { get; set; }
+        public string? Error { get; set; }
+
         public string Date { get; set; } = "";
     }
 }

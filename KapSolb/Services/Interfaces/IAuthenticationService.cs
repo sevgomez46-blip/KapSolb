@@ -17,6 +17,10 @@ public interface IAuthenticationService
     Task SignInAdminAsync(HttpContext httpContext, Admin admin, bool rememberMe = false);
     Task SignOutAdminAsync(HttpContext httpContext);
 
+    // Deletes an admin account (keeps their records, removes the link to them).
+    // Refuses if it's the only admin left.
+    Task<(bool Ok, string Message)> DeleteAdminAsync(int adminId);
+
     // ---------- Forgot password (accountType = "User" or "Admin") ----------
     Task<bool> SendResetCodeAsync(string email, string accountType);
     Task<bool> VerifyResetCodeAsync(string email, string accountType, string code);

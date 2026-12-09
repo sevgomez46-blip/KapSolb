@@ -20,12 +20,18 @@ public class Appointment
     [StringLength(10)]
     public string? PatientBarangayHealthId { get; set; }
 
-    // BE-12/13: "Self" or "Other" (empty on old rows = Self)
+    // Frontend booking fields
+    [StringLength(10)]
+    public string? PatientType { get; set; }
+
+    [StringLength(50)]
+    public string? Relationship { get; set; }
+
+    // Backend booking fields
     [StringLength(10)]
     public string? BookingFor { get; set; }
 
-    // BE-13: for "Other" only, e.g. Child, Parent, Spouse
-    [StringLength(30)]
+    [StringLength(50)]
     public string? PatientRelationship { get; set; }
 
     [Required, StringLength(15)]
@@ -47,13 +53,13 @@ public class Appointment
     [StringLength(300)]
     public string? Notes { get; set; }
 
-    public AppointmentStatus Status { get; set; } = AppointmentStatus.Pending;
+    public AppointmentStatus Status { get; set; }
+        = AppointmentStatus.Pending;
 
-    // Reason the clinic gave when it rescheduled or cancelled (shown to the resident)
     [StringLength(300)]
     public string? StatusReason { get; set; }
 
-    // BE-18: resident "Delete" only hides it from their list; admin history keeps it
+    // Hide from resident history without deleting clinic records
     public bool HiddenByResident { get; set; }
 
     public int? ApprovedBy { get; set; }

@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.Security.Claims;
 using System.Text.RegularExpressions;
 using KapSolb.Data;
 using KapSolb.Models;
@@ -6,18 +7,28 @@ using KapSolb.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using AuthService = KapSolb.Services.Interfaces.IAuthenticationService;
 
 namespace KapSolb.Controllers
 {
     [Authorize(AuthenticationSchemes = "AdminCookie")]
     public class ClinicSettingsController : Controller
     {
-        private readonly ApplicationDbContext _context;
+        private static readonly string[] PhotoExtensions = { ".jpg", ".jpeg", ".png", ".webp" };
 
-        public ClinicSettingsController(ApplicationDbContext context)
+        private readonly ApplicationDbContext _context;
+        private readonly AuthService _auth;
+        private readonly IWebHostEnvironment _env;
+
+        public ClinicSettingsController(ApplicationDbContext context, AuthService auth, IWebHostEnvironment env)
         {
             _context = context;
+            _auth = auth;
+            _env = env;
         }
+
+        private int CurrentAdminId =>
+            int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : 0;
 
         // Settings that have no database column yet. They stay in memory and reset when the app restarts.
         private static ClinicSettingsViewModel _extras = new()
@@ -61,6 +72,7 @@ namespace KapSolb.Controllers
             var model = Copy(_extras);
             FillFromDatabase(model, row);
             model.AdminStaff = await LoadAdminsAsync();
+            model.CurrentAdminId = CurrentAdminId;
             model.LastBackup = BackupText();
             return View(model);
         }
@@ -132,6 +144,7 @@ namespace KapSolb.Controllers
             if (!ModelState.IsValid)
             {
                 model.AdminStaff = await LoadAdminsAsync();
+                model.CurrentAdminId = CurrentAdminId;
                 model.LastBackup = BackupText();
                 return View("Index", model);
             }
@@ -155,6 +168,26 @@ namespace KapSolb.Controllers
 
             TempData["ModalTitle"] = "Settings saved!";
             TempData["ModalText"] = "Your clinic settings were updated.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        // ---------- DELETE ANOTHER ADMIN ----------
+        // You can't delete the account you're using here (use Profile > Delete My Account).
+        [HttpPost, ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteAdmin(int id)
+        {
+            if (id == CurrentAdminId)
+            {
+                TempData["ModalTitle"] = "Not allowed";
+                TempData["ModalText"] = "You can't delete the account you're using. Go to Profile > Delete My Account instead.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            var (ok, message) = await _auth.DeleteAdminAsync(id);
+            if (ok) DeletePhoto(id);
+
+            TempData["ModalTitle"] = ok ? "Admin deleted" : "Couldn't delete";
+            TempData["ModalText"] = message;
             return RedirectToAction(nameof(Index));
         }
 
@@ -190,11 +223,23 @@ namespace KapSolb.Controllers
                 .ThenBy(a => a.LastName)
                 .Select(a => new SettingsStaffItem
                 {
+                    Id = a.AdminId,
                     Name = a.FirstName + " " + a.LastName,
                     IdNumber = a.IdNumber,
                     Email = a.Email
                 })
                 .ToListAsync();
+        }
+
+        // Removes the deleted admin's profile photo (if any)
+        private void DeletePhoto(int adminId)
+        {
+            var folder = Path.Combine(_env.WebRootPath, "uploads", "admins");
+            foreach (var ext in PhotoExtensions)
+            {
+                var path = Path.Combine(folder, adminId + ext);
+                if (System.IO.File.Exists(path)) System.IO.File.Delete(path);
+            }
         }
 
         private static void FillFromDatabase(ClinicSettingsViewModel model, ClinicSetting row)

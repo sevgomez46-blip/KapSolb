@@ -1,4 +1,5 @@
-﻿using KapSolb.Data;
+﻿using System.Globalization;
+using KapSolb.Data;
 using KapSolb.Models;
 using KapSolb.Models.Enums;
 using KapSolb.Services.Interfaces;
@@ -21,7 +22,7 @@ namespace KapSolb.Services
             _context = context;
         }
 
-        // ===================== DASHBOARD =====================
+        // ===================== DASHBOARD (older version, kept for compatibility) =====================
 
         public async Task<AdminDashboardViewModel> GetDashboardAsync(string adminName)
         {
@@ -71,12 +72,12 @@ namespace KapSolb.Services
             };
         }
 
-        // ===================== STATISTICS (her page) =====================
+        // ===================== STATISTICS & REPORTS =====================
 
         public async Task<StatisticsViewModel> GetStatisticsAsync(string? period, string? department)
         {
             if (string.IsNullOrWhiteSpace(period) || !PeriodOptions.Contains(period)) period = "This Month";
-            var (start, end, prevStart, prevEnd, compareText) = GetRange(period);
+            var (start, end, prevStart, prevEnd, compareText, monthsInPeriod) = GetRange(period);
 
             var departments = await _context.Departments
                 .OrderBy(d => d.Name)
@@ -84,17 +85,14 @@ namespace KapSolb.Services
                 .ToListAsync();
             if (!string.IsNullOrWhiteSpace(department) && !departments.Contains(department)) department = null;
 
-            // Everything from the earliest date we need (bars go back 6 months, or to Jan for This Year)
-            var firstOfMonth = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
-            var barsStart = period == "This Year" ? new DateTime(DateTime.Today.Year, 1, 1) : firstOfMonth.AddMonths(-5);
-            var loadFrom = new[] { barsStart, prevStart }.Min();
-
+            // Appointments from the start of the previous range to the end of this one
             var appointments = await _context.Appointments
                 .Include(a => a.Service).ThenInclude(s => s!.Department)
-                .Where(a => a.AppointmentDate >= loadFrom && a.Status != AppointmentStatus.Cancelled)
+                .Include(a => a.Doctor).ThenInclude(d => d!.Department)
+                .Where(a => a.AppointmentDate >= prevStart && a.AppointmentDate < end
+                         && a.Status != AppointmentStatus.Cancelled)
                 .ToListAsync();
 
-            // Department filter (by the service's department)
             if (department != null)
             {
                 appointments = appointments.Where(a => DeptName(a) == department).ToList();
@@ -103,19 +101,24 @@ namespace KapSolb.Services
             var current = appointments.Where(a => a.AppointmentDate >= start && a.AppointmentDate < end).ToList();
             var previous = appointments.Where(a => a.AppointmentDate >= prevStart && a.AppointmentDate < prevEnd).ToList();
 
-            // ---- Top cards ----
-            var medicineUsage = -(await _context.StockMovements
-                .Where(s => s.CreatedAt >= start && s.CreatedAt < end && s.ChangeQty < 0 && s.Reason.StartsWith("Pickup"))
+            // Claimed requests (not tied to a department, so only counted for "All Departments")
+            var claimed = 0;
+            var prevClaimed = 0;
+            if (department == null)
+            {
+                claimed = await _context.AssistanceRequests.CountAsync(r =>
+                    r.Status == RequestStatus.Claimed && r.ClaimDate >= start && r.ClaimDate < end);
+                prevClaimed = await _context.AssistanceRequests.CountAsync(r =>
+                    r.Status == RequestStatus.Claimed && r.ClaimDate >= prevStart && r.ClaimDate < prevEnd);
+            }
+
+            var served = current.Count(IsServed) + claimed;
+            var prevServed = previous.Count(IsServed) + prevClaimed;
+
+            // Medicine taken out of stock (pickups and corrections)
+            var medicineOut = -(await _context.StockMovements
+                .Where(s => s.CreatedAt >= start && s.CreatedAt < end && s.ChangeQty < 0)
                 .SumAsync(s => (int?)s.ChangeQty) ?? 0);
-
-            var waits = current
-                .Where(a => a.CheckedInAt.HasValue && a.ServedAt.HasValue && a.ServedAt > a.CheckedInAt)
-                .Select(a => (a.ServedAt!.Value - a.CheckedInAt!.Value).TotalMinutes)
-                .ToList();
-
-            var change = previous.Count == 0
-                ? (current.Count > 0 ? 100 : 0)
-                : (int)Math.Round((current.Count - previous.Count) * 100.0 / previous.Count);
 
             var vm = new StatisticsViewModel
             {
@@ -123,26 +126,50 @@ namespace KapSolb.Services
                 Department = department,
                 Periods = PeriodOptions,
                 Departments = departments,
+                RangeText = $"{start:MMM d, yyyy} – {end.AddDays(-1):MMM d, yyyy}",
+                CompareText = compareText,
 
-                PatientsServed = current.Count(a => a.Status == AppointmentStatus.Completed),
+                PatientsServed = served,
+                ServedChangeText = ChangeText(served, prevServed, compareText),
                 Appointments = current.Count,
-                MedicineUsage = medicineUsage,
-                AverageWait = waits.Any() ? (int)Math.Round(waits.Average()) : 0,
-                CompareText = $"{(change >= 0 ? "+" : "")}{change}% {compareText}"
+                AppointmentsChangeText = ChangeText(current.Count, previous.Count, compareText),
+                MedicineGivenOut = medicineOut,
+                ClaimedRequests = claimed
             };
 
-            // ---- Month bars ----
-            var monthCount = ((firstOfMonth.Year - barsStart.Year) * 12) + firstOfMonth.Month - barsStart.Month + 1;
+            // ---- Chart: weeks for This Month, months for the others ----
             var bars = new List<MonthBarViewModel>();
-            for (var i = 0; i < monthCount; i++)
+            if (period == "This Month")
             {
-                var mStart = barsStart.AddMonths(i);
-                var mEnd = mStart.AddMonths(1);
-                bars.Add(new MonthBarViewModel
+                vm.ChartTitle = $"Weekly activity – {start:MMMM yyyy}";
+                var weekStart = start;
+                var week = 1;
+                while (weekStart < end)
                 {
-                    Label = mStart.ToString("MMM"),
-                    Value = appointments.Count(a => a.AppointmentDate >= mStart && a.AppointmentDate < mEnd)
-                });
+                    var weekEnd = weekStart.AddDays(7) < end ? weekStart.AddDays(7) : end;
+                    var from = weekStart;
+                    bars.Add(new MonthBarViewModel
+                    {
+                        Label = $"Week {week}",
+                        Value = current.Count(a => a.AppointmentDate >= from && a.AppointmentDate < weekEnd)
+                    });
+                    weekStart = weekEnd;
+                    week++;
+                }
+            }
+            else
+            {
+                vm.ChartTitle = "Monthly activity";
+                for (var m = start; m < end; m = m.AddMonths(1))
+                {
+                    var from = m;
+                    var to = m.AddMonths(1);
+                    bars.Add(new MonthBarViewModel
+                    {
+                        Label = m.ToString("MMM"),
+                        Value = current.Count(a => a.AppointmentDate >= from && a.AppointmentDate < to)
+                    });
+                }
             }
 
             var max = bars.Any() ? bars.Max(b => b.Value) : 0;
@@ -153,22 +180,45 @@ namespace KapSolb.Services
             }
             vm.Months = bars;
 
-            // ---- Department summary ----
+            var top = bars.FirstOrDefault(b => b.IsTop);
+            vm.ChartCaption = top == null
+                ? "No appointments in this period yet."
+                : $"{top.Label} had the most appointments ({top.Value}).";
+
+            // ---- Department summary: duty days in the period + visits ----
+            var staff = await _context.Doctors
+                .Include(d => d.Department)
+                .Where(d => d.IsAvailable && d.DepartmentId != null)
+                .ToListAsync();
+
             vm.Summary = departments
                 .Where(d => department == null || d == department)
                 .Select(d =>
                 {
-                    var now = current.Count(a => DeptName(a) == d);
-                    var before = previous.Count(a => DeptName(a) == d);
+                    var schedules = staff
+                        .Where(x => x.Department?.Name == d)
+                        .Select(x => DoctorSchedule.ParseDays(x.DutyDays))
+                        .ToList();
+
+                    var dutyDays = 0;
+                    for (var day = start; day < end; day = day.AddDays(1))
+                    {
+                        var code = day.ToString("ddd", CultureInfo.InvariantCulture);
+                        if (schedules.Any(days => days.Contains(code))) dutyDays++;
+                    }
+
                     return new DepartmentSummaryViewModel
                     {
                         Name = d,
                         FilterName = d,
-                        Visits = now,
-                        OnTrack = now >= before
+                        Visits = current.Count(a => DeptName(a) == d),
+                        DutyDays = dutyDays,
+                        DutyDaysPerMonth = (int)Math.Round(dutyDays / (double)monthsInPeriod),
+                        MonthsInPeriod = monthsInPeriod
                     };
                 })
-                .OrderByDescending(s => s.Visits)
+                .OrderByDescending(s => s.DutyDays)
+                .ThenByDescending(s => s.Visits)
                 .ToList();
 
             return vm;
@@ -176,27 +226,44 @@ namespace KapSolb.Services
 
         // ===================== HELPERS =====================
 
-        // Period -> date range, the range before it, and the compare text
-        private static (DateTime Start, DateTime End, DateTime PrevStart, DateTime PrevEnd, string CompareText) GetRange(string period)
+        // Period -> its date range, the range before it, compare text, and number of months
+        // This Month = the whole month; Last 3/6 Months = through the end of this month; This Year = Jan to Dec
+        private static (DateTime Start, DateTime End, DateTime PrevStart, DateTime PrevEnd, string CompareText, int Months)
+            GetRange(string period)
         {
             var today = DateTime.Today;
             var firstOfMonth = new DateTime(today.Year, today.Month, 1);
-            var tomorrow = today.AddDays(1);
+            var nextMonth = firstOfMonth.AddMonths(1);
 
             return period switch
             {
-                "Last 3 Months" => (firstOfMonth.AddMonths(-2), tomorrow,
-                                    firstOfMonth.AddMonths(-5), firstOfMonth.AddMonths(-2), "from the 3 months before"),
-                "Last 6 Months" => (firstOfMonth.AddMonths(-5), tomorrow,
-                                    firstOfMonth.AddMonths(-11), firstOfMonth.AddMonths(-5), "from the 6 months before"),
-                "This Year" => (new DateTime(today.Year, 1, 1), tomorrow,
-                                    new DateTime(today.Year - 1, 1, 1), new DateTime(today.Year, 1, 1), "from last year"),
-                _ => (firstOfMonth, tomorrow,
-                                    firstOfMonth.AddMonths(-1), firstOfMonth, "from last month")
+                "Last 3 Months" => (firstOfMonth.AddMonths(-2), nextMonth,
+                                    firstOfMonth.AddMonths(-5), firstOfMonth.AddMonths(-2), "from the 3 months before", 3),
+                "Last 6 Months" => (firstOfMonth.AddMonths(-5), nextMonth,
+                                    firstOfMonth.AddMonths(-11), firstOfMonth.AddMonths(-5), "from the 6 months before", 6),
+                "This Year" => (new DateTime(today.Year, 1, 1), new DateTime(today.Year + 1, 1, 1),
+                                new DateTime(today.Year - 1, 1, 1), new DateTime(today.Year, 1, 1), "from last year", 12),
+                _ => (firstOfMonth, nextMonth,
+                      firstOfMonth.AddMonths(-1), firstOfMonth, "from last month", 1)
             };
         }
 
-        private static string DeptName(Appointment a) => a.Service?.Department?.Name ?? "Other";
+        // Served = approved or done
+        private static bool IsServed(Appointment a) =>
+            a.Status == AppointmentStatus.Confirmed || a.Status == AppointmentStatus.Completed;
+
+        // Department: the doctor's department first, then the service's
+        private static string DeptName(Appointment a) =>
+            a.Doctor?.Department?.Name ?? a.Service?.Department?.Name ?? "Other";
+
+        private static string ChangeText(int current, int previous, string compareText)
+        {
+            if (previous == 0)
+                return current == 0 ? $"No change {compareText}" : $"New activity {compareText}";
+
+            var pct = (int)Math.Round((current - previous) * 100.0 / previous);
+            return $"{(pct >= 0 ? "+" : "")}{pct}% {compareText}";
+        }
 
         // Same rule as the Medicine Stocks page (percent of 500)
         private static string StockLevel(int quantity)

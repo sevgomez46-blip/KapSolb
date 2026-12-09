@@ -7,6 +7,33 @@
 
 @section Styles {
     <link rel="stylesheet" href="~/css/settings.css" asp-append-version="true" />
+    <style>
+        .staff-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .btn-staff-delete {
+            background: #D9594C;
+            color: #3B1F12;
+            border: 2px solid #3B1F12;
+            border-radius: 20px;
+            box-shadow: 2px 2px 0 #3B1F12;
+            padding: 3px 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .delete-admin-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+        }
+    </style>
 }
 
 <div class="page-head">
@@ -70,7 +97,7 @@
             <span asp-validation-for="DefaultDuration" class="error"></span>
         </section>
 
-        <!-- ===== Admin Access (real admin accounts, read-only) ===== -->
+        <!-- ===== Admin Access (real admin accounts) ===== -->
         <section class="card wide">
             <div class="card-head">
                 <h2>Admin Access</h2>
@@ -90,9 +117,23 @@
                 }
                 @foreach (var s in Model.AdminStaff)
                 {
+                    var isMe = s.Id == Model.CurrentAdminId;
                     <div class="staff-row">
                         <span><b>@s.Name</b> <em>(ID @s.IdNumber)</em></span>
-                        <em>@s.Email</em>
+                        <span class="staff-right">
+                            <em>@s.Email</em>
+                            @if (isMe)
+                            {
+                                <span class="tag tag-white">You</span>
+                            }
+                            else
+                            {
+                                <button type="button" class="btn-staff-delete" data-delete-admin
+                                        data-id="@s.Id" data-name="@s.Name">
+                                    Delete
+                                </button>
+                            }
+                        </span>
                     </div>
                 }
             </div>
@@ -225,6 +266,20 @@
     </div>
 </form>
 
+<!-- ===== Delete admin pop-up (outside the settings form) ===== -->
+<div class="overlay" id="deleteAdminModal" style="display:none;">
+    <div class="modal">
+        <h2>Delete admin account?</h2>
+        <p id="deleteAdminText"></p>
+        <p>Their appointments, requests and announcements stay, but won't show their name. This can't be undone.</p>
+        <form asp-action="DeleteAdmin" method="post" class="delete-admin-actions">
+            <input type="hidden" name="id" id="deleteAdminId" />
+            <button type="submit" class="btn-danger-lg">Delete</button>
+            <button type="button" class="btn-primary" id="deleteAdminCancel">Cancel</button>
+        </form>
+    </div>
+</div>
+
 @if (TempData["ModalTitle"] != null)
 {
     <div class="overlay" id="savedModal">
@@ -238,4 +293,27 @@
 
 @section Scripts {
     <script src="~/js/settings.js" asp-append-version="true"></script>
+    <script>
+        (function () {
+            const modal = document.getElementById('deleteAdminModal');
+
+            function close() { modal.style.display = 'none'; }
+
+            document.querySelectorAll('[data-delete-admin]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    document.getElementById('deleteAdminId').value = btn.dataset.id;
+                    document.getElementById('deleteAdminText').textContent =
+                        'Delete ' + btn.dataset.name + '\'s admin account?';
+                    modal.style.display = 'flex';
+                });
+            });
+
+            document.getElementById('deleteAdminCancel').addEventListener('click', close);
+
+            // Clicking the dark background also closes it
+            modal.addEventListener('click', function (e) {
+                if (e.target === modal) close();
+            });
+        })();
+    </script>
 }
