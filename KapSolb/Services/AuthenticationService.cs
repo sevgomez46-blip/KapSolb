@@ -160,7 +160,18 @@ public class AuthenticationService : Interfaces.IAuthenticationService
     {
         var key = email.Trim().ToLower();
         var accountId = await FindAccountIdAsync(key, accountType);
-        if (accountId == null) return false;
+        if (accountId == null)
+        {
+            // BE-03: no code is created. The inbox owner gets a note instead,
+            // so the screen never reveals whether the account exists.
+            await _emailSms.SendEmailAsync(
+                key,
+                "KapSolb password reset request",
+                "Someone asked to reset a KapSolb password for this email, but no KapSolb account uses it. " +
+                "If this was you, you may have registered with a different email, or you can create a new account. " +
+                "If it wasn't you, you can ignore this message.");
+            return false;
+        }
 
         // Cancel older unused codes for this account
         var oldCodes = await _db.PasswordResets

@@ -99,10 +99,12 @@ namespace KapSolb.Controllers
         {
             if (!ModelState.IsValid) return View(model);
 
-            // Same message whether or not the e-mail exists (safer).
+            // BE-03: same screen message for every email (privacy-safe).
+            // Registered = code is emailed. Not registered = a note is emailed instead.
             await _auth.SendResetCodeAsync(model.Email, UserType);
 
-            TempData["Success"] = "If that e-mail is registered, we sent a 6-digit code to it.";
+            TempData["Success"] = $"We've sent instructions to {model.Email.Trim()}. " +
+                                  "Check the spelling, and your Spam folder if you don't see it.";
             return RedirectToAction(nameof(ResetPassword), new { email = model.Email.Trim() });
         }
 
