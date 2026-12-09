@@ -1,19 +1,29 @@
 ﻿@model KapSolb.ViewModels.AdminRequestsPageViewModel
 @{
-    ViewData["Title"] = "Medicine Requests";
+    ViewData["Title"] = "Requests";
     Layout = "_AdminLayout";
     var current = Model.Status ?? "";
-    var tabs = new[] { ("", "All"), ("Pending", "Pending"), ("ReadyForPickup", "Ready for Pickup"), ("Claimed", "Claimed"), ("Rejected", "Rejected"), ("Cancelled", "Cancelled") };
+    var tabs = new[]
+    {
+        ("", "All"), ("Pending", "Pending"), ("ReadyForPickup", "Ready for Pickup"),
+        ("Claimed", "Claimed"), ("NotClaimed", "Not Claimed"), ("Rejected", "Rejected"), ("Cancelled", "Cancelled")
+    };
 }
 
 @section Styles {
     <link rel="stylesheet" href="~/css/stocks.css" asp-append-version="true" />
     <style>
-        .rq-tabs {
+        .rq-tabs, .rq-types {
             display: flex;
             gap: 10px;
             flex-wrap: wrap;
-            margin: 4px 0 18px;
+            margin: 4px 0 14px;
+        }
+
+        .rq-types-label {
+            font-weight: 700;
+            align-self: center;
+            margin-right: 4px;
         }
 
         .rq-tab {
@@ -36,6 +46,12 @@
                 background: #3b1f12;
                 color: #fff;
             }
+
+        .rq-type {
+            padding: 5px 14px;
+            font-size: .85rem;
+            background: #fde7ef;
+        }
 
         .rq-list {
             display: flex;
@@ -97,6 +113,11 @@
 
         .rq-badge-Rejected {
             background: #e0645a;
+            color: #fff;
+        }
+
+        .rq-badge-NotClaimed {
+            background: #8a6d5d;
             color: #fff;
         }
 
@@ -200,6 +221,50 @@
             padding: 6px 14px;
             font-size: .85rem;
         }
+
+        .rq-btn-cream {
+            background: #fff6e5;
+            color: #3b1f12;
+        }
+
+            .rq-btn-cream:hover {
+                color: #3b1f12;
+            }
+
+        .rq-note {
+            font-size: .85rem;
+            opacity: .8;
+        }
+
+        /* details pop-up */
+        .rq-dgrid {
+            display: grid;
+            grid-template-columns: 150px 1fr;
+            gap: 6px 12px;
+            margin: 10px 0 0;
+        }
+
+            .rq-dgrid dt {
+                font-weight: 700;
+            }
+
+            .rq-dgrid dd {
+                margin: 0;
+                word-break: break-word;
+            }
+
+        .rq-dbox {
+            background: #fff;
+            border: 2px dashed #3b1f12;
+            border-radius: 12px;
+            padding: 8px 12px;
+            margin-top: 10px;
+        }
+
+            .rq-dbox p {
+                margin: 4px 0 0;
+                white-space: pre-wrap;
+            }
     </style>
 }
 
@@ -208,8 +273,8 @@
     <!-- Header -->
     <div class="st-header">
         <div>
-            <h1>Medicine Requests</h1>
-            <p>Review resident requests, attach medicines, and track pickups</p>
+            <h1>Requests</h1>
+            <p>Review resident requests, prepare them, and track pickups</p>
         </div>
         <a class="st-btn st-btn-green" asp-controller="Stock" asp-action="Index">Medicine Stocks</a>
     </div>
@@ -223,11 +288,23 @@
         <div class="st-alert st-alert-success" style="background:#f8d7da;color:#842029;border-color:#f1aeb5;">@TempData["Error"]</div>
     }
 
+    <!-- Request type -->
+    <nav class="rq-types" aria-label="Filter by request type">
+        <span class="rq-types-label">Request type:</span>
+        <a asp-action="Index" asp-route-status="@Model.Status"
+           class="rq-tab rq-type @(Model.Type == null ? "active" : "")">All types</a>
+        @foreach (var t in Model.Types)
+        {
+            <a asp-action="Index" asp-route-status="@Model.Status" asp-route-type="@t"
+               class="rq-tab rq-type @(Model.Type == t ? "active" : "")">@t</a>
+        }
+    </nav>
+
     <!-- Status tabs -->
     <nav class="rq-tabs" aria-label="Filter by status">
         @foreach (var (value, label) in tabs)
         {
-            <a asp-action="Index" asp-route-status="@value"
+            <a asp-action="Index" asp-route-status="@value" asp-route-type="@Model.Type"
                class="rq-tab @(current == value ? "active" : "")">@label</a>
         }
     </nav>
@@ -250,9 +327,9 @@
             <small>already picked up</small>
         </div>
         <div class="st-stat st-stat-orange">
-            <h3>Rejected / Cancelled</h3>
+            <h3>Closed</h3>
             <div class="num">@Model.ClosedCount</div>
-            <small>closed requests</small>
+            <small>rejected, cancelled, not claimed</small>
         </div>
     </div>
 
@@ -268,6 +345,10 @@
             @foreach (var r in Model.Rows)
             {
                 var open = r.Status == "Pending" || r.Status == "ReadyForPickup";
+                var itemsText = r.Items.Any()
+                    ? string.Join(", ", r.Items.Select(i => $"{i.MedicineName} x{i.Quantity}"))
+                    : (r.IsMedicine ? "None attached yet" : "Not needed");
+
                 <div class="rq-card" id="rq-card-@r.Id">
                     <div class="rq-top">
                         <div>
@@ -284,7 +365,7 @@
                         </div>
 
                         <div>
-                            <span class="rq-label">Request</span>
+                            <span class="rq-label">Request type</span>
                             <strong>@r.ServiceName</strong><br />
                             <small>@r.Details</small>
                         </div>
@@ -295,88 +376,122 @@
                             <small>@r.ClaimDateText</small>
                         </div>
 
-                        <div>
-                            <span class="rq-label">Medicines</span>
+                        @if (r.IsMedicine)
+                        {
+                            <div>
+                                <span class="rq-label">Medicines</span>
 
-                            @foreach (var i in r.Items)
-                            {
-                                <div class="rq-item rq-viewrow">
-                                    @i.MedicineName x @i.Quantity
-                                    @if (i.NotEnough && open)
+                                @foreach (var i in r.Items)
+                                {
+                                    <div class="rq-item rq-viewrow">
+                                        @i.MedicineName x @i.Quantity
+                                        @if (i.NotEnough && open)
+                                        {
+                                            <span class="rq-low">Low stock (@i.InStock)</span>
+                                        }
+                                    </div>
+
+                                    @if (open)
                                     {
-                                        <span class="rq-low">Low stock (@i.InStock)</span>
+                                        <div class="rq-editrow">
+                                            <span class="rq-name">@i.MedicineName <small>(in stock: @i.InStock)</small></span>
+                                            <form method="post" asp-action="UpdateItem">
+                                                <input type="hidden" name="itemId" value="@i.Id" />
+                                                <input type="hidden" name="returnStatus" value="@Model.Status" />
+                                                <input type="hidden" name="returnType" value="@Model.Type" />
+                                                <input type="number" name="quantity" value="@i.Quantity" min="1"
+                                                       max="@Math.Max(1, Math.Min(1000, i.InStock))" class="st-input" />
+                                                <button type="submit" class="st-btn st-btn-green rq-btn-sm">Save</button>
+                                                <button type="submit" class="st-btn st-btn-red rq-btn-sm"
+                                                        formaction="@Url.Action("RemoveItem", "AdminRequest")"
+                                                        onclick="return confirm('Remove @i.MedicineName from this request?');">
+                                                    Remove
+                                                </button>
+                                            </form>
+                                        </div>
                                     }
-                                </div>
+                                }
+
+                                @if (!r.Items.Any())
+                                {
+                                    <small>None attached yet</small>
+                                }
 
                                 @if (open)
                                 {
-                                    <div class="rq-editrow">
-                                        <span class="rq-name">@i.MedicineName <small>(in stock: @i.InStock)</small></span>
-                                        <form method="post" asp-action="UpdateItem">
-                                            <input type="hidden" name="itemId" value="@i.Id" />
-                                            <input type="number" name="quantity" value="@i.Quantity" min="1" max="1000" class="st-input" />
-                                            <button type="submit" class="st-btn st-btn-green rq-btn-sm">Save</button>
-                                            <button type="submit" class="st-btn st-btn-red rq-btn-sm"
-                                                    formaction="@Url.Action("RemoveItem", "AdminRequest")"
-                                                    onclick="return confirm('Remove @i.MedicineName from this request?');">
-                                                Remove
-                                            </button>
-                                        </form>
-                                    </div>
+                                    <form class="rq-add" asp-action="AddItem" method="post">
+                                        <input type="hidden" name="id" value="@r.Id" />
+                                        <input type="hidden" name="returnStatus" value="@Model.Status" />
+                                        <input type="hidden" name="returnType" value="@Model.Type" />
+                                        <select name="medicineId" class="st-input rq-med" required>
+                                            @foreach (var m in Model.Medicines)
+                                            {
+                                                <option value="@m.Id" data-qty="@m.Quantity" disabled="@(m.Quantity <= 0)">
+                                                    @m.Name (@m.Quantity in stock)
+                                                </option>
+                                            }
+                                        </select>
+                                        <input type="number" name="quantity" value="1" min="1" max="1000" class="st-input rq-qty" />
+                                        <button type="submit" class="st-btn st-btn-brown">Add</button>
+                                    </form>
                                 }
-                            }
-
-                            @if (!r.Items.Any())
-                            {
-                                <small>None attached yet</small>
-                            }
-
-                            @if (open)
-                            {
-                                <form class="rq-add" asp-action="AddItem" method="post">
-                                    <input type="hidden" name="id" value="@r.Id" />
-                                    <select name="medicineId" class="st-input" required>
-                                        @foreach (var m in Model.Medicines)
-                                        {
-                                            <option value="@m.Id">@m.Name (@m.Quantity)</option>
-                                        }
-                                    </select>
-                                    <input type="number" name="quantity" value="1" min="1" max="1000" class="st-input rq-qty" />
-                                    <button type="submit" class="st-btn st-btn-brown">Add</button>
-                                </form>
-                            }
-                        </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div>
+                                <span class="rq-label">Handling</span>
+                                <span class="rq-note">No medicines needed. Prepare the document or registration, then mark it ready.</span>
+                            </div>
+                        }
                     </div>
 
-                    @if (open)
-                    {
-                        <div class="rq-foot">
-                            @if (r.Items.Any())
-                            {
-                                <button type="button" class="st-btn st-btn-brown" data-edit-toggle="@r.Id">Edit</button>
-                            }
+                    <div class="rq-foot">
+                        <button type="button" class="st-btn rq-btn-cream" data-details
+                                data-code="@r.Code"
+                                data-resident="@r.PatientName"
+                                data-type="@r.ServiceName"
+                                data-details-text="@r.Details"
+                                data-claim="@r.ClaimMethod"
+                                data-claimdate="@r.ClaimDateText"
+                                data-status="@r.StatusText"
+                                data-created="@r.CreatedAt.ToString("MMM d, yyyy h:mm tt")"
+                                data-items="@itemsText">
+                            View Details
+                        </button>
 
+                        @if (open && r.IsMedicine && r.Items.Any())
+                        {
+                            <button type="button" class="st-btn st-btn-brown" data-edit-toggle="@r.Id">Edit</button>
+                        }
+
+                        @if (r.Status == "Pending")
+                        {
                             <button type="button" class="st-btn st-btn-red"
                                     data-reject="@r.Id" data-code="@r.Code">
                                 Reject
                             </button>
-
-                            @if (r.Status == "Pending")
-                            {
-                                <form asp-action="MarkReady" method="post">
-                                    <input type="hidden" name="id" value="@r.Id" />
-                                    <button type="submit" class="st-btn st-btn-green">Mark Ready</button>
-                                </form>
-                            }
-                            else
-                            {
-                                <form asp-action="MarkClaimed" method="post">
-                                    <input type="hidden" name="id" value="@r.Id" />
-                                    <button type="submit" class="st-btn st-btn-green">Mark Claimed</button>
-                                </form>
-                            }
-                        </div>
-                    }
+                            <form asp-action="MarkReady" method="post">
+                                <input type="hidden" name="id" value="@r.Id" />
+                                <input type="hidden" name="returnStatus" value="@Model.Status" />
+                                <input type="hidden" name="returnType" value="@Model.Type" />
+                                <button type="submit" class="st-btn st-btn-green">Mark Ready</button>
+                            </form>
+                        }
+                        else if (r.Status == "ReadyForPickup")
+                        {
+                            <button type="button" class="st-btn st-btn-red"
+                                    data-notclaimed="@r.Id" data-code="@r.Code">
+                                Not Claimed
+                            </button>
+                            <form asp-action="MarkClaimed" method="post">
+                                <input type="hidden" name="id" value="@r.Id" />
+                                <input type="hidden" name="returnStatus" value="@Model.Status" />
+                                <input type="hidden" name="returnType" value="@Model.Type" />
+                                <button type="submit" class="st-btn st-btn-green">Mark Claimed</button>
+                            </form>
+                        }
+                    </div>
                 </div>
             }
         </div>
@@ -388,7 +503,41 @@
     </div>
 </div>
 
-<!-- ===== Reject pop-up ===== -->
+<!-- ===== Request Details pop-up ===== -->
+<div class="modal fade st-modal" id="rqDetailsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <h2>Request Details</h2>
+            <dl class="rq-dgrid">
+                <dt>Request ID</dt>
+                <dd>#<span id="rqdCode"></span></dd>
+                <dt>Status</dt>
+                <dd id="rqdStatus"></dd>
+                <dt>Resident</dt>
+                <dd id="rqdResident"></dd>
+                <dt>Request type</dt>
+                <dd id="rqdType"></dd>
+                <dt>Claim method</dt>
+                <dd id="rqdClaim"></dd>
+                <dt>Claim date</dt>
+                <dd id="rqdClaimDate"></dd>
+                <dt>Medicines</dt>
+                <dd id="rqdItems"></dd>
+                <dt>Requested on</dt>
+                <dd id="rqdCreated"></dd>
+            </dl>
+            <div class="rq-dbox">
+                <b>Request details / prescription reference</b>
+                <p id="rqdDetails"></p>
+            </div>
+            <div class="st-modal-actions">
+                <button type="button" class="st-btn st-btn-green" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== Reject pop-up (Pending only) ===== -->
 <div class="modal fade st-modal" id="rqRejectModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
@@ -397,6 +546,8 @@
 
             <form method="post" asp-action="Reject">
                 <input type="hidden" name="id" id="rqRejectId" />
+                <input type="hidden" name="returnStatus" value="@Model.Status" />
+                <input type="hidden" name="returnType" value="@Model.Type" />
 
                 <label for="rqRejectReason">Reason (optional)</label>
                 <input type="text" name="reason" id="rqRejectReason" class="st-input" maxlength="150"
@@ -405,6 +556,31 @@
                 <div class="st-modal-actions">
                     <button type="submit" class="st-btn st-btn-red">Reject</button>
                     <button type="button" class="st-btn st-btn-green" data-bs-dismiss="modal">Keep it</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ===== Not Claimed pop-up (Ready for Pickup only) ===== -->
+<div class="modal fade st-modal" id="rqNotClaimedModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <h2>Mark as Not Claimed?</h2>
+            <p id="rqNotClaimedText">The request will be closed. Stock will not change.</p>
+
+            <form method="post" asp-action="MarkNotClaimed">
+                <input type="hidden" name="id" id="rqNotClaimedId" />
+                <input type="hidden" name="returnStatus" value="@Model.Status" />
+                <input type="hidden" name="returnType" value="@Model.Type" />
+
+                <label for="rqNotClaimedReason">Note for the resident (optional)</label>
+                <input type="text" name="reason" id="rqNotClaimedReason" class="st-input" maxlength="150"
+                       placeholder="e.g., Not picked up within the pickup date" />
+
+                <div class="st-modal-actions">
+                    <button type="submit" class="st-btn st-btn-red">Not Claimed</button>
+                    <button type="button" class="st-btn st-btn-green" data-bs-dismiss="modal">Back</button>
                 </div>
             </form>
         </div>
@@ -424,16 +600,66 @@
                 });
             });
 
-            // Reject button: open the pop-up for that request
-            const modalEl = document.getElementById('rqRejectModal');
-            const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+            // Add medicine: the quantity can't be more than what's in stock
+            document.querySelectorAll('.rq-add').forEach(function (form) {
+                const select = form.querySelector('.rq-med');
+                const qty = form.querySelector('.rq-qty');
+
+                function setMax() {
+                    const opt = select.options[select.selectedIndex];
+                    const stock = opt ? parseInt(opt.dataset.qty, 10) || 0 : 0;
+                    qty.max = Math.max(1, Math.min(1000, stock));
+                    if (parseInt(qty.value, 10) > stock) qty.value = Math.max(1, stock);
+                }
+
+                // Start on the first medicine that has stock
+                const firstInStock = Array.from(select.options).find(o => !o.disabled);
+                if (firstInStock) select.value = firstInStock.value;
+
+                select.addEventListener('change', setMax);
+                setMax();
+            });
+
+            // Details pop-up
+            const detailsModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('rqDetailsModal'));
+            const setText = (id, value) => { document.getElementById(id).textContent = value; };
+            document.querySelectorAll('[data-details]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    const d = btn.dataset;
+                    setText('rqdCode', d.code);
+                    setText('rqdStatus', d.status);
+                    setText('rqdResident', d.resident);
+                    setText('rqdType', d.type);
+                    setText('rqdClaim', d.claim || '—');
+                    setText('rqdClaimDate', d.claimdate || '—');
+                    setText('rqdItems', d.items || '—');
+                    setText('rqdCreated', d.created);
+                    setText('rqdDetails', d.detailsText || 'No details provided.');
+                    detailsModal.show();
+                });
+            });
+
+            // Reject pop-up
+            const rejectModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('rqRejectModal'));
             document.querySelectorAll('[data-reject]').forEach(function (btn) {
                 btn.addEventListener('click', function () {
                     document.getElementById('rqRejectId').value = btn.dataset.reject;
                     document.getElementById('rqRejectReason').value = '';
                     document.getElementById('rqRejectText').textContent =
                         'Request ' + btn.dataset.code + ' will be closed and the resident will be notified.';
-                    modal.show();
+                    rejectModal.show();
+                });
+            });
+
+            // Not Claimed pop-up
+            const notClaimedModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('rqNotClaimedModal'));
+            document.querySelectorAll('[data-notclaimed]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    document.getElementById('rqNotClaimedId').value = btn.dataset.notclaimed;
+                    document.getElementById('rqNotClaimedReason').value = '';
+                    document.getElementById('rqNotClaimedText').textContent =
+                        'Request ' + btn.dataset.code + ' will be closed and the resident will be notified. Stock will not change.';
+                    notClaimedModal.show();
                 });
             });
         })();

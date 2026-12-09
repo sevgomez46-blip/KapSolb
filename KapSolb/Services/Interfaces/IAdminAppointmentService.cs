@@ -13,12 +13,13 @@ namespace KapSolb.Services.Interfaces
         Task<(bool Ok, string Message)> CreateAsync(NewAppointmentViewModel model, int adminId);
 
         Task<List<AssistanceRequest>> GetRequestsAsync(string? status);
-        Task<AdminRequestsPageViewModel> GetRequestsPageAsync(string? status);
+        Task<AdminRequestsPageViewModel> GetRequestsPageAsync(string? status, string? type);
         Task<(bool Ok, string Message)> AddRequestItemAsync(int requestId, int medicineId, int quantity);
         Task<(bool Ok, string Message)> UpdateRequestItemAsync(int requestItemId, int quantity);
         Task<(bool Ok, string Message)> RemoveRequestItemAsync(int requestItemId);
         Task<(bool Ok, string Message)> RejectRequestAsync(int requestId, int adminId, string? reason);
         Task<bool> MarkReadyAsync(int requestId, int adminId);
         Task<(bool Ok, string Message)> MarkClaimedAsync(int requestId, int adminId);
+        Task<(bool Ok, string Message)> MarkNotClaimedAsync(int requestId, int adminId, string? reason);
     }
 }

@@ -1,3 +1,4 @@
 ﻿namespace KapSolb.Models.Enums;
 
-public enum RequestStatus { Pending, ReadyForPickup, Claimed, Cancelled, Rejected }
+// Add new values only at the END (the database stores the number)
+public enum RequestStatus { Pending, ReadyForPickup, Claimed, Cancelled, Rejected, NotClaimed }

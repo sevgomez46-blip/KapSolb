@@ -5,7 +5,7 @@ namespace KapSolb.Services.Interfaces
 {
     public interface IStockService
     {
-        Task<MedicineStocksViewModel> GetPageAsync(string? search, string? category, bool restock,
+        Task<MedicineStocksViewModel> GetPageAsync(string? search, string? category, string? status,
                                                    StockUpdateViewModel update, NewMedicineViewModel add);
         Task<bool> MedicineExistsAsync(int id);
         Task<bool> NameExistsAsync(string name);

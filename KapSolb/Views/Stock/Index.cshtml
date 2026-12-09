@@ -3,10 +3,91 @@
     ViewData["Title"] = "Medicine Stocks";
     Layout = "_AdminLayout";
     var showModal = ViewData["ShowModal"] as string ?? "";
+    var tomorrowIso = DateTime.Today.AddDays(1).ToString("yyyy-MM-dd");
+
+    // The medicine being updated (when the form comes back with errors)
+    var updMed = Model.AllMedicines.FirstOrDefault(m => m.Id == Model.UpdateStock.MedicineId);
+
+    // Stat cards = filters (click again to clear)
+    var cards = new[]
+    {
+        (Key: "critical", Title: "Critical",      Count: Model.CriticalCount, Note: "restock right away", Css: "st-stat-pink"),
+        (Key: "low",      Title: "Low Stock",     Count: Model.LowCount,      Note: "running low",        Css: "st-stat-yellow"),
+        (Key: "in",       Title: "In Stock",      Count: Model.InStockCount,  Note: "enough supply",      Css: "st-stat-green"),
+        (Key: "expiring", Title: "Expiring Soon", Count: Model.ExpiringCount, Note: "within 60 days",     Css: "st-stat-orange")
+    };
+
+    var listTitle = Model.StatusFilter switch
+    {
+        "critical" => "Critical medicines",
+        "low" => "Low stock medicines",
+        "in" => "Medicines in stock",
+        "expiring" => "Medicines expiring soon",
+        _ => "Medicine inventory"
+    };
 }
 
 @section Styles {
     <link rel="stylesheet" href="~/css/stocks.css" asp-append-version="true" />
+    <style>
+        a.st-stat {
+            display: block;
+            color: inherit;
+            text-decoration: none;
+            transition: transform .1s ease;
+        }
+
+            a.st-stat:hover {
+                color: inherit;
+                transform: translateY(-2px);
+            }
+
+        .st-stat.active {
+            outline: 3px solid #3b1f12;
+            outline-offset: 2px;
+        }
+
+        .st-stat-hint {
+            display: inline-block;
+            margin-top: 6px;
+            background: #fff6e5;
+            border: 2px solid #3b1f12;
+            border-radius: 999px;
+            padding: 0 10px;
+            font-size: .75rem;
+        }
+
+        .st-list-head {
+            display: flex;
+            align-items: baseline;
+            gap: 14px;
+        }
+
+        .st-link {
+            color: #3b1f12;
+            text-decoration: underline;
+            font-size: .9rem;
+        }
+
+            .st-link:hover {
+                color: #7a5a4a;
+            }
+
+        .st-fixed {
+            padding: 8px 14px;
+            border: 2px dashed #3b1f12;
+            border-radius: 12px;
+            background: #fff;
+            font-weight: 700;
+        }
+
+        .st-note {
+            display: block;
+            font-size: .85rem;
+            opacity: .75;
+            margin-top: 4px;
+        }
+    </style>
 }
 
 <div class="st-page">
@@ -19,7 +100,7 @@
         </div>
         <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px;">
             <button type="button" class="st-btn st-btn-green" data-bs-toggle="modal" data-bs-target="#stNewModal">+ Add Medicine</button>
-            <a class="st-btn st-btn-green" asp-controller="AdminRequest" asp-action="Index">Medicine Requests</a>
+            <a class="st-btn st-btn-green" asp-controller="AdminRequest" asp-action="Index">Requests</a>
         </div>
     </div>
 
@@ -30,6 +111,8 @@
 
     <!-- Search + category -->
     <form class="st-toolbar" method="get" asp-action="Index">
+        <input type="hidden" name="status" value="@Model.StatusFilter" />
+
         <div class="st-search">
             <svg class="st-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                 <circle cx="11" cy="11" r="7" />
@@ -42,57 +125,47 @@
         <div class="st-dd" id="stCategoryDd">
             <input type="hidden" name="category" value="@Model.Category" />
             <button type="button" class="st-dd-toggle">
-                <span>@(string.IsNullOrEmpty(Model.Category) ? "All Categories" : Model.Category)</span>
+                <span>@(string.IsNullOrEmpty(Model.Category) ? "Medicine Category" : Model.Category)</span>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
                     <polyline points="6 9 12 15 18 9" />
                 </svg>
             </button>
             <ul class="st-dd-menu">
-                <li data-value="" class="@(string.IsNullOrEmpty(Model.Category) ? "active" : "")">All Categories</li>
+                <li data-value="" class="@(string.IsNullOrEmpty(Model.Category) ? "active" : "")">All categories</li>
                 @foreach (var c in Model.Categories)
                 {
                     <li data-value="@c" class="@(Model.Category == c ? "active" : "")">@c</li>
                 }
             </ul>
         </div>
-
-        <span class="st-spacer"></span>
-        @if (Model.Restock)
-        {
-            <a class="st-btn st-btn-brown" asp-action="Index">Show All</a>
-        }
-        else
-        {
-            <a class="st-btn st-btn-brown" asp-action="Index" asp-route-restock="true">Needs Restock</a>
-        }
     </form>
 
-    <!-- 4 stat cards -->
+    <!-- 4 stat cards (click to filter) -->
     <div class="st-stats">
-        <div class="st-stat st-stat-pink">
-            <h3>Critical</h3>
-            <div class="num">@Model.CriticalCount</div>
-            <small>restock right away</small>
-        </div>
-        <div class="st-stat st-stat-yellow">
-            <h3>Low Stock</h3>
-            <div class="num">@Model.LowCount</div>
-            <small>running low</small>
-        </div>
-        <div class="st-stat st-stat-green">
-            <h3>In Stock</h3>
-            <div class="num">@Model.InStockCount</div>
-            <small>enough supply</small>
-        </div>
-        <div class="st-stat st-stat-orange">
-            <h3>Expiring Soon</h3>
-            <div class="num">@Model.ExpiringCount</div>
-            <small>within 60 days</small>
-        </div>
+        @foreach (var c in cards)
+        {
+            var active = Model.StatusFilter == c.Key;
+            <a class="st-stat @c.Css @(active ? "active" : "")"
+               asp-action="Index"
+               asp-route-status="@(active ? null : c.Key)"
+               asp-route-search="@Model.Search"
+               asp-route-category="@Model.Category">
+                <h3>@c.Title</h3>
+                <div class="num">@c.Count</div>
+                <small>@c.Note</small>
+                <span class="st-stat-hint">@(active ? "Showing ✓" : "View ›")</span>
+            </a>
+        }
     </div>
 
     <!-- Inventory -->
-    <h2 class="st-section-title">Medicine inventory</h2>
+    <div class="st-list-head">
+        <h2 class="st-section-title">@listTitle</h2>
+        @if (Model.StatusFilter != null)
+        {
+            <a class="st-link" asp-action="Index" asp-route-search="@Model.Search" asp-route-category="@Model.Category">Show all</a>
+        }
+    </div>
 
     @if (!Model.Rows.Any())
     {
@@ -116,29 +189,27 @@
     </div>
 </div>
 
-<!-- ===== Update Stock pop-up ===== -->
+<!-- ===== Update Stock pop-up (for the medicine you clicked) ===== -->
 <div class="modal fade st-modal" id="stUpdateModal" tabindex="-1" aria-hidden="true" data-show="@(showModal == "update" ? "true" : "false")">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <h2>Update Stock</h2>
 
             <form method="post" asp-action="Update">
-                <label asp-for="UpdateStock.MedicineId">Medicine</label>
-                <select asp-for="UpdateStock.MedicineId" class="st-input">
-                    <option value="">Choose a medicine</option>
-                    @foreach (var m in Model.AllMedicines)
-                    {
-                        <option value="@m.Id" data-qty="@m.Quantity" data-expiry="@m.ExpiryDate.ToString("yyyy-MM-dd")">@m.Name</option>
-                    }
-                </select>
+                <input type="hidden" asp-for="UpdateStock.MedicineId" />
+
+                <label>Medicine</label>
+                <div class="st-fixed" id="stUpdName">@(updMed?.Name ?? "")</div>
+                <small class="st-note" id="stUpdCurrent">@(updMed == null ? "" : $"Current stock: {updMed.Quantity} pcs")</small>
                 <span asp-validation-for="UpdateStock.MedicineId"></span>
 
-                <label asp-for="UpdateStock.Quantity">Quantity (pcs)</label>
+                <label asp-for="UpdateStock.Quantity">New quantity (pcs)</label>
                 <input asp-for="UpdateStock.Quantity" class="st-input" min="0" />
                 <span asp-validation-for="UpdateStock.Quantity"></span>
 
                 <label asp-for="UpdateStock.ExpiryDate">Expiry Date</label>
-                <input asp-for="UpdateStock.ExpiryDate" class="st-input" />
+                <input asp-for="UpdateStock.ExpiryDate" class="st-input" min="@tomorrowIso" />
+                <small class="st-note">Must be after today.</small>
                 <span asp-validation-for="UpdateStock.ExpiryDate"></span>
 
                 <div class="st-modal-actions">
@@ -161,7 +232,7 @@
                 <input asp-for="NewMedicine.Name" class="st-input" placeholder="e.g. Losartan 50mg" />
                 <span asp-validation-for="NewMedicine.Name"></span>
 
-                <label asp-for="NewMedicine.Category">Category</label>
+                <label asp-for="NewMedicine.Category">Medicine Category</label>
                 <select asp-for="NewMedicine.Category" class="st-input" asp-items="@(new SelectList(Model.Categories))">
                     <option value="">Choose a category</option>
                 </select>
@@ -172,7 +243,8 @@
                 <span asp-validation-for="NewMedicine.Quantity"></span>
 
                 <label asp-for="NewMedicine.ExpiryDate">Expiry Date</label>
-                <input asp-for="NewMedicine.ExpiryDate" class="st-input" />
+                <input asp-for="NewMedicine.ExpiryDate" class="st-input" min="@tomorrowIso" />
+                <small class="st-note">Must be after today.</small>
                 <span asp-validation-for="NewMedicine.ExpiryDate"></span>
 
                 <div class="st-modal-actions">
@@ -190,25 +262,21 @@
         (function () {
             const updateEl = document.getElementById('stUpdateModal');
             const updateModal = bootstrap.Modal.getOrCreateInstance(updateEl);
-            const medSelect = document.getElementById('UpdateStock_MedicineId');
+            const medId = document.getElementById('UpdateStock_MedicineId');
+            const medName = document.getElementById('stUpdName');
+            const medCurrent = document.getElementById('stUpdCurrent');
             const qtyInput = document.getElementById('UpdateStock_Quantity');
             const expInput = document.getElementById('UpdateStock_ExpiryDate');
 
-            // Fill quantity + expiry from the chosen medicine
-            function fillFromSelected() {
-                const opt = medSelect.options[medSelect.selectedIndex];
-                if (opt && opt.dataset.qty !== undefined) {
-                    qtyInput.value = opt.dataset.qty;
-                    expInput.value = opt.dataset.expiry;
-                }
-            }
-            medSelect.addEventListener('change', fillFromSelected);
-
-            // "Update" button on each row
+            // "Update" button on each row: the pop-up is for that medicine only
             document.querySelectorAll('[data-update]').forEach(function (btn) {
                 btn.addEventListener('click', function () {
-                    medSelect.value = btn.dataset.id;
-                    fillFromSelected();
+                    const d = btn.dataset;
+                    medId.value = d.id;
+                    medName.textContent = d.name;
+                    medCurrent.textContent = 'Current stock: ' + d.qty + ' pcs';
+                    qtyInput.value = d.qty;
+                    expInput.value = d.expiry;
                     updateModal.show();
                 });
             });

@@ -12,7 +12,10 @@
 
         public string? Search { get; set; }
         public string? Category { get; set; }
-        public bool Restock { get; set; }
+
+        // Card filter: "critical", "low", "in", "expiring", or null (all)
+        public string? StatusFilter { get; set; }
+
         public List<string> Categories { get; set; } = new();
 
         public StockUpdateViewModel UpdateStock { get; set; } = new();
