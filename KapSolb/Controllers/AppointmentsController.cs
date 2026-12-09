@@ -53,6 +53,10 @@ namespace KapSolb.Controllers
         {
             int userId = CurrentUserId;
 
+            var user = await _db.Users.FindAsync(userId);
+            if (user == null)
+                return RedirectToAction("Login", "Account");
+
             var index = await BuildIndexAsync(model, null);
 
             if (model.PreferredDate.Date < DateTime.Today)
@@ -79,7 +83,6 @@ namespace KapSolb.Controllers
                 );
             }
 
-            // Only one active booking per service, date and time slot
             DateTime day = model.PreferredDate.Date;
             DateTime nextDay = day.AddDays(1);
 
@@ -103,15 +106,44 @@ namespace KapSolb.Controllers
                 }
             }
 
-            // Patient name is required (prevents a crash when it is left empty)
-            if (string.IsNullOrWhiteSpace(model.PatientName))
+            // BE-13: For Self / For Other
+            string bookingFor = model.BookingFor == "Other" ? "Other" : "Self";
+            string patientName;
+            string? relationship = null;
+
+            if (bookingFor == "Other")
             {
-                ModelState.AddModelError(
-                    "Book.PatientName",
-                    "Please enter the patient's name."
-                );
+                patientName = (model.PatientName ?? "").Trim();
+                relationship = model.PatientRelationship;
+
+                if (string.IsNullOrWhiteSpace(patientName))
+                {
+                    ModelState.AddModelError(
+                        "Book.PatientName",
+                        "Please enter the patient's full name."
+                    );
+                }
+                else if (patientName.Length > 100)
+                {
+                    patientName = patientName.Substring(0, 100);
+                }
+
+                if (string.IsNullOrEmpty(relationship) ||
+                    !index.RelationshipOptions.Contains(relationship))
+                {
+                    ModelState.AddModelError(
+                        "Book.PatientRelationship",
+                        "Please choose your relationship to the patient."
+                    );
+                }
+            }
+            else
+            {
+                // Self: the name always comes from the account, not the form
+                patientName = (user.FirstName + " " + user.LastName).Trim();
             }
 
+            // Only one active booking per service, date and time slot
             bool alreadyBooked = await _db.Appointments.AnyAsync(a =>
                 a.UserId == userId &&
                 a.ServiceId == model.ServiceId &&
@@ -134,28 +166,30 @@ namespace KapSolb.Controllers
 
             if (!ModelState.IsValid)
             {
-                TempData["Error"] = "Please check the booking form.";
+                // Show the first real error on the Appointments page
+                var firstError = ModelState.Values
+                    .SelectMany(v => v.Errors)
+                    .Select(e => e.ErrorMessage)
+                    .FirstOrDefault(m => !string.IsNullOrWhiteSpace(m));
 
-                return View("Index", index);
+                TempData["Error"] = firstError ?? "Please check the booking form.";
+                return RedirectToAction(nameof(Index));
             }
-
-            var user = await _db.Users.FindAsync(userId);
-
-            if (user == null)
-                return RedirectToAction("Login", "Account");
 
             var appt = new Appointment();
 
-            // The logged-in resident remains the booking owner.
+            // The logged-in resident is always the owner
             appt.UserId = userId;
 
-            // Save the actual patient details entered in the form.
-            appt.PatientName = model.PatientName!.Trim();
-            appt.PatientBarangayHealthId = (model.BarangayHealthId ?? "").Trim();
+            // BE-12: Health ID always comes from the account, never from the form
+            appt.PatientBarangayHealthId = user.BarangayHealthId;
 
-            // Keep the booking resident's contact information.
+            // BE-13
+            appt.BookingFor = bookingFor;
+            appt.PatientName = patientName;
+            appt.PatientRelationship = relationship;
+
             appt.ContactNo = user.ContactNo;
-
             appt.ServiceId = model.ServiceId;
             appt.AppointmentDate = day;
             appt.TimeSlot = model.TimeSlot;
@@ -170,7 +204,6 @@ namespace KapSolb.Controllers
             appt.Code = Guid.NewGuid().ToString("N").Substring(0, 20);
 
             _db.Appointments.Add(appt);
-
             await _db.SaveChangesAsync();
 
             appt.Code = $"APT-{DateTime.Now.Year}-{appt.AppointmentId:D3}";
@@ -186,8 +219,7 @@ namespace KapSolb.Controllers
 
             await _db.SaveChangesAsync();
 
-            TempData["Success"] =
-                $"Appointment booked! Reference: {appt.Code}";
+            TempData["Success"] = $"Appointment booked! Reference: {appt.Code}";
 
             return RedirectToAction(nameof(Mine));
         }
@@ -197,9 +229,10 @@ namespace KapSolb.Controllers
         {
             int userId = CurrentUserId;
 
+            // BE-18: hidden (deleted) appointments are not shown to the resident
             var appointments = await _db.Appointments
                 .Include(a => a.Service)
-                .Where(a => a.UserId == userId)
+                .Where(a => a.UserId == userId && !a.HiddenByResident)
                 .ToListAsync();
 
             var requests = await _db.AssistanceRequests
@@ -236,7 +269,12 @@ namespace KapSolb.Controllers
                 item.Code = r.Code;
                 item.Title = ServiceTitle(r.Service);
                 item.Date = r.ClaimDate;
-                item.TimeOrPlace = r.ClaimMethod;
+
+                // BE-15: show the pickup time next to the claim method
+                item.TimeOrPlace = string.IsNullOrEmpty(r.PickupTime)
+                    ? r.ClaimMethod
+                    : r.ClaimMethod + " · " + r.PickupTime;
+
                 item.Summary = r.Details;
                 item.Status = RequestStatusText(r.Status);
                 item.CanCancel = r.Status == RequestStatus.Pending;
@@ -267,16 +305,19 @@ namespace KapSolb.Controllers
             if (a == null)
                 return NotFound();
 
+            bool forOther = a.BookingFor == "Other";   // old rows (empty) = Self
+
             var vm = new AppointmentDetailsViewModel();
 
             vm.Code = a.Code;
             vm.ServiceCategory = a.Service?.Category ?? "";
             vm.SpecificService = a.Service?.ServiceName ?? "";
 
-            // Display the actual patient information.
-            vm.Name = a.PatientName;
+            vm.Name = string.IsNullOrWhiteSpace(a.PatientName)
+                ? CurrentName
+                : a.PatientName;
 
-            // Older appointments use the account owner's ID.
+            // Older appointments without a saved ID use the account's ID
             vm.BarangayHealthId =
                 string.IsNullOrWhiteSpace(a.PatientBarangayHealthId)
                     ? CurrentHealthId
@@ -286,6 +327,10 @@ namespace KapSolb.Controllers
             vm.TimeSlot = a.TimeSlot;
             vm.Details = a.Notes;
             vm.Status = a.Status.ToString();
+
+            // BE-13
+            vm.BookingFor = forOther ? "Other" : "Self";
+            vm.PatientRelationship = forOther ? a.PatientRelationship : null;
 
             return PartialView("_AppointmentDetails", vm);
         }
@@ -308,9 +353,7 @@ namespace KapSolb.Controllers
 
             if (!CanCancel(a.Status))
             {
-                TempData["Error"] =
-                    "This appointment can no longer be cancelled.";
-
+                TempData["Error"] = "This appointment can no longer be cancelled.";
                 return RedirectToAction(nameof(Mine));
             }
 
@@ -327,8 +370,7 @@ namespace KapSolb.Controllers
 
             await _db.SaveChangesAsync();
 
-            TempData["Success"] =
-                $"Appointment {a.Code} has been cancelled.";
+            TempData["Success"] = $"Appointment {a.Code} has been cancelled.";
 
             return RedirectToAction(nameof(Mine));
         }
@@ -343,7 +385,8 @@ namespace KapSolb.Controllers
             var a = await _db.Appointments
                 .FirstOrDefaultAsync(
                     x => x.AppointmentId == id &&
-                         x.UserId == userId
+                         x.UserId == userId &&
+                         !x.HiddenByResident
                 );
 
             if (a == null)
@@ -351,18 +394,16 @@ namespace KapSolb.Controllers
 
             if (!CanDelete(a.Status))
             {
-                TempData["Error"] =
-                    "Only completed or cancelled appointments can be deleted.";
-
+                TempData["Error"] = "Only completed or cancelled appointments can be deleted.";
                 return RedirectToAction(nameof(Mine));
             }
 
-            _db.Appointments.Remove(a);
+            // BE-18: hide from the resident only; the clinic keeps the record
+            a.HiddenByResident = true;
 
             await _db.SaveChangesAsync();
 
-            TempData["Success"] =
-                $"Appointment {a.Code} was removed from your history.";
+            TempData["Success"] = $"Appointment {a.Code} was removed from your history.";
 
             return RedirectToAction(nameof(Mine));
         }
@@ -373,16 +414,9 @@ namespace KapSolb.Controllers
             // TODO: read from the Doctors table
             var vm = new DirectoryViewModel();
 
-            vm.Doctors.Add(
-                ("Dr. Maria Santos", "General Medicine", "Mon, Wed, Fri")
-            );
-
-            vm.Doctors.Add(
-                ("Dr. Jose Reyes", "Pediatrics", "Tue, Thu")
-            );
-
+            vm.Doctors.Add(("Dr. Maria Santos", "General Medicine", "Mon, Wed, Fri"));
+            vm.Doctors.Add(("Dr. Jose Reyes", "Pediatrics", "Tue, Thu"));
             vm.Hotlines.Add(("Emergency", "911"));
-
             vm.BhwAssignments.Add(("Purok 1", "Ana Dela Cruz"));
 
             return PartialView("_Directory", vm);
@@ -394,16 +428,17 @@ namespace KapSolb.Controllers
             BookAppointmentViewModel? book,
             RequestAssistanceViewModel? request)
         {
-            // Keep Patient Name and Barangay Health ID empty
-            // when creating a new booking form.
             book ??= new BookAppointmentViewModel
             {
                 PreferredDate = DateTime.Today
             };
 
-            request ??= new RequestAssistanceViewModel();
+            // BE-12/13: show the account's name and Health ID (read-only on the form)
+            if (string.IsNullOrWhiteSpace(book.PatientName))
+                book.PatientName = CurrentName;
+            book.BarangayHealthId = CurrentHealthId;
 
-            // Medicine and assistance requests remain account-based.
+            request ??= new RequestAssistanceViewModel();
             request.ResidentName = CurrentName;
             request.BarangayHealthId = CurrentHealthId;
 
