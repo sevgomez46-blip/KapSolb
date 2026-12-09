@@ -13,6 +13,9 @@ namespace KapSolb.ViewModels
 
         [Required]
         public string Unit { get; set; } = "Metric";   // "Metric" or "Imperial"
+
+        public int? Age { get; set; }                   // required (BE-04)
+        public string? Sex { get; set; }                // "Male" or "Female" (BE-04)
     }
 
     // "Your Current BMI" card

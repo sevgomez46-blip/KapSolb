@@ -38,6 +38,17 @@ namespace KapSolb.Controllers
                 return BadRequest(new { error = "Please enter your height and weight." });
             }
 
+            // BE-04: age and gender are required (checked on the server, not only in the browser)
+            if (input.Age == null || input.Age < 2 || input.Age > 120)
+            {
+                return BadRequest(new { error = "Please enter a valid age (2 to 120)." });
+            }
+
+            if (input.Sex != "Male" && input.Sex != "Female")
+            {
+                return BadRequest(new { error = "Please choose a gender." });
+            }
+
             string unit = input.Unit == "Imperial" ? "Imperial" : "Metric";
 
             string? error = CheckRange(input.Height, input.Weight, unit);
@@ -78,7 +89,6 @@ namespace KapSolb.Controllers
 
             var stats = new BmiStatsViewModel();
 
-            // 12 bars (Jan to Dec of this year): average BMI per month, or null
             string[] labels = { "Jan", "Feb", "Mar", "Apr", "May", "Jun",
                                 "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" };
 
@@ -102,11 +112,9 @@ namespace KapSolb.Controllers
                 return Json(stats);
             }
 
-            // Latest BMI
             var latest = records[records.Count - 1];
             stats.Latest = ToResult(latest);
 
-            // Monthly average (this month)
             var thisMonth = records
                 .Where(r => r.RecordedAt.Year == year && r.RecordedAt.Month == month)
                 .ToList();
@@ -115,7 +123,6 @@ namespace KapSolb.Controllers
                 stats.MonthlyAverage = Math.Round(thisMonth.Average(r => r.BmiValue), 1);
             }
 
-            // 30-day change: latest minus the first record in the last 30 days
             DateTime since = DateTime.Now.AddDays(-30);
             var first = records.FirstOrDefault(r => r.RecordedAt >= since);
             if (first != null)
@@ -132,16 +139,13 @@ namespace KapSolb.Controllers
         {
             if (unit == "Imperial")
             {
-                // BMI = 703 x lbs / inches^2
                 return Math.Round(703m * weight / (height * height), 1);
             }
 
-            // BMI = kg / meters^2
             decimal meters = height / 100m;
             return Math.Round(weight / (meters * meters), 1);
         }
 
-        // Same categories as the BMI Reference cards on the page
         private static string BmiStatus(decimal bmi)
         {
             if (bmi < 18.5m) return "Underweight";
@@ -151,7 +155,6 @@ namespace KapSolb.Controllers
             return "Severe Obesity";
         }
 
-        // Blocks typos like 1700 cm or 5 kg for an adult
         private static string? CheckRange(decimal height, decimal weight, string unit)
         {
             if (unit == "Imperial")
