@@ -172,6 +172,14 @@ namespace KapSolb.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("PatientType")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<string>("Relationship")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
                     b.Property<DateTime?>("ServedAt")
                         .HasColumnType("datetime2");
 
@@ -217,6 +225,10 @@ namespace KapSolb.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("RequestId"));
 
+                    b.Property<string>("AccountBarangayHealthId")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
                     b.Property<DateTime>("ClaimDate")
                         .HasColumnType("datetime2");
 
@@ -240,6 +252,26 @@ namespace KapSolb.Migrations
 
                     b.Property<int?>("HandledBy")
                         .HasColumnType("int");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("PatientName")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("PatientType")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<string>("PickupTimeSlot")
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<string>("Relationship")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<int>("ServiceId")
                         .HasColumnType("int");
@@ -690,6 +722,45 @@ namespace KapSolb.Migrations
                     b.ToTable("StockMovements");
                 });
 
+            modelBuilder.Entity("KapSolb.Models.TriviaDailyAttempt", b =>
+                {
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("PlayDay")
+                        .HasColumnType("date");
+
+                    b.Property<string>("AnswersJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("FinishedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsFinished")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("QuestionIdsJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int>("Score")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("StartedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("UserId", "PlayDay");
+
+                    b.ToTable("TriviaDailyAttempts");
+                });
+
             modelBuilder.Entity("KapSolb.Models.TriviaQuestion", b =>
                 {
                     b.Property<int>("QuestionId")
@@ -859,6 +930,13 @@ namespace KapSolb.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<byte[]>("ProfilePicture")
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<string>("ProfilePictureContentType")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
                     b.Property<string>("Sex")
                         .HasMaxLength(10)
                         .HasColumnType("nvarchar(10)");
@@ -1024,6 +1102,15 @@ namespace KapSolb.Migrations
                     b.Navigation("Admin");
 
                     b.Navigation("Medicine");
+                });
+
+            modelBuilder.Entity("KapSolb.Models.TriviaDailyAttempt", b =>
+                {
+                    b.HasOne("KapSolb.Models.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("KapSolb.Models.TriviaScore", b =>

@@ -20,6 +20,14 @@ public class Appointment
     [StringLength(10)]
     public string? PatientBarangayHealthId { get; set; }
 
+    // FE-20: Self or Other
+    [StringLength(10)]
+    public string? PatientType { get; set; }
+
+    // FE-21: Relationship to the account owner
+    [StringLength(50)]
+    public string? Relationship { get; set; }
+
     [Required, StringLength(15)]
     public string ContactNo { get; set; } = "";
 
@@ -39,9 +47,10 @@ public class Appointment
     [StringLength(300)]
     public string? Notes { get; set; }
 
-    public AppointmentStatus Status { get; set; } = AppointmentStatus.Pending;
+    public AppointmentStatus Status { get; set; }
+        = AppointmentStatus.Pending;
 
-    // Reason the clinic gave when it rescheduled or cancelled (shown to the resident)
+    // Reason the clinic gave when it rescheduled or cancelled
     [StringLength(300)]
     public string? StatusReason { get; set; }
 

@@ -27,14 +27,17 @@
          class="ua-error">
     </div>
 
-    <!-- Username -->
+    <!-- Email -->
     <label asp-for="Username" class="ua-label">
-        E-mail or Number
+        E-mail
     </label>
 
     <input asp-for="Username"
+           type="email"
            class="ua-input"
-           placeholder="E-mail or Number" />
+           placeholder="Enter your e-mail"
+           autocomplete="username"
+           required />
 
     <span asp-validation-for="Username"></span>
 

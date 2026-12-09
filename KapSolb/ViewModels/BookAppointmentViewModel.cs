@@ -16,11 +16,17 @@ namespace KapSolb.ViewModels
         [StringLength(300)]
         public string? Notes { get; set; }
 
+        [Required(ErrorMessage = "Please select who the appointment is for.")]
+        [RegularExpression("^(Self|Other)$")]
+        public string PatientType { get; set; } = "Self";
+
         [Required(ErrorMessage = "Please enter the patient's name.")]
         [StringLength(100)]
         public string? PatientName { get; set; }
 
-        [Required(ErrorMessage = "Please enter the patient's Barangay Health ID.")]
+        [StringLength(50)]
+        public string? Relationship { get; set; }
+
         [StringLength(10)]
         public string? BarangayHealthId { get; set; }
     }

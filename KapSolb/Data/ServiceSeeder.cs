@@ -4,12 +4,35 @@ namespace KapSolb.Data
 {
     public static class ServiceSeeder
     {
-        public const string AssistanceCategory = "Medicine & Assistance";
+        public const string AssistanceCategory =
+            "Medicine & Assistance";
 
-        // Adds any missing services from the Figma list.
-        // Safe to run on every startup: existing services are skipped.
-        public static void EnsureServices(ApplicationDbContext context)
+        public static void EnsureServices(
+            ApplicationDbContext context)
         {
+            var services = context.Services.ToList();
+
+            // FE-17: Retain Infant / Child Vaccine.
+            RenameExistingService(
+                services,
+                "Vaccination & Immunization",
+                "Infant / Child Vaccine",
+                "Child Vaccination",
+                "Child Vaccine",
+                "Infant / Child Vaccination"
+            );
+
+            // FE-18: Rename Dengue service.
+            RenameExistingService(
+                services,
+                "Disease Screening",
+                "Dengue Seasonal Disease",
+                "Dengue / Seasonal Diseases",
+                "Dengue / Seasonal Disease",
+                "Dengue Seasonal Diseases",
+                "Dengue"
+            );
+
             var wanted = new List<(string Category, string Name)>
             {
                 ("Check-Ups & Consultations", "General Check-Up"),
@@ -29,30 +52,69 @@ namespace KapSolb.Data
 
                 ("Disease Screening", "BP / Blood Sugar Monitoring"),
                 ("Disease Screening", "TB-DOTS Screening"),
-                ("Disease Screening", "Dengue / Seasonal Diseases"),
+                ("Disease Screening", "Dengue Seasonal Disease"),
 
                 (AssistanceCategory, "Free Maintenance Medicines"),
                 (AssistanceCategory, "PhilHealth Konsulta Registration"),
                 (AssistanceCategory, "Medical Certificate / Referral")
             };
 
-            var existing = context.Services
-                .Select(s => s.ServiceName.ToLower())
-                .ToList();
-
             foreach (var w in wanted)
             {
-                if (!existing.Contains(w.Name.ToLower()))
+                bool exists = services.Any(s =>
+                    SameName(s.ServiceName, w.Name));
+
+                if (!exists)
                 {
-                    context.Services.Add(new Service
+                    var service = new Service
                     {
                         Category = w.Category,
                         ServiceName = w.Name
-                    });
+                    };
+
+                    context.Services.Add(service);
+                    services.Add(service);
                 }
             }
 
             context.SaveChanges();
+        }
+
+        private static void RenameExistingService(
+            List<Service> services,
+            string category,
+            string newName,
+            params string[] oldNames)
+        {
+            var existing = services.FirstOrDefault(s =>
+                SameName(s.ServiceName, newName));
+
+            if (existing != null)
+            {
+                existing.Category = category;
+                return;
+            }
+
+            var legacy = services.FirstOrDefault(s =>
+                oldNames.Any(name =>
+                    SameName(s.ServiceName, name)));
+
+            if (legacy != null)
+            {
+                legacy.ServiceName = newName;
+                legacy.Category = category;
+            }
+        }
+
+        private static bool SameName(
+            string? first,
+            string? second)
+        {
+            return string.Equals(
+                first?.Trim(),
+                second?.Trim(),
+                StringComparison.OrdinalIgnoreCase
+            );
         }
     }
 }

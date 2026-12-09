@@ -22,26 +22,27 @@ namespace KapSolb.Controllers
         private int CurrentUserId =>
             int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
-        // GET /Notifications?type=Appointment
+        // GET /Notifications
+
         public async Task<IActionResult> Index(string? type)
         {
             int userId = CurrentUserId;
 
-            // Synchronize missing announcement notifications.
-            await NotificationHelper.EnsureAnnouncementNotificationsAsync(
-                _db, userId);
+            await NotificationHelper
+                .EnsureAnnouncementNotificationsAsync(_db, userId);
 
             var query = _db.Notifications
                 .Where(n => n.UserId == userId);
 
             NotificationType parsed;
 
-            bool hasFilter = Enum.TryParse(type, true, out parsed)
-                && Enum.IsDefined(typeof(NotificationType), parsed);
+            bool hasFilter =
+                Enum.TryParse(type, true, out parsed) &&
+                Enum.IsDefined(typeof(NotificationType), parsed);
 
-            if (hasFilter && parsed == NotificationType.Appointment)
+            if (hasFilter &&
+                parsed == NotificationType.Appointment)
             {
-                // Medicine alerts also appear under Appointments.
                 query = query.Where(n =>
                     n.Type == NotificationType.Appointment ||
                     n.Type == NotificationType.Medicine);
@@ -55,39 +56,40 @@ namespace KapSolb.Controllers
                 .OrderByDescending(n => n.CreatedAt)
                 .ToListAsync();
 
-            var vm = new NotificationsPageViewModel();
+            var vm = new NotificationsPageViewModel
+            {
+                SelectedType = hasFilter
+                    ? parsed.ToString()
+                    : null,
 
-            vm.SelectedType = hasFilter
-                ? parsed.ToString()
-                : null;
+                UnreadCount = await _db.Notifications
+                    .CountAsync(n =>
+                        n.UserId == userId && !n.IsRead),
 
-            vm.UnreadCount = await _db.Notifications
-                .CountAsync(n => n.UserId == userId && !n.IsRead);
-
-            vm.TotalCount = await _db.Notifications
-                .CountAsync(n => n.UserId == userId);
+                TotalCount = await _db.Notifications
+                    .CountAsync(n => n.UserId == userId)
+            };
 
             foreach (var n in list)
             {
-                var item = new NotificationItemViewModel();
-
-                item.Id = n.NotificationId;
-                item.Type = n.Type.ToString();
-                item.Title = n.Title;
-                item.Message = n.Message;
-                item.IsRead = n.IsRead;
-                item.CreatedAt = n.CreatedAt;
-                item.TimeAgo = TimeAgo(n.CreatedAt);
-                item.ReferenceId = n.ReferenceId;
-
-                vm.Items.Add(item);
+                vm.Items.Add(new NotificationItemViewModel
+                {
+                    Id = n.NotificationId,
+                    Type = n.Type.ToString(),
+                    Title = n.Title,
+                    Message = n.Message,
+                    IsRead = n.IsRead,
+                    CreatedAt = n.CreatedAt,
+                    TimeAgo = TimeAgo(n.CreatedAt),
+                    ReferenceId = n.ReferenceId
+                });
             }
 
             return View(vm);
         }
 
         // POST /Notifications/OpenDetails/5
-        // Open notification details and mark it as read.
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> OpenDetails(int id)
@@ -104,7 +106,6 @@ namespace KapSolb.Controllers
 
             int referenceId = n.ReferenceId ?? 0;
 
-            // Retrieve the original announcement if available.
             var announcement =
                 n.Type == NotificationType.Advisory &&
                 referenceId > 0
@@ -116,19 +117,27 @@ namespace KapSolb.Controllers
 
             string category = n.Type switch
             {
-                NotificationType.Appointment => "Appointment",
+                NotificationType.Appointment =>
+                    "Appointment",
 
-                NotificationType.Medicine => "Medicine & Assistance",
+                NotificationType.Medicine =>
+                    "Medicine & Assistance",
 
                 NotificationType.Advisory =>
                     announcement?.Type ?? "Health Advisory",
 
-                NotificationType.Trivia => "Trivia and Reminders",
+                NotificationType.Trivia =>
+                    "Trivia and Reminders",
 
                 _ => n.Type.ToString()
             };
 
-            // Health advisories do not need schedule or location.
+            bool isAppointment =
+                n.Type == NotificationType.Appointment;
+
+            bool isRequest =
+                n.Type == NotificationType.Medicine;
+
             bool isAdvisory =
                 string.Equals(
                     category,
@@ -140,28 +149,56 @@ namespace KapSolb.Controllers
                     "Advisory",
                     StringComparison.OrdinalIgnoreCase);
 
-            // Link related appointment or request details.
-            string? relatedUrl = null;
+            // Use the original notification event.
+            // Never replace it with the current appointment status.
 
-            if (referenceId > 0)
+            string? eventStatus = null;
+            string? reminder = null;
+
+            if (isAppointment || isRequest)
             {
-                if (n.Type == NotificationType.Appointment)
+                eventStatus = GetEventStatus(n.Title);
+
+                if (isAppointment &&
+                    eventStatus == "Confirmed")
                 {
-                    relatedUrl = Url.Action(
-                        "Details",
-                        "Appointments",
-                        new { id = referenceId });
+                    reminder =
+                        "Please bring your Barangay Health ID, " +
+                        "appointment reference, and any relevant " +
+                        "medical records or prescriptions. " +
+                        "Check My Appointments for your latest " +
+                        "schedule before visiting the health center.";
                 }
-                else if (n.Type == NotificationType.Medicine)
+
+                if (isAppointment &&
+                    eventStatus == "Rescheduled")
                 {
-                    relatedUrl = Url.Action(
-                        "Details",
-                        "Requests",
-                        new { id = referenceId });
+                    reminder =
+                        "Please review the proposed schedule " +
+                        "in My Appointments.";
+                }
+
+                if (isRequest &&
+                    eventStatus == "Ready for Pickup")
+                {
+                    reminder =
+                        "Please bring your Barangay Health ID " +
+                        "and request reference. Check your latest " +
+                        "pickup instructions before visiting.";
+                }
+
+                if (eventStatus == "Pending")
+                {
+                    reminder =
+                        "This notification records the original " +
+                        "submission. Wait for confirmation from " +
+                        "the health center and check My Appointments " +
+                        "for the latest status.";
                 }
             }
 
-            // Mark only this notification as read.
+            // Mark this notification as read.
+
             if (!n.IsRead)
             {
                 n.IsRead = true;
@@ -174,14 +211,33 @@ namespace KapSolb.Controllers
                     x.UserId == userId &&
                     !x.IsRead);
 
-            // Return the information for the notification modal.
+            string message =
+                announcement?.Message ?? n.Message;
+
+            if (!string.IsNullOrWhiteSpace(reminder))
+            {
+                message += "\n\nReminder: " + reminder;
+            }
+
+            // Do not automatically insert live appointment details
+            // inside a historical notification.
+
+            string? relatedUrl = null;
+
+            string? relatedPageUrl =
+                isAppointment || isRequest
+                    ? Url.Action("Mine", "Appointments")
+                    : null;
+
             return Json(new
             {
                 title = announcement?.Title ?? n.Title,
 
-                message = announcement?.Message ?? n.Message,
+                message,
 
-                category = category,
+                category,
+
+                eventStatus,
 
                 posted = (announcement?.PostedAt ?? n.CreatedAt)
                     .ToString("MMM d, yyyy h:mm tt"),
@@ -194,13 +250,16 @@ namespace KapSolb.Controllers
                     ? null
                     : announcement?.Location,
 
-                relatedUrl = relatedUrl,
+                relatedUrl,
 
-                unreadCount = unreadCount
+                relatedPageUrl,
+
+                unreadCount
             });
         }
 
         // POST /Notifications/MarkRead/5
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> MarkRead(
@@ -224,6 +283,7 @@ namespace KapSolb.Controllers
         }
 
         // POST /Notifications/MarkAllRead
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> MarkAllRead(string? type)
@@ -241,6 +301,46 @@ namespace KapSolb.Controllers
                 "All notifications marked as read.";
 
             return RedirectToAction(nameof(Index), new { type });
+        }
+
+        // Identify the historical notification event.
+
+        private static string? GetEventStatus(string title)
+        {
+            string text = (title ?? "")
+                .Trim()
+                .ToLowerInvariant();
+
+            if (text.Contains("rescheduled"))
+                return "Rescheduled";
+
+            if (text.Contains("cancelled") ||
+                text.Contains("canceled"))
+                return "Cancelled";
+
+            if (text.Contains("rejected"))
+                return "Rejected";
+
+            if (text.Contains("ready") &&
+                text.Contains("pickup"))
+                return "Ready for Pickup";
+
+            if (text.Contains("claimed"))
+                return "Claimed";
+
+            if (text.Contains("completed"))
+                return "Completed";
+
+            if (text.Contains("confirmed") ||
+                text.Contains("approved"))
+                return "Confirmed";
+
+            if (text.Contains("pending") ||
+                text.Contains("booked") ||
+                text.Contains("submitted"))
+                return "Pending";
+
+            return null;
         }
 
         private static string TimeAgo(DateTime when)

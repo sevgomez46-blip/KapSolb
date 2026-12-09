@@ -23,6 +23,13 @@ namespace KapSolb.Controllers
                 .Take(3)
                 .ToListAsync();
 
+            var clinicSettings = await _db.ClinicSettings
+                .AsNoTracking()
+                .OrderBy(c => c.SettingId)
+                .FirstOrDefaultAsync();
+
+            ViewBag.ClinicSettings = clinicSettings;
+
             return View(announcements);
         }
 

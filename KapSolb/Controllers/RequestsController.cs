@@ -20,26 +20,160 @@ namespace KapSolb.Controllers
             _db = db;
         }
 
-        private int CurrentUserId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-        private string CurrentName => User.FindFirstValue(ClaimTypes.Name) ?? "";
-        private string CurrentHealthId => User.FindFirstValue("HealthId") ?? "";
+        private int CurrentUserId =>
+            int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+        private string CurrentName =>
+            User.FindFirstValue(ClaimTypes.Name) ?? "";
+
+        private string CurrentHealthId =>
+            User.FindFirstValue("HealthId") ?? "";
+
+        private static DateTime PhilippineNow =>
+            DateTime.UtcNow.AddHours(8);
 
         // POST /Requests/Create
+
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind(Prefix = "Request")] RequestAssistanceViewModel model)
+        public async Task<IActionResult> Create(
+            [Bind(Prefix = "Request")] RequestAssistanceViewModel model)
         {
-            var claimOptions = new AppointmentsIndexViewModel().ClaimMethodOptions;
+            int userId = CurrentUserId;
 
-            if (model.PreferredClaimDate.Date < DateTime.Today)
+            var user = await _db.Users.FindAsync(userId);
+
+            if (user == null)
+                return RedirectToAction("Login", "Account");
+
+            var options = new AppointmentsIndexViewModel();
+
+            DateTime now = PhilippineNow;
+
+            // Always use the logged-in account owner's Health ID.
+
+            model.BarangayHealthId = user.BarangayHealthId;
+            model.ResidentName = CurrentName;
+
+            ModelState.Remove("Request.BarangayHealthId");
+            ModelState.Remove("Request.ResidentName");
+
+            if (string.IsNullOrWhiteSpace(model.BarangayHealthId))
             {
-                ModelState.AddModelError("Request.PreferredClaimDate", "Claim date cannot be in the past.");
+                ModelState.AddModelError(
+                    "Request.BarangayHealthId",
+                    "Your account does not have a Barangay Health ID."
+                );
             }
 
-            if (!claimOptions.Contains(model.ClaimMethod))
+            // Self or Other Person
+
+            if (model.PatientType == "Self")
             {
-                ModelState.AddModelError("Request.ClaimMethod", "Please choose a valid claim method.");
+                model.PatientName = CurrentName;
+                model.Relationship = null;
+
+                ModelState.Remove("Request.PatientName");
+                ModelState.Remove("Request.Relationship");
             }
+            else if (model.PatientType == "Other")
+            {
+                model.PatientName = model.PatientName?.Trim();
+                model.Relationship = model.Relationship?.Trim();
+
+                if (string.IsNullOrWhiteSpace(model.Relationship))
+                {
+                    ModelState.AddModelError(
+                        "Request.Relationship",
+                        "Please enter the patient's relationship to you."
+                    );
+                }
+                else if (model.Relationship.Length > 50)
+                {
+                    ModelState.AddModelError(
+                        "Request.Relationship",
+                        "Relationship must not exceed 50 characters."
+                    );
+                }
+            }
+            else
+            {
+                ModelState.AddModelError(
+                    "Request.PatientType",
+                    "Please select Self or Other Person."
+                );
+            }
+
+            if (string.IsNullOrWhiteSpace(model.PatientName))
+            {
+                ModelState.AddModelError(
+                    "Request.PatientName",
+                    "Please enter the patient's name."
+                );
+            }
+            else if (model.PatientName.Length > 100)
+            {
+                ModelState.AddModelError(
+                    "Request.PatientName",
+                    "Patient name must not exceed 100 characters."
+                );
+            }
+
+            // Validate request details
+
+            if (string.IsNullOrWhiteSpace(model.RequestDetails))
+            {
+                ModelState.AddModelError(
+                    "Request.RequestDetails",
+                    "Please enter the medicine or request details."
+                );
+            }
+
+            // Validate claim date
+
+            if (model.PreferredClaimDate.Date < now.Date)
+            {
+                ModelState.AddModelError(
+                    "Request.PreferredClaimDate",
+                    "Claim date cannot be in the past."
+                );
+            }
+
+            // Validate claim method
+
+            if (!options.ClaimMethodOptions.Contains(model.ClaimMethod))
+            {
+                ModelState.AddModelError(
+                    "Request.ClaimMethod",
+                    "Please choose a valid claim method."
+                );
+            }
+
+            // FE-24: Validate pickup time
+
+            bool validSlot =
+                options.TimeSlotOptions.Contains(model.PickupTimeSlot);
+
+            if (!validSlot)
+            {
+                ModelState.AddModelError(
+                    "Request.PickupTimeSlot",
+                    "Please choose a valid pickup time."
+                );
+            }
+
+            if (validSlot &&
+                model.PreferredClaimDate.Date == now.Date &&
+                IsPastTimeSlot(model.PickupTimeSlot, now.TimeOfDay))
+            {
+                ModelState.AddModelError(
+                    "Request.PickupTimeSlot",
+                    "That pickup time has already passed. " +
+                    "Please choose another time or date."
+                );
+            }
+
+            // Validate assistance service
 
             bool serviceExists = await _db.Services.AnyAsync(s =>
                 s.ServiceId == model.ServiceId &&
@@ -47,96 +181,231 @@ namespace KapSolb.Controllers
 
             if (!serviceExists)
             {
-                ModelState.AddModelError("Request.ServiceId", "Please choose a valid assistance type.");
+                ModelState.AddModelError(
+                    "Request.ServiceId",
+                    "Please choose a valid assistance type."
+                );
             }
+
+            // Return validation errors
 
             if (!ModelState.IsValid)
             {
-                var errors = ModelState.Values.SelectMany(v => v.Errors);
-                TempData["Error"] = errors.First().ErrorMessage;
+                var errors = ModelState.Values
+                    .SelectMany(v => v.Errors)
+                    .Select(e => e.ErrorMessage)
+                    .Where(e => !string.IsNullOrWhiteSpace(e))
+                    .Distinct()
+                    .ToList();
+
+                TempData["Error"] = errors.Count > 0
+                    ? string.Join(" ", errors)
+                    : "Please check the request form.";
+
                 return RedirectToAction("Index", "Appointments");
             }
 
-            var request = new AssistanceRequest();
-            request.UserId = CurrentUserId;
-            request.ServiceId = model.ServiceId;
-            request.Details = model.RequestDetails.Trim();
-            request.ClaimMethod = model.ClaimMethod;
-            request.ClaimDate = model.PreferredClaimDate.Date;
-            request.Status = RequestStatus.Pending;
+            // Save assistance request
 
-            // Unique temporary code (Code must be unique); replaced right after saving
-            request.Code = Guid.NewGuid().ToString("N").Substring(0, 20);
+            var request = new AssistanceRequest
+            {
+                UserId = userId,
+
+                ServiceId = model.ServiceId,
+
+                Details = model.RequestDetails.Trim(),
+
+                ClaimMethod = model.ClaimMethod,
+
+                ClaimDate = model.PreferredClaimDate.Date,
+
+                PickupTimeSlot = model.PickupTimeSlot,
+
+                // FE-25: Save additional notes and prescription reference
+                Notes = string.IsNullOrWhiteSpace(model.Notes)
+                    ? null
+                    : model.Notes.Trim(),
+
+                PatientType = model.PatientType,
+
+                PatientName = model.PatientName!.Trim(),
+
+                Relationship = model.PatientType == "Other"
+                    ? model.Relationship?.Trim()
+                    : null,
+
+                AccountBarangayHealthId = model.BarangayHealthId,
+
+                Status = RequestStatus.Pending,
+
+                Code = Guid.NewGuid()
+                    .ToString("N")
+                    .Substring(0, 20)
+            };
+
+            await using var transaction =
+                await _db.Database.BeginTransactionAsync();
 
             _db.AssistanceRequests.Add(request);
+
             await _db.SaveChangesAsync();
 
-            request.Code = $"REQ-{DateTime.Now.Year}-{request.RequestId:D3}";
-            await NotificationHelper.AddAsync(_db, CurrentUserId, NotificationType.Medicine,
+            request.Code =
+                $"REQ-{PhilippineNow.Year}-{request.RequestId:D3}";
+
+            await NotificationHelper.AddAsync(
+                _db,
+                userId,
+                NotificationType.Medicine,
                 "Request submitted",
-                $"Your request {request.Code} is pending. Preferred claim date: {request.ClaimDate:MMM d, yyyy}.",
-                request.RequestId);
+                $"Your request {request.Code} is pending confirmation. " +
+                $"Preferred claim date: {request.ClaimDate:MMM d, yyyy}. " +
+                $"Preferred pickup time: {request.PickupTimeSlot}.",
+                request.RequestId
+            );
+
             await _db.SaveChangesAsync();
 
-            TempData["Success"] = $"Request submitted! Reference: {request.Code}";
+            await transaction.CommitAsync();
+
+            TempData["Success"] =
+                $"Request submitted! Reference: {request.Code}";
+
             return RedirectToAction("Mine", "Appointments");
         }
 
         // GET /Requests/Details/5
+
         public async Task<IActionResult> Details(int id)
         {
             var request = await _db.AssistanceRequests
                 .Include(r => r.Service)
-                .FirstOrDefaultAsync(r => r.RequestId == id && r.UserId == CurrentUserId);
+                .FirstOrDefaultAsync(r =>
+                    r.RequestId == id &&
+                    r.UserId == CurrentUserId);
 
-            if (request == null) return NotFound();
+            if (request == null)
+                return NotFound();
 
-            var vm = new AppointmentDetailsViewModel();
-            vm.Code = request.Code;
-            vm.ServiceCategory = request.Service?.Category ?? "";
-            vm.SpecificService = request.Service?.ServiceName ?? "";
-            vm.Name = CurrentName;
-            vm.BarangayHealthId = CurrentHealthId;
-            vm.Date = request.ClaimDate;
-            vm.TimeSlot = null;
-            vm.Details = request.Details;
-            vm.Location = request.ClaimMethod;
-            vm.Status = StatusText(request.Status);
+            string pickupDetails =
+                string.IsNullOrWhiteSpace(request.PickupTimeSlot)
+                    ? request.ClaimMethod
+                    : $"{request.PickupTimeSlot} — {request.ClaimMethod}";
 
-            // Reuses the appointment details popup (same ViewModel)
-            return PartialView("~/Views/Appointments/_AppointmentDetails.cshtml", vm);
+            var vm = new AppointmentDetailsViewModel
+            {
+                Code = request.Code,
+
+                ServiceCategory = request.Service?.Category ?? "",
+
+                SpecificService = request.Service?.ServiceName ?? "",
+
+                Name = string.IsNullOrWhiteSpace(request.PatientName)
+                    ? CurrentName
+                    : request.PatientName,
+
+                BarangayHealthId =
+                    string.IsNullOrWhiteSpace(request.AccountBarangayHealthId)
+                        ? CurrentHealthId
+                        : request.AccountBarangayHealthId,
+
+                Date = request.ClaimDate,
+
+                TimeSlot = pickupDetails,
+
+                Details = request.Details,
+
+                Location = request.ClaimMethod,
+
+                Status = StatusText(request.Status)
+            };
+
+            ViewData["PatientType"] = request.PatientType;
+
+            ViewData["Relationship"] = request.Relationship;
+
+            ViewData["RequestNotes"] = request.Notes;
+
+            ViewData["IsAssistanceRequest"] = true;
+
+            return PartialView(
+                "~/Views/Appointments/_AppointmentDetails.cshtml",
+                vm
+            );
         }
 
         // POST /Requests/Cancel/5
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Cancel(int id)
         {
             var request = await _db.AssistanceRequests
-                .FirstOrDefaultAsync(r => r.RequestId == id && r.UserId == CurrentUserId);
+                .FirstOrDefaultAsync(r =>
+                    r.RequestId == id &&
+                    r.UserId == CurrentUserId);
 
-            if (request == null) return NotFound();
+            if (request == null)
+                return NotFound();
 
             if (request.Status != RequestStatus.Pending)
             {
-                TempData["Error"] = "Only pending requests can be cancelled.";
+                TempData["Error"] =
+                    "Only pending requests can be cancelled.";
+
                 return RedirectToAction("Mine", "Appointments");
             }
 
             request.Status = RequestStatus.Cancelled;
-            await NotificationHelper.AddAsync(_db, CurrentUserId, NotificationType.Medicine,
+
+            await NotificationHelper.AddAsync(
+                _db,
+                CurrentUserId,
+                NotificationType.Medicine,
                 "Request cancelled",
                 $"You cancelled request {request.Code}.",
-                request.RequestId);
+                request.RequestId
+            );
+
             await _db.SaveChangesAsync();
 
-            TempData["Success"] = $"Request {request.Code} has been cancelled.";
+            TempData["Success"] =
+                $"Request {request.Code} has been cancelled.";
+
             return RedirectToAction("Mine", "Appointments");
+        }
+
+        // Helpers
+
+        private static bool IsPastTimeSlot(
+            string? timeSlot,
+            TimeSpan now)
+        {
+            if (string.IsNullOrWhiteSpace(timeSlot))
+                return true;
+
+            if (timeSlot.StartsWith(
+                "Morning",
+                StringComparison.OrdinalIgnoreCase))
+            {
+                return now >= new TimeSpan(11, 0, 0);
+            }
+
+            if (timeSlot.StartsWith(
+                "Afternoon",
+                StringComparison.OrdinalIgnoreCase))
+            {
+                return now >= new TimeSpan(16, 0, 0);
+            }
+
+            return false;
         }
 
         private static string StatusText(RequestStatus status)
         {
-            if (status == RequestStatus.ReadyForPickup) return "Ready for Pickup";
+            if (status == RequestStatus.ReadyForPickup)
+                return "Ready for Pickup";
+
             return status.ToString();
         }
     }
