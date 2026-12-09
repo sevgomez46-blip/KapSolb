@@ -91,7 +91,8 @@ namespace KapSolb.Controllers
                 ModelState.AddModelError(nameof(model.Birthdate), "Birthdate cannot be in the future.");
             }
 
-            string email = (model.Email ?? "").Trim();
+            // Lowercase, same as registration, so login keeps working
+            string email = (model.Email ?? "").Trim().ToLower();
             bool emailTaken = await _db.Users.AnyAsync(u => u.Email == email && u.UserId != userId);
             if (emailTaken)
             {

@@ -51,12 +51,14 @@ public class AuthenticationService : Interfaces.IAuthenticationService
         return (true, "");
     }
 
-    public async Task<User?> ValidateUserAsync(string emailOrContact, string password)
+    // Residents log in with EMAIL only (BE-02)
+    public async Task<User?> ValidateUserAsync(string email, string password)
     {
-        var key = emailOrContact.Trim().ToLower();
+        var key = (email ?? "").Trim().ToLower();
+        if (!key.Contains('@')) return null;
 
         var user = await _db.Users
-            .Where(u => u.Email == key || u.ContactNo == key)
+            .Where(u => u.Email == key)
             .FirstOrDefaultAsync();
         if (user == null) return null;
 
