@@ -1312,3 +1312,8 @@ html {
 .lp-update-detail {
     text-align: center;
 }
+
+.lp-update-gray {
+    background: #8E8E8E;
+    color: #FFFFFF;
+}

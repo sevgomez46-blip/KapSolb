@@ -1,4 +1,7 @@
-﻿using System.Security.Claims;
+﻿
+using System.Globalization;
+using System.Security.Claims;
+using System.Text.Json;
 using KapSolb.Data;
 using KapSolb.Models;
 using KapSolb.Services;
@@ -21,159 +24,731 @@ namespace KapSolb.Controllers
             _db = db;
         }
 
-        private int CurrentUserId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        private int CurrentUserId =>
+            int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
-        // GET /Trivia   (home: topic, highest score, streak)
+        // Philippine date and time
+        private static DateTime PhilippineNow =>
+            DateTime.UtcNow.AddHours(8);
+
+        private static DateTime Today =>
+            PhilippineNow.Date;
+
+
+        // ==========================================
+        // SERVER-RECORDED ANSWER
+        // ==========================================
+
+        private sealed class SavedAnswer
+        {
+            public SavedAnswer() { }
+
+            public int QuestionId { get; set; }
+
+            public string? Choice { get; set; }
+
+            public bool Correct { get; set; }
+
+            public string CorrectChoice { get; set; } = "";
+
+            public string? Explanation { get; set; }
+
+            public int PointsEarned { get; set; }
+        }
+
+
+        // ==========================================
+        // TRIVIA HOMEPAGE
+        // ==========================================
+
         public async Task<IActionResult> Index()
         {
             int userId = CurrentUserId;
-            var questions = await GetTodaysQuestionsAsync();
+            DateTime today = Today;
+
+            var attempt = await GetAttemptAsync(userId, today);
+
+            var questions = attempt == null
+                ? await GetTodaysQuestionsAsync(today)
+                : await GetAttemptQuestionsAsync(attempt);
+
+            bool completed = attempt?.IsFinished == true;
+
+            int? todayScore = completed
+                ? attempt!.Score
+                : null;
+
+            // Respect scores saved before this feature
+            // was introduced.
+            if (attempt == null)
+            {
+                todayScore = await GetLegacyTodayScoreAsync(
+                    userId,
+                    today
+                );
+
+                completed = todayScore.HasValue;
+            }
+
+            ViewData["TriviaCompletedToday"] = completed;
+
+            ViewData["TriviaTodayScore"] =
+                todayScore.GetValueOrDefault();
+
+            ViewData["TriviaHasAttempt"] =
+                attempt != null && !completed;
 
             var vm = new TriviaHomeViewModel();
+
             vm.Topic = TopicOf(questions);
-            vm.QuestionCount = Math.Min(QuestionsPerGame, questions.Count);
-            vm.TotalPoints = questions.Take(QuestionsPerGame).Sum(q => q.Points);
+
+            vm.QuestionCount = Math.Min(
+                QuestionsPerGame,
+                questions.Count
+            );
+
+            vm.TotalPoints = questions
+                .Take(QuestionsPerGame)
+                .Sum(q => q.Points);
+
             vm.HighestScore = await HighestScoreAsync(userId);
+
             vm.CurrentStreak = await StreakAsync(userId);
 
             return View(vm);
         }
 
-        // GET /Trivia/Play   (5 random questions from today's set)
+
+        // ==========================================
+        // START OR RESUME DAILY TRIVIA
+        // ==========================================
+
+        [ResponseCache(
+            NoStore = true,
+            Location = ResponseCacheLocation.None)]
         public async Task<IActionResult> Play()
         {
-            var questions = await GetTodaysQuestionsAsync();
+            int userId = CurrentUserId;
+            DateTime today = Today;
 
-            var picked = questions
-                .OrderBy(q => Random.Shared.Next())
-                .Take(QuestionsPerGame)
-                .ToList();
+            var attempt = await GetAttemptAsync(
+                userId,
+                today
+            );
+
+            // A completed daily game cannot be replayed.
+            if (attempt?.IsFinished == true)
+            {
+                return RedirectToAction(nameof(Index));
+            }
+
+            if (attempt == null)
+            {
+                var legacyScore =
+                    await GetLegacyTodayScoreAsync(
+                        userId,
+                        today
+                    );
+
+                if (legacyScore.HasValue)
+                {
+                    return RedirectToAction(nameof(Index));
+                }
+
+                var available =
+                    await GetTodaysQuestionsAsync(today);
+
+                var picked = available
+                    .OrderBy(q => Random.Shared.Next())
+                    .Take(QuestionsPerGame)
+                    .ToList();
+
+                if (picked.Count == 0)
+                {
+                    return View(new TriviaPlayViewModel());
+                }
+
+                // Save the assigned questions permanently
+                // for this user's daily attempt.
+                attempt = new TriviaDailyAttempt
+                {
+                    UserId = userId,
+
+                    PlayDay = today,
+
+                    QuestionIdsJson = JsonSerializer.Serialize(
+                        picked.Select(q => q.QuestionId).ToList()
+                    ),
+
+                    AnswersJson = "[]",
+
+                    Score = 0,
+
+                    IsFinished = false,
+
+                    StartedAt = PhilippineNow
+                };
+
+                _db.TriviaDailyAttempts.Add(attempt);
+
+                try
+                {
+                    await _db.SaveChangesAsync();
+                }
+                catch (DbUpdateException)
+                {
+                    // Another browser tab may have created
+                    // the same daily attempt first.
+                    _db.Entry(attempt).State =
+                        EntityState.Detached;
+
+                    var existing = await GetAttemptAsync(
+                        userId,
+                        today
+                    );
+
+                    if (existing == null)
+                    {
+                        throw;
+                    }
+
+                    attempt = existing;
+                }
+            }
+
+            if (attempt.IsFinished)
+            {
+                return RedirectToAction(nameof(Index));
+            }
+
+            var questions =
+                await GetAttemptQuestionsAsync(attempt);
+
+            var assignedIds = ReadQuestionIds(attempt);
+
+            // Avoid changing the assigned questions if an
+            // administrator deletes one during the game.
+            if (questions.Count != assignedIds.Count)
+            {
+                return Conflict(
+                    "A question in today's trivia was removed. " +
+                    "Please contact the administrator."
+                );
+            }
 
             var vm = new TriviaPlayViewModel();
+
             vm.Topic = TopicOf(questions);
-            foreach (var q in picked)
+
+            foreach (var q in questions)
             {
                 vm.Questions.Add(ToQuestionViewModel(q));
             }
 
+            // Used by the frontend to restore game progress.
+            ViewData["TriviaDailyState"] = new
+            {
+                playDay = FormatDay(today),
+
+                score = attempt.Score,
+
+                answers = ReadAnswers(attempt)
+            };
+
             return View(vm);
         }
 
-        // POST /Trivia/Answer   (JSON: check one answer)
+
+        // ==========================================
+        // CHECK AND SAVE ONE ANSWER
+        // ==========================================
+
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Answer([FromBody] TriviaAnswerInputViewModel input)
+        public async Task<IActionResult> Answer(
+            [FromBody] TriviaAnswerInputViewModel input)
         {
             if (input == null)
             {
-                return BadRequest(new { error = "No answer received." });
+                return BadRequest(new
+                {
+                    error = "No answer received."
+                });
             }
 
-            var q = await _db.TriviaQuestions.FindAsync(input.QuestionId);
+            int userId = CurrentUserId;
+            DateTime today = Today;
+
+            if (!IsCurrentPlayDay(today))
+            {
+                return Conflict(new
+                {
+                    error = "The trivia day has changed. " +
+                            "Please reload the game."
+                });
+            }
+
+            var attempt = await GetAttemptAsync(
+                userId,
+                today
+            );
+
+            if (attempt == null)
+            {
+                return BadRequest(new
+                {
+                    error = "Please start today's trivia first."
+                });
+            }
+
+            if (attempt.IsFinished)
+            {
+                return Conflict(new
+                {
+                    error = "You already completed today's trivia."
+                });
+            }
+
+            var assignedIds = ReadQuestionIds(attempt);
+
+            var answers = ReadAnswers(attempt);
+
+            if (!assignedIds.Contains(input.QuestionId))
+            {
+                return BadRequest(new
+                {
+                    error = "This question is not part of your game."
+                });
+            }
+
+            // An answered question cannot be changed.
+            var previous = answers.FirstOrDefault(
+                a => a.QuestionId == input.QuestionId
+            );
+
+            if (previous != null)
+            {
+                return AnswerResponse(
+                    previous,
+                    attempt.Score
+                );
+            }
+
+            if (answers.Count >= assignedIds.Count ||
+                answers.Count >= QuestionsPerGame)
+            {
+                return Conflict(new
+                {
+                    error = "All daily questions have been answered."
+                });
+            }
+
+            // Prevent answering questions out of order.
+            int expectedQuestionId =
+                assignedIds[answers.Count];
+
+            if (input.QuestionId != expectedQuestionId)
+            {
+                return BadRequest(new
+                {
+                    error = "Please answer the current question first."
+                });
+            }
+
+            var q = await _db.TriviaQuestions.FindAsync(
+                input.QuestionId
+            );
+
             if (q == null)
             {
-                return NotFound(new { error = "Question not found." });
+                return NotFound(new
+                {
+                    error = "Question not found."
+                });
             }
 
-            bool correct = IsCorrect(q, input.Choice);
+            string? choice =
+                string.IsNullOrWhiteSpace(input.Choice)
+                    ? null
+                    : input.Choice.Trim().ToUpperInvariant();
 
-            var result = new TriviaAnswerResultViewModel();
-            result.Correct = correct;
-            result.CorrectChoice = q.CorrectChoice.Trim().ToUpper();
-            result.Explanation = q.Explanation;
-            result.PointsEarned = correct ? q.Points : 0;
+            // Null means Skip.
+            if (choice != null &&
+                !IsValidChoice(q, choice))
+            {
+                return BadRequest(new
+                {
+                    error = "Invalid answer choice."
+                });
+            }
+
+            bool correct = IsCorrect(q, choice);
+
+            var saved = new SavedAnswer
+            {
+                QuestionId = q.QuestionId,
+
+                Choice = choice,
+
+                Correct = correct,
+
+                CorrectChoice =
+                    q.CorrectChoice.Trim().ToUpperInvariant(),
+
+                Explanation = q.Explanation,
+
+                PointsEarned = correct ? q.Points : 0
+            };
+
+            answers.Add(saved);
+
+            attempt.AnswersJson =
+                JsonSerializer.Serialize(answers);
+
+            // Calculate the score from saved answers,
+            // not from browser-submitted points.
+            attempt.Score = answers.Sum(
+                a => a.PointsEarned
+            );
+
+            try
+            {
+                await _db.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                _db.ChangeTracker.Clear();
+
+                var latest = await GetAttemptAsync(
+                    userId,
+                    today
+                );
+
+                if (latest != null && !latest.IsFinished)
+                {
+                    var existing = ReadAnswers(latest)
+                        .FirstOrDefault(
+                            a => a.QuestionId == input.QuestionId
+                        );
+
+                    if (existing != null)
+                    {
+                        return AnswerResponse(
+                            existing,
+                            latest.Score
+                        );
+                    }
+                }
+
+                return Conflict(new
+                {
+                    error = "Your game changed in another tab. " +
+                            "Please reload to resume."
+                });
+            }
+
+            return AnswerResponse(saved, attempt.Score);
+        }
+
+
+        // ==========================================
+        // FINISH DAILY GAME
+        // ==========================================
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Finish(
+            [FromBody] TriviaFinishInputViewModel input)
+        {
+            int userId = CurrentUserId;
+            DateTime today = Today;
+
+            if (!IsCurrentPlayDay(today))
+            {
+                return Conflict(new
+                {
+                    error = "The trivia day has changed. " +
+                            "Please reload the game."
+                });
+            }
+
+            var attempt = await GetAttemptAsync(
+                userId,
+                today
+            );
+
+            if (attempt == null)
+            {
+                return BadRequest(new
+                {
+                    error = "No active trivia game was found."
+                });
+            }
+
+            // Repeated Finish requests return the same
+            // result without creating another score.
+            if (attempt.IsFinished)
+            {
+                return await FinishResponseAsync(
+                    userId,
+                    attempt.Score
+                );
+            }
+
+            // Ignore answers sent by the browser.
+            // Use only previously saved server answers.
+            var answers = ReadAnswers(attempt);
+
+            int score = answers.Sum(
+                a => a.PointsEarned
+            );
+
+            DateTime now = PhilippineNow;
+
+            attempt.Score = score;
+
+            attempt.IsFinished = true;
+
+            attempt.FinishedAt = now;
+
+            var record = new TriviaScore
+            {
+                UserId = userId,
+
+                Score = score,
+
+                PlayedAt = now
+            };
+
+            _db.TriviaScores.Add(record);
+
+            try
+            {
+                // Attempt completion and score insertion
+                // are saved together.
+                await _db.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                _db.ChangeTracker.Clear();
+
+                var latest = await GetAttemptAsync(
+                    userId,
+                    today
+                );
+
+                if (latest?.IsFinished == true)
+                {
+                    return await FinishResponseAsync(
+                        userId,
+                        latest.Score
+                    );
+                }
+
+                return Conflict(new
+                {
+                    error = "Your game changed in another tab. " +
+                            "Please reload and try again."
+                });
+            }
+
+            return await FinishResponseAsync(
+                userId,
+                score
+            );
+        }
+
+
+        // ==========================================
+        // RESPONSE HELPERS
+        // ==========================================
+
+        private IActionResult AnswerResponse(
+            SavedAnswer answer,
+            int score)
+        {
+            return Json(new
+            {
+                questionId = answer.QuestionId,
+
+                choice = answer.Choice,
+
+                correct = answer.Correct,
+
+                correctChoice = answer.CorrectChoice,
+
+                explanation = answer.Explanation,
+
+                pointsEarned = answer.PointsEarned,
+
+                score
+            });
+        }
+
+        private async Task<IActionResult> FinishResponseAsync(
+            int userId,
+            int score)
+        {
+            var result = new TriviaFinishResultViewModel
+            {
+                Score = score,
+
+                HighestScore =
+                    await HighestScoreAsync(userId),
+
+                CurrentStreak =
+                    await StreakAsync(userId)
+            };
 
             return Json(result);
         }
 
-        // POST /Trivia/Finish   (JSON: score the whole round on the server and save it)
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Finish([FromBody] TriviaFinishInputViewModel input)
+
+        // ==========================================
+        // DAILY ATTEMPT HELPERS
+        // ==========================================
+
+        private Task<TriviaDailyAttempt?> GetAttemptAsync(
+            int userId,
+            DateTime today)
         {
-            int userId = CurrentUserId;
-            var answers = input?.Answers ?? new List<TriviaAnswerInputViewModel>();
+            return _db.TriviaDailyAttempts
+                .SingleOrDefaultAsync(a =>
+                    a.UserId == userId &&
+                    a.PlayDay == today
+                );
+        }
 
-            // Only today's questions count, one answer per question, max 5
-            var todaysIds = (await GetTodaysQuestionsAsync())
-                .Select(q => q.QuestionId)
-                .ToHashSet();
+        private static List<int> ReadQuestionIds(
+            TriviaDailyAttempt attempt)
+        {
+            return JsonSerializer.Deserialize<List<int>>(
+                attempt.QuestionIdsJson
+            ) ?? new List<int>();
+        }
 
-            answers = answers
-                .Where(a => todaysIds.Contains(a.QuestionId))
-                .GroupBy(a => a.QuestionId)
-                .Select(g => g.First())
-                .Take(QuestionsPerGame)
-                .ToList();
+        private static List<SavedAnswer> ReadAnswers(
+            TriviaDailyAttempt attempt)
+        {
+            return JsonSerializer.Deserialize<List<SavedAnswer>>(
+                attempt.AnswersJson
+            ) ?? new List<SavedAnswer>();
+        }
 
-            var ids = answers.Select(a => a.QuestionId).ToList();
+        private async Task<List<TriviaQuestion>>
+            GetAttemptQuestionsAsync(
+                TriviaDailyAttempt attempt)
+        {
+            var ids = ReadQuestionIds(attempt);
+
             var questions = await _db.TriviaQuestions
                 .Where(q => ids.Contains(q.QuestionId))
                 .ToListAsync();
 
-            int score = 0;
-            foreach (var a in answers)
-            {
-                var q = questions.FirstOrDefault(x => x.QuestionId == a.QuestionId);
-                if (q != null && IsCorrect(q, a.Choice))
-                {
-                    score += q.Points;
-                }
-            }
+            var byId = questions.ToDictionary(
+                q => q.QuestionId
+            );
 
-            var record = new TriviaScore();
-            record.UserId = userId;
-            record.Score = score;
-            record.PlayedAt = DateTime.Now;
-
-            _db.TriviaScores.Add(record);
-            await _db.SaveChangesAsync();
-
-            var result = new TriviaFinishResultViewModel();
-            result.Score = score;
-            result.HighestScore = await HighestScoreAsync(userId);
-            result.CurrentStreak = await StreakAsync(userId);
-
-            return Json(result);
+            // Preserve the original question order.
+            return ids
+                .Where(id => byId.ContainsKey(id))
+                .Select(id => byId[id])
+                .ToList();
         }
 
-        // ---------- helpers ----------
-
-        // Today's scheduled questions. If none: the most recent scheduled day.
-        // If still none: all questions, so the game is never empty.
-        private async Task<List<TriviaQuestion>> GetTodaysQuestionsAsync()
+        private Task<int?> GetLegacyTodayScoreAsync(
+            int userId,
+            DateTime today)
         {
-            DateTime today = DateTime.Today;
+            DateTime next = today.AddDays(1);
 
+            return _db.TriviaScores
+                .Where(s =>
+                    s.UserId == userId &&
+                    s.PlayedAt >= today &&
+                    s.PlayedAt < next
+                )
+                .MaxAsync(s => (int?)s.Score);
+        }
+
+        private static string FormatDay(DateTime day)
+        {
+            return day.ToString(
+                "yyyy-MM-dd",
+                CultureInfo.InvariantCulture
+            );
+        }
+
+        private bool IsCurrentPlayDay(DateTime today)
+        {
+            string requestDay =
+                Request.Headers["X-Trivia-Play-Day"]
+                    .ToString();
+
+            return string.Equals(
+                requestDay,
+                FormatDay(today),
+                StringComparison.Ordinal
+            );
+        }
+
+
+        // ==========================================
+        // QUESTION HELPERS
+        // ==========================================
+
+        private async Task<List<TriviaQuestion>>
+            GetTodaysQuestionsAsync(DateTime today)
+        {
             var list = await QuestionsOnDayAsync(today);
-            if (list.Count > 0) return list;
+
+            if (list.Count > 0)
+            {
+                return list;
+            }
 
             DateTime? lastDay = await _db.TriviaQuestions
-                .Where(q => q.PlayDate != null && q.PlayDate < today)
+                .Where(q =>
+                    q.PlayDate != null &&
+                    q.PlayDate < today
+                )
                 .MaxAsync(q => q.PlayDate);
 
             if (lastDay != null)
             {
-                list = await QuestionsOnDayAsync(lastDay.Value.Date);
-                if (list.Count > 0) return list;
+                list = await QuestionsOnDayAsync(
+                    lastDay.Value.Date
+                );
+
+                if (list.Count > 0)
+                {
+                    return list;
+                }
             }
 
             return await _db.TriviaQuestions.ToListAsync();
         }
 
-        private Task<List<TriviaQuestion>> QuestionsOnDayAsync(DateTime day)
+        private Task<List<TriviaQuestion>>
+            QuestionsOnDayAsync(DateTime day)
         {
             DateTime next = day.AddDays(1);
+
             return _db.TriviaQuestions
-                .Where(q => q.PlayDate >= day && q.PlayDate < next)
+                .Where(q =>
+                    q.PlayDate >= day &&
+                    q.PlayDate < next
+                )
                 .ToListAsync();
         }
 
-        // The most common topic in the set, or a default
-        private static string TopicOf(List<TriviaQuestion> questions)
+        private static string TopicOf(
+            List<TriviaQuestion> questions)
         {
             var topic = questions
-                .Where(q => !string.IsNullOrWhiteSpace(q.Topic))
+                .Where(q =>
+                    !string.IsNullOrWhiteSpace(q.Topic)
+                )
                 .GroupBy(q => q.Topic!.Trim())
                 .OrderByDescending(g => g.Count())
                 .Select(g => g.Key)
@@ -182,20 +757,55 @@ namespace KapSolb.Controllers
             return topic ?? "Health Trivia";
         }
 
-        private static bool IsCorrect(TriviaQuestion q, string? choice)
+        private static bool IsValidChoice(
+            TriviaQuestion q,
+            string choice)
         {
-            if (string.IsNullOrWhiteSpace(choice)) return false;   // skipped
-            return string.Equals(choice.Trim(), q.CorrectChoice.Trim(), StringComparison.OrdinalIgnoreCase);
+            return choice switch
+            {
+                "A" => !string.IsNullOrWhiteSpace(q.ChoiceA),
+
+                "B" => !string.IsNullOrWhiteSpace(q.ChoiceB),
+
+                "C" => !string.IsNullOrWhiteSpace(q.ChoiceC),
+
+                "D" => !string.IsNullOrWhiteSpace(q.ChoiceD),
+
+                _ => false
+            };
         }
 
-        private static TriviaQuestionViewModel ToQuestionViewModel(TriviaQuestion q)
+        private static bool IsCorrect(
+            TriviaQuestion q,
+            string? choice)
         {
-            var vm = new TriviaQuestionViewModel();
-            vm.QuestionId = q.QuestionId;
-            vm.Topic = q.Topic ?? "";
-            vm.Question = q.Question;
-            vm.Hint = q.Hint;
-            vm.Points = q.Points;
+            if (string.IsNullOrWhiteSpace(choice))
+            {
+                return false;
+            }
+
+            return string.Equals(
+                choice.Trim(),
+                q.CorrectChoice.Trim(),
+                StringComparison.OrdinalIgnoreCase
+            );
+        }
+
+        private static TriviaQuestionViewModel
+            ToQuestionViewModel(TriviaQuestion q)
+        {
+            var vm = new TriviaQuestionViewModel
+            {
+                QuestionId = q.QuestionId,
+
+                Topic = q.Topic ?? "",
+
+                Question = q.Question,
+
+                Hint = q.Hint,
+
+                Points = q.Points
+            };
 
             AddChoice(vm, "A", q.ChoiceA);
             AddChoice(vm, "B", q.ChoiceB);
@@ -205,16 +815,33 @@ namespace KapSolb.Controllers
             return vm;
         }
 
-        private static void AddChoice(TriviaQuestionViewModel vm, string letter, string text)
+        private static void AddChoice(
+            TriviaQuestionViewModel vm,
+            string letter,
+            string text)
         {
-            if (string.IsNullOrWhiteSpace(text)) return;   // empty choice = hidden
-            var choice = new TriviaChoiceViewModel();
-            choice.Letter = letter;
-            choice.Text = text;
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                return;
+            }
+
+            var choice = new TriviaChoiceViewModel
+            {
+                Letter = letter,
+
+                Text = text
+            };
+
             vm.Choices.Add(choice);
         }
 
-        private async Task<int> HighestScoreAsync(int userId)
+
+        // ==========================================
+        // HIGHEST SCORE AND STREAK
+        // ==========================================
+
+        private async Task<int> HighestScoreAsync(
+            int userId)
         {
             int? best = await _db.TriviaScores
                 .Where(s => s.UserId == userId)
@@ -223,7 +850,6 @@ namespace KapSolb.Controllers
             return best ?? 0;
         }
 
-        // Days in a row with at least one game. Still counts if last played yesterday.
         private async Task<int> StreakAsync(int userId)
         {
             var days = await _db.TriviaScores
@@ -234,13 +860,19 @@ namespace KapSolb.Controllers
 
             var played = new HashSet<DateTime>(days);
 
-            DateTime day = DateTime.Today;
-            if (!played.Contains(day)) day = day.AddDays(-1);
+            DateTime day = Today;
+
+            if (!played.Contains(day))
+            {
+                day = day.AddDays(-1);
+            }
 
             int streak = 0;
+
             while (played.Contains(day))
             {
                 streak++;
+
                 day = day.AddDays(-1);
             }
 

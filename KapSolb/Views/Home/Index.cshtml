@@ -1,4 +1,4 @@
-﻿@model List<KapSolb.Models.Announcement>
+@model List<KapSolb.Models.Announcement>
 @inject KapSolb.Services.Interfaces.IClinicInfoService ClinicInfo
 
 @{
@@ -56,32 +56,32 @@
     };
 
     var team = new[]
-    {
-        (
-            Name: "Gomez J.",
-            Role: "Backend",
-            Image: "gomez.png",
-            Css: "lp-cream"
-        ),
-        (
-            Name: "Lucernas J.",
-            Role: "Backend",
-            Image: "lucernas.png",
-            Css: "lp-peach"
-        ),
-        (
-            Name: "Reodique M.",
-            Role: "UI/UX & Frontend",
-            Image: "reodique.png",
-            Css: "lp-pink"
-        ),
-        (
-            Name: "Trayfalgar J.",
-            Role: "UI/UX & Frontend",
-            Image: "trayfalgar.png",
-            Css: "lp-gray"
-        )
-    };
+{
+    (
+        Name: "Gomez J.",
+        Role: "Backend<br />(User)",
+        Image: "gomez.png",
+        Css: "lp-cream"
+    ),
+    (
+        Name: "Lucernas J.",
+        Role: "Backend<br />(Admin)",
+        Image: "lucernas.png",
+        Css: "lp-peach"
+    ),
+    (
+        Name: "Reodique M.",
+        Role: "UI/UX & Frontend<br />(User)",
+        Image: "reodique.png",
+        Css: "lp-pink"
+    ),
+    (
+        Name: "Trayfalgar J.",
+        Role: "UI/UX & Frontend<br />(Admin)",
+        Image: "trayfalgar.png",
+        Css: "lp-gray"
+    )
+};
 }
 
 <!DOCTYPE html>
@@ -250,7 +250,7 @@
 
         <section id="updates" class="lp-section lp-updates">
 
-            <h2 class="lp-heading lp-yellow">
+            <h2 class="lp-heading lp-pink">
                 HealthCare Updates
             </h2>
 
@@ -292,17 +292,21 @@
                             ? "Health Advisory"
                             : type;
 
-                        var cardCss = isVaccination
-                            ? "lp-cream"
-                            : isCheckup
-                                ? "lp-pink"
-                                : "lp-gray";
+                        var cardCss = isAdvisory
+                            ? "lp-yellow"
+                            : isVaccination
+                                ? "lp-cream"
+                                : isCheckup
+                                    ? "lp-pink"
+                                    : "lp-gray";
 
-                        var badgeCss = isVaccination
-                            ? "lp-update-red"
-                            : isCheckup
-                                ? "lp-update-yellow"
-                                : "lp-update-brown";
+                        var badgeCss = isAdvisory
+                            ? "lp-update-gray"
+                            : isVaccination
+                                ? "lp-update-red"
+                                : isCheckup
+                                    ? "lp-update-yellow"
+                                    : "lp-update-brown";
 
                         <article class="lp-update-card @cardCss">
 
@@ -440,7 +444,7 @@
 
                         <h3>@member.Name</h3>
 
-                        <p>@member.Role</p>
+                        <p>@Html.Raw(member.Role)</p>
 
                     </article>
                 }
@@ -500,38 +504,74 @@
             <div class="lp-footer-column">
 
                 @{
-                    // BE-01: saved clinic settings (falls back to defaults if not set)
                     var footerContact = await ClinicInfo.GetFooterAsync();
+                    var clinic = ViewBag.ClinicSettings as KapSolb.Models.ClinicSetting;
+
+                    var clinicName = clinic?.ClinicName ?? "";
                     var clinicHours = footerContact.OperatingHours;
-                    var clinicHotline = footerContact.ContactNumber;
-                    var clinicMobile = footerContact.EmergencyNumber;
+                    var clinicHotline = footerContact.EmergencyNumber;
+                    var clinicMobile = footerContact.ContactNumber;
+                    var clinicEmail = clinic?.ContactEmail ?? "";
+                    var clinicAddress = clinic?.Address ?? "";
+
+                    bool hasClinicInfo =
+                        !string.IsNullOrWhiteSpace(clinicAddress) ||
+                        !string.IsNullOrWhiteSpace(clinicHours) ||
+                        !string.IsNullOrWhiteSpace(clinicMobile) ||
+                        !string.IsNullOrWhiteSpace(clinicEmail) ||
+                        !string.IsNullOrWhiteSpace(clinicHotline);
+
                 }
 
-                <h3>Barangay Health Center</h3>
+                <h3>
+                    @(string.IsNullOrWhiteSpace(clinicName)
+                        ? "Barangay Health Center"
+                        : clinicName)
+                </h3>
 
-                @if (!string.IsNullOrWhiteSpace(clinicHours))
+                @if (hasClinicInfo)
                 {
-                    <p>@clinicHours</p>
-                }
+                    if (!string.IsNullOrWhiteSpace(clinicAddress))
+                    {
+                        <p>
+                            <strong>Address:</strong><br />
+                            @clinicAddress
+                        </p>
+                    }
 
-                @if (!string.IsNullOrWhiteSpace(clinicHotline) ||
-                     !string.IsNullOrWhiteSpace(clinicMobile))
-                {
-                    <p class="lp-footer-hotline">
-                        Emergency Hotline:
+                    if (!string.IsNullOrWhiteSpace(clinicHours))
+                    {
+                        <p>
+                            <strong>Operating Hours:</strong><br />
+                            @clinicHours
+                        </p>
+                    }
 
-                        @if (!string.IsNullOrWhiteSpace(clinicHotline))
-                        {
-                            <br />
-                            @clinicHotline
-                        }
-
-                        @if (!string.IsNullOrWhiteSpace(clinicMobile))
-                        {
-                            <br />
+                    if (!string.IsNullOrWhiteSpace(clinicMobile))
+                    {
+                        <p>
+                            <strong>Contact Number:</strong><br />
                             @clinicMobile
-                        }
-                    </p>
+                        </p>
+                    }
+
+                    if (!string.IsNullOrWhiteSpace(clinicEmail))
+                    {
+                        <p>
+                            <strong>Email:</strong><br />
+                            <a href="mailto:@clinicEmail">
+                                @clinicEmail
+                            </a>
+                        </p>
+                    }
+
+                    if (!string.IsNullOrWhiteSpace(clinicHotline))
+                    {
+                        <p class="lp-footer-hotline">
+                            <strong>Emergency Hotline:</strong><br />
+                            @clinicHotline
+                        </p>
+                    }
                 }
                 else
                 {
