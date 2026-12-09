@@ -1,5 +1,4 @@
 ﻿using System.ComponentModel.DataAnnotations;
-using KapSolb.Models.Enums;
 
 namespace KapSolb.Models;
 
@@ -27,8 +26,6 @@ public class Admin
 
     [Required]
     public string PasswordHash { get; set; } = "";
-
-    public AdminRole Role { get; set; } = AdminRole.Staff;
 
     public DateTime CreatedAt { get; set; } = DateTime.Now;
 }

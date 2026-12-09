@@ -1,5 +1,4 @@
 ﻿using KapSolb.Models;
-using KapSolb.Models.Enums;
 using Microsoft.AspNetCore.Identity;
 
 namespace KapSolb.Data;
@@ -20,8 +19,7 @@ public static class DbInitializer
             MiddleName = "Ramos",
             LastName = "Fernandez",
             Email = "liza.fernandez@kapsolb.ph",
-            ContactNo = "09171112222",
-            Role = AdminRole.SuperAdmin
+            ContactNo = "09171112222"
         };
         liza.PasswordHash = hasher.HashPassword(liza, "Admin@123");
 
@@ -32,8 +30,7 @@ public static class DbInitializer
             MiddleName = "Gonzales",
             LastName = "Villanueva",
             Email = "marie.villanueva@kapsolb.ph",
-            ContactNo = "09183334444",
-            Role = AdminRole.Nurse
+            ContactNo = "09183334444"
         };
         marie.PasswordHash = hasher.HashPassword(marie, "Admin@123");
 

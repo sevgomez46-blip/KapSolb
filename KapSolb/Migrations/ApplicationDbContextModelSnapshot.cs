@@ -66,9 +66,6 @@ namespace KapSolb.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("Role")
-                        .HasColumnType("int");
-
                     b.HasKey("AdminId");
 
                     b.HasIndex("Email")

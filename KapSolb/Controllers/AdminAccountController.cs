@@ -1,7 +1,6 @@
 ﻿using System.Security.Claims;
 using KapSolb.Data;
 using KapSolb.Models;
-using KapSolb.Models.Enums;
 using KapSolb.ViewModels;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
@@ -75,8 +74,7 @@ namespace KapSolb.Controllers
                 new(ClaimTypes.NameIdentifier, admin.AdminId.ToString()),
                 new(ClaimTypes.Name, $"{admin.FirstName} {admin.LastName}"),
                 new(ClaimTypes.Email, admin.Email),
-                new(ClaimTypes.Role, "Admin"),
-                new(ClaimTypes.Role, admin.Role.ToString())
+                new(ClaimTypes.Role, "Admin")
             };
 
             await HttpContext.SignInAsync(Scheme,
@@ -90,20 +88,25 @@ namespace KapSolb.Controllers
             return RedirectToAction("Dashboard", "Admin");
         }
 
-        // ---------- REGISTER (GET) ----------
+        // ---------- ADD ADMIN ACCOUNT (GET) ----------
+        // Only a logged-in admin can create admin accounts (no public sign up).
         [HttpGet]
-        [AllowAnonymous]
-        public IActionResult Register()
+        [Authorize(AuthenticationSchemes = Scheme)]
+        public IActionResult Register(string? returnUrl = null)
         {
+            ViewData["ReturnUrl"] = SafeReturnUrl(returnUrl) ?? "/ClinicSettings";
             return View(new AdminRegisterViewModel());
         }
 
-        // ---------- REGISTER (POST) ----------
+        // ---------- ADD ADMIN ACCOUNT (POST) ----------
         [HttpPost]
-        [AllowAnonymous]
+        [Authorize(AuthenticationSchemes = Scheme)]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Register(AdminRegisterViewModel model)
+        public async Task<IActionResult> Register(AdminRegisterViewModel model, string? returnUrl = null)
         {
+            var back = SafeReturnUrl(returnUrl) ?? "/ClinicSettings";
+            ViewData["ReturnUrl"] = back;
+
             if (!ModelState.IsValid)
             {
                 return View(model);
@@ -116,8 +119,7 @@ namespace KapSolb.Controllers
                 MiddleName = string.IsNullOrWhiteSpace(model.MiddleName) ? null : model.MiddleName.Trim(),
                 LastName = model.LastName.Trim(),
                 Email = model.Email.Trim(),
-                ContactNo = model.ContactNo.Trim(),
-                Role = AdminRole.Staff
+                ContactNo = model.ContactNo.Trim()
             };
 
             // Checks for a duplicate email or ID number, hashes the password, and saves
@@ -128,8 +130,9 @@ namespace KapSolb.Controllers
                 return View(model);
             }
 
-            TempData["Success"] = "Account created! You can log in now.";
-            return RedirectToAction(nameof(Login));
+            TempData["ModalTitle"] = "Admin account created!";
+            TempData["ModalText"] = $"{admin.FirstName} {admin.LastName} can now log in.";
+            return LocalRedirect(back);
         }
 
         // ---------- FORGOT PASSWORD (GET) ----------
@@ -220,5 +223,10 @@ namespace KapSolb.Controllers
             await HttpContext.SignOutAsync(Scheme);
             return Redirect("/");
         }
+
+        // ---------- HELPERS ----------
+        // Only allows going back to a page inside this site
+        private string? SafeReturnUrl(string? url) =>
+            !string.IsNullOrEmpty(url) && Url.IsLocalUrl(url) ? url : null;
     }
 }

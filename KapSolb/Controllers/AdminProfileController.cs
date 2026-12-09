@@ -171,7 +171,7 @@ namespace KapSolb.Controllers
                 FullName = $"{admin.FirstName}{middle} {admin.LastName}",
                 Initials = initials.ToUpper(),
                 IdNumber = admin.IdNumber,
-                Role = admin.Role.ToString(),
+                Role = "Admin",   // admin roles were removed; every admin has the same access
                 PhotoUrl = FindPhotoUrl(admin.AdminId),
                 Info = new AdminProfileInfoInput
                 {
