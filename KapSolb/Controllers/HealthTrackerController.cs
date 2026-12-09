@@ -135,15 +135,26 @@ namespace KapSolb.Controllers
 
         // ---------- helpers ----------
 
+        // BE-05: one precise formula for both unit systems.
+        // Imperial is converted to metric first, so 170 cm / 65 kg and the same
+        // height/weight in inches/lbs give the same BMI. Round only once, at the end.
+        private const decimal CmPerInch = 2.54m;
+        private const decimal KgPerLb = 0.45359237m;
+
+        private static decimal ToCm(decimal height, string unit) =>
+            unit == "Imperial" ? height * CmPerInch : height;
+
+        private static decimal ToKg(decimal weight, string unit) =>
+            unit == "Imperial" ? weight * KgPerLb : weight;
+
+        private static int WholeNumber(decimal value) =>
+            (int)Math.Round(value, 0, MidpointRounding.AwayFromZero);
+
         private static decimal CalculateBmi(decimal height, decimal weight, string unit)
         {
-            if (unit == "Imperial")
-            {
-                return Math.Round(703m * weight / (height * height), 1);
-            }
-
-            decimal meters = height / 100m;
-            return Math.Round(weight / (meters * meters), 1);
+            decimal meters = ToCm(height, unit) / 100m;
+            decimal kg = ToKg(weight, unit);
+            return Math.Round(kg / (meters * meters), 1, MidpointRounding.AwayFromZero);
         }
 
         private static string BmiStatus(decimal bmi)
@@ -175,6 +186,10 @@ namespace KapSolb.Controllers
             result.Bmi = record.BmiValue;
             result.Status = record.Status;
             result.Date = record.RecordedAt.ToString("MMM d, yyyy");
+
+            // BE-05: whole-number metric values for display (also for imperial input)
+            result.HeightCm = WholeNumber(ToCm(record.Height, record.Unit));
+            result.WeightKg = WholeNumber(ToKg(record.Weight, record.Unit));
             return result;
         }
     }

@@ -24,6 +24,10 @@ namespace KapSolb.ViewModels
         public decimal Bmi { get; set; }
         public string Status { get; set; } = "";
         public string Date { get; set; } = "";
+
+        // BE-05: whole-number metric values for display
+        public int HeightCm { get; set; }
+        public int WeightKg { get; set; }
     }
 
     // One bar in "Monthly Statistics"

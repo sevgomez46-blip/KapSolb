@@ -1,5 +1,4 @@
-﻿
-namespace KapSolb.ViewModels
+﻿namespace KapSolb.ViewModels
 {
     // Calorie calculator input
     public class CalorieInputViewModel
@@ -37,6 +36,11 @@ namespace KapSolb.ViewModels
         public decimal CurrentWeight { get; set; }
         public decimal TargetWeight { get; set; }
         public string WeightUnit { get; set; } = "kg";
+
+        // BE-05: whole-number metric values for display
+        public int HeightCm { get; set; }
+        public int CurrentWeightKg { get; set; }
+        public int TargetWeightKg { get; set; }
 
         // Health and safety assessment
         public bool PlanAllowed { get; set; }

@@ -1,5 +1,4 @@
-﻿
-using KapSolb.Models;
+﻿using KapSolb.Models;
 using KapSolb.Models.Enums;
 using KapSolb.ViewModels;
 using Microsoft.AspNetCore.Mvc;
@@ -254,7 +253,12 @@ namespace KapSolb.Controllers
                     ? "lbs"
                     : "kg",
 
-                PlanAllowed = false
+                PlanAllowed = false,
+
+                // BE-05: whole-number metric values for display (also for imperial input)
+                HeightCm = WholeNumber(ToCm(height, unit)),
+                CurrentWeightKg = WholeNumber(ToKg(weight, unit)),
+                TargetWeightKg = WholeNumber(ToKg(targetWeight, unit))
             };
 
             // Validate measurements
@@ -416,7 +420,7 @@ namespace KapSolb.Controllers
                 unit
             );
 
-            int dailyBurn = (int)Math.Round(
+            int dailyBurn = WholeNumber(
                 bmr * ActivityFactor(activity)
             );
 
@@ -429,17 +433,17 @@ namespace KapSolb.Controllers
                 );
             }
 
-            decimal caloriesPerUnit = unit == "Imperial"
-                ? 3500m
-                : 7700m;
+            // BE-05: same energy value for both units
+            // (7700 kcal per kg; lbs are converted to kg first)
+            const decimal caloriesPerKg = 7700m;
 
             int adjust = 0;
             int weeks = 0;
 
             if (!maintaining)
             {
-                adjust = (int)Math.Round(
-                    changePerWeek * caloriesPerUnit / 7m
+                adjust = WholeNumber(
+                    ToKg(changePerWeek, unit) * caloriesPerKg / 7m
                 );
 
                 decimal difference =
@@ -484,7 +488,7 @@ namespace KapSolb.Controllers
             // RETURN CALORIE RESULT
             // ==========================================
 
-            result.Bmr = (int)Math.Round(bmr);
+            result.Bmr = WholeNumber(bmr);
 
             result.DailyBurn = dailyBurn;
 
@@ -543,13 +547,9 @@ namespace KapSolb.Controllers
             string sex,
             string unit)
         {
-            decimal kg = unit == "Imperial"
-                ? weight * 0.453592m
-                : weight;
-
-            decimal cm = unit == "Imperial"
-                ? height * 2.54m
-                : height;
+            // BE-05: same conversion as the BMI calculator
+            decimal kg = ToKg(weight, unit);
+            decimal cm = ToCm(height, unit);
 
             decimal bmr =
                 10m * kg +
