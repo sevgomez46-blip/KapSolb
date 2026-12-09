@@ -7,13 +7,22 @@
         public List<string> Periods { get; set; } = new();
         public List<string> Departments { get; set; } = new();
 
-        public int PatientsServed { get; set; }
-        public int Appointments { get; set; }
-        public int MedicineUsage { get; set; }
-        public int AverageWait { get; set; }
+        public string RangeText { get; set; } = string.Empty;     // e.g., "Dec 1, 2026 – Dec 31, 2026"
         public string CompareText { get; set; } = "from last month";
 
+        // Top cards
+        public int PatientsServed { get; set; }        // confirmed/completed appointments + claimed requests
+        public string ServedChangeText { get; set; } = string.Empty;
+        public int Appointments { get; set; }
+        public string AppointmentsChangeText { get; set; } = string.Empty;
+        public int MedicineGivenOut { get; set; }      // pcs taken out of stock
+        public int ClaimedRequests { get; set; }
+
+        // Chart (weekly for This Month, monthly otherwise)
+        public string ChartTitle { get; set; } = "Monthly activity";
+        public string ChartCaption { get; set; } = string.Empty;
         public List<MonthBarViewModel> Months { get; set; } = new();
+
         public List<DepartmentSummaryViewModel> Summary { get; set; } = new();
     }
 
@@ -27,9 +36,11 @@
 
     public class DepartmentSummaryViewModel
     {
-        public string Name { get; set; } = string.Empty;        // shown in the row
-        public string FilterName { get; set; } = string.Empty;  // matches the dropdown / Doctors page
+        public string Name { get; set; } = string.Empty;
+        public string FilterName { get; set; } = string.Empty;
         public int Visits { get; set; }
-        public bool OnTrack { get; set; } = true;
+        public int DutyDays { get; set; }            // days in the period with at least one doctor on duty
+        public int DutyDaysPerMonth { get; set; }
+        public int MonthsInPeriod { get; set; } = 1;
     }
 }

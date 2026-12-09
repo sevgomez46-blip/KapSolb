@@ -11,6 +11,10 @@ namespace KapSolb.ViewModels
         public string Role { get; set; } = "";
         public string? PhotoUrl { get; set; }
 
+        // Delete My Account is blocked when this is the only admin
+        public int AdminCount { get; set; }
+        public bool IsOnlyAdmin => AdminCount <= 1;
+
         public AdminProfileInfoInput Info { get; set; } = new();
         public AdminPasswordInput Security { get; set; } = new();
     }

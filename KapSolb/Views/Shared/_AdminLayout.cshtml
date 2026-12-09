@@ -1,6 +1,31 @@
-﻿@{
+﻿@using System.Security.Claims
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Env
+@{
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
     string Active(string name) => currentController == name ? "active" : "";
+
+    // Sidebar avatar: the admin's uploaded photo, or the mascot if there's none
+    var avatarUrl = Url.Content("~/images/mascot/mascot-avatar.png");
+    var hasPhoto = false;
+    if (User.Identity?.AuthenticationType == "AdminCookie"
+        && int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var adminId))
+    {
+        foreach (var ext in new[] { ".jpg", ".jpeg", ".png", ".webp" })
+        {
+            var path = System.IO.Path.Combine(Env.WebRootPath, "uploads", "admins", adminId + ext);
+            if (System.IO.File.Exists(path))
+            {
+                avatarUrl = Url.Content($"~/uploads/admins/{adminId}{ext}") + "?v=" + System.IO.File.GetLastWriteTimeUtc(path).Ticks;
+                hasPhoto = true;
+                break;
+            }
+        }
+    }
+
+    // Uploaded photos are shown as a round picture; the mascot keeps its own style
+    var avatarStyle = hasPhoto
+        ? "width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid #fff6e5;"
+        : "";
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -91,12 +116,12 @@
                 </a>
             </nav>
 
-            <!-- Bottom: mascot (opens Admin Profile), log out -->
+            <!-- Bottom: profile photo (opens Admin Profile), log out -->
             <div class="admin-sidebar-bottom">
                 <hr />
                 <div class="admin-sidebar-tools" style="justify-content: center;">
                     <a asp-controller="AdminProfile" asp-action="Index" title="Profile">
-                        <img class="admin-avatar" src="~/images/mascot/mascot-avatar.png" alt="Profile" />
+                        <img class="admin-avatar" src="@avatarUrl" alt="Profile" style="@avatarStyle" />
                     </a>
                 </div>
                 <button type="button" class="btn-logout" data-bs-toggle="modal" data-bs-target="#logoutModal">Log out</button>

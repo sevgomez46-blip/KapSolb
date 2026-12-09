@@ -5,13 +5,115 @@
 }
 
 <link rel="stylesheet" href="~/css/admin-profile.css" asp-append-version="true" />
+<style>
+    /* Show/hide password (eye button) */
+    .ap-pw {
+        position: relative;
+    }
+
+        .ap-pw .ap-field {
+            width: 100%;
+            padding-right: 46px;
+        }
+
+    .ap-eye {
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: 0;
+        padding: 4px;
+        cursor: pointer;
+        color: #3b1f12;
+        line-height: 0;
+    }
+
+    /* Delete My Account card */
+    .ap-danger p {
+        margin: 0 0 12px;
+    }
+
+    .ap-danger-note {
+        font-weight: 700;
+        color: #8a3b2e;
+    }
+
+    /* Delete pop-up (has its own styles because it sits outside the page box) */
+    .apd-modal .modal-content {
+        background: #FFF8E5;
+        border: 3px solid #3B1F12;
+        border-radius: 20px;
+        box-shadow: 4px 4px 0 #3B1F12;
+        padding: 24px;
+        color: #3B1F12;
+    }
+
+    .apd-modal h2 {
+        margin: 0 0 10px;
+        font-weight: 700;
+    }
+
+    .apd-modal label {
+        display: block;
+        margin: 8px 0 6px;
+    }
+
+    .apd-modal .apd-input {
+        width: 100%;
+        background: #fff;
+        color: #3B1F12;
+        border: 2px solid #3B1F12;
+        border-radius: 999px;
+        padding: 10px 46px 10px 16px;
+        font-family: inherit;
+        font-size: 1rem;
+        box-shadow: 1px 2px 0 #3B1F12;
+    }
+
+        .apd-modal .apd-input:focus {
+            outline: 3px solid #F2B632;
+            outline-offset: 1px;
+        }
+
+    .apd-actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 18px;
+    }
+
+    .apd-btn {
+        border: 2px solid #3B1F12;
+        border-radius: 999px;
+        padding: 10px 22px;
+        font-family: inherit;
+        font-size: 1rem;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 2px 3px 0 #3B1F12;
+    }
+
+        .apd-btn:hover {
+            filter: brightness(1.06);
+        }
+
+    .apd-btn-red {
+        background: #D63A3A;
+        color: #fff;
+    }
+
+    .apd-btn-gold {
+        background: #F2B632;
+        color: #3B1F12;
+    }
+</style>
 
 <div class="ap-page">
 
     <div class="ap-head">
         <h1>Admin Profile</h1>
         <span class="ap-pill ap-pill-pink">BARANGAY HEALTH ADMIN</span>
-        <label for="apPhotoInput" class="ap-btn ap-btn-gold ap-head-btn">Edit Photo</label>
     </div>
 
     @if (TempData["ProfileSuccess"] is string ok)
@@ -23,7 +125,7 @@
         <div class="ap-alert ap-alert-err">@err</div>
     }
 
-    <!-- Hidden photo upload form (opened by "Edit Photo" or the camera button) -->
+    <!-- Hidden photo upload form (opened by the camera button) -->
     <form asp-action="UploadPhoto" method="post" enctype="multipart/form-data" id="apPhotoForm" class="ap-hidden">
         <input type="file" id="apPhotoInput" name="photo" accept=".jpg,.jpeg,.png,.webp" />
     </form>
@@ -106,18 +208,27 @@
                     <div class="ap-two">
                         <div>
                             <label asp-for="Security.CurrentPassword"></label>
-                            <input asp-for="Security.CurrentPassword" class="ap-field" autocomplete="current-password" />
+                            <div class="ap-pw">
+                                <input asp-for="Security.CurrentPassword" class="ap-field" autocomplete="current-password" />
+                                <button type="button" class="ap-eye" aria-label="Show password"></button>
+                            </div>
                             <span asp-validation-for="Security.CurrentPassword" class="ap-error"></span>
                         </div>
                         <div>
                             <label asp-for="Security.NewPassword"></label>
-                            <input asp-for="Security.NewPassword" class="ap-field" placeholder="Enter new password" autocomplete="new-password" />
+                            <div class="ap-pw">
+                                <input asp-for="Security.NewPassword" class="ap-field" placeholder="Enter new password" autocomplete="new-password" />
+                                <button type="button" class="ap-eye" aria-label="Show password"></button>
+                            </div>
                             <span asp-validation-for="Security.NewPassword" class="ap-error"></span>
                         </div>
 
                         <div>
                             <label asp-for="Security.ConfirmPassword"></label>
-                            <input asp-for="Security.ConfirmPassword" class="ap-field" placeholder="Re-enter new password" autocomplete="new-password" />
+                            <div class="ap-pw">
+                                <input asp-for="Security.ConfirmPassword" class="ap-field" placeholder="Re-enter new password" autocomplete="new-password" />
+                                <button type="button" class="ap-eye" aria-label="Show password"></button>
+                            </div>
                             <span asp-validation-for="Security.ConfirmPassword" class="ap-error"></span>
                         </div>
                         <div class="ap-actions">
@@ -127,12 +238,73 @@
                 </form>
             </section>
 
+            <!-- ===== Delete My Account ===== -->
+            <section class="ap-card ap-danger">
+                <h2>Delete My Account</h2>
+                <p>This removes your admin account. Appointments, requests and announcements you handled will stay. You'll be logged out.</p>
+
+                @if (Model.IsOnlyAdmin)
+                {
+                    <p class="ap-danger-note">You're the only admin. Add another admin in Settings before deleting your account.</p>
+                    <button type="button" class="ap-btn ap-btn-red" disabled style="opacity:.5;cursor:not-allowed;">Delete My Account</button>
+                }
+                else
+                {
+                    <button type="button" class="ap-btn ap-btn-red" data-bs-toggle="modal" data-bs-target="#apDeleteModal">Delete My Account</button>
+                }
+            </section>
+
         </div>
     </div>
 </div>
 
+<!-- ===== Delete My Account pop-up ===== -->
+@if (!Model.IsOnlyAdmin)
+{
+    <div class="modal fade apd-modal" id="apDeleteModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <h2>Are you sure?</h2>
+                <p>Your admin account will be deleted and you'll be logged out. This can't be undone.</p>
+
+                <form asp-action="DeleteAccount" method="post">
+                    <label for="apDeletePassword"><b>Enter your password to confirm</b></label>
+                    <div class="ap-pw">
+                        <input type="password" name="password" id="apDeletePassword" class="apd-input"
+                               placeholder="Your password" required autocomplete="current-password" />
+                        <button type="button" class="ap-eye" aria-label="Show password"></button>
+                    </div>
+
+                    <div class="apd-actions">
+                        <button type="submit" class="apd-btn apd-btn-red">Yes, delete my account</button>
+                        <button type="button" class="apd-btn apd-btn-gold" data-bs-dismiss="modal">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+}
+
 <script>
+    // Camera button: upload as soon as a photo is chosen
     document.getElementById('apPhotoInput').addEventListener('change', function () {
         if (this.files.length) document.getElementById('apPhotoForm').submit();
     });
+
+    // Eye buttons: show / hide each password
+    (function () {
+        const eyeOpen = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+        const eyeClosed = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+
+        document.querySelectorAll('.ap-eye').forEach(function (btn) {
+            btn.innerHTML = eyeOpen;
+            btn.addEventListener('click', function () {
+                const input = btn.parentElement.querySelector('input');
+                const show = input.type === 'password';
+                input.type = show ? 'text' : 'password';
+                btn.innerHTML = show ? eyeClosed : eyeOpen;
+                btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+            });
+        });
+    })();
 </script>
