@@ -8,28 +8,37 @@ namespace KapSolb.ViewModels
             ErrorMessage = "Please choose an assistance type.")]
         public int ServiceId { get; set; }
 
-        [Required(ErrorMessage = "Please enter the medicine or request details.")]
+        [Required(ErrorMessage =
+            "Please enter your request details.")]
         [StringLength(300)]
         public string RequestDetails { get; set; } = "";
 
-        [Required, StringLength(50)]
+        [Required]
+        [StringLength(50)]
         public string ClaimMethod { get; set; }
             = "Pick-up at Health Center";
 
         [Required, DataType(DataType.Date)]
         public DateTime PreferredClaimDate { get; set; }
 
-        [Required(ErrorMessage = "Please select a pickup time.")]
+        [Required(ErrorMessage =
+            "Please choose a pickup time.")]
         [StringLength(40)]
         public string PickupTimeSlot { get; set; } = "";
 
         [StringLength(300)]
         public string? Notes { get; set; }
 
-        [Required]
+        [StringLength(100)]
+        public string? PrescriptionRef { get; set; }
+
+        [Required(ErrorMessage =
+            "Please select Self or Other Person.")]
         [RegularExpression("^(Self|Other)$")]
         public string PatientType { get; set; } = "Self";
 
+        [Required(ErrorMessage =
+            "Please enter the patient's name.")]
         [StringLength(100)]
         public string? PatientName { get; set; }
 
@@ -38,6 +47,27 @@ namespace KapSolb.ViewModels
 
         public string? ResidentName { get; set; }
 
+        [StringLength(10)]
         public string? BarangayHealthId { get; set; }
+
+        // Compatibility with backend naming
+
+        public string BookingFor
+        {
+            get => PatientType;
+            set => PatientType = value;
+        }
+
+        public string? PatientRelationship
+        {
+            get => Relationship;
+            set => Relationship = value;
+        }
+
+        public string? PickupTime
+        {
+            get => PickupTimeSlot;
+            set => PickupTimeSlot = value ?? "";
+        }
     }
 }

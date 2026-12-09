@@ -4,10 +4,8 @@
 
 namespace KapSolb.Migrations
 {
-    /// <inheritdoc />
     public partial class AddAssistanceRequestDetails : Migration
     {
-        /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.AddColumn<string>(
@@ -15,20 +13,6 @@ namespace KapSolb.Migrations
                 table: "AssistanceRequests",
                 type: "nvarchar(10)",
                 maxLength: 10,
-                nullable: true);
-
-            migrationBuilder.AddColumn<string>(
-                name: "Notes",
-                table: "AssistanceRequests",
-                type: "nvarchar(300)",
-                maxLength: 300,
-                nullable: true);
-
-            migrationBuilder.AddColumn<string>(
-                name: "PatientName",
-                table: "AssistanceRequests",
-                type: "nvarchar(100)",
-                maxLength: 100,
                 nullable: true);
 
             migrationBuilder.AddColumn<string>(
@@ -53,19 +37,10 @@ namespace KapSolb.Migrations
                 nullable: true);
         }
 
-        /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropColumn(
                 name: "AccountBarangayHealthId",
-                table: "AssistanceRequests");
-
-            migrationBuilder.DropColumn(
-                name: "Notes",
-                table: "AssistanceRequests");
-
-            migrationBuilder.DropColumn(
-                name: "PatientName",
                 table: "AssistanceRequests");
 
             migrationBuilder.DropColumn(

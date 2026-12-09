@@ -24,5 +24,17 @@
             "Authorized Representative",
             "BHW Home Delivery"
         };
+
+        // BE-13: options for "For Other" (same list for booking and requests)
+        public List<string> RelationshipOptions { get; set; } = new()
+        {
+            "Child",
+            "Parent",
+            "Spouse",
+            "Sibling",
+            "Grandparent",
+            "Guardian",
+            "Other relative"
+        };
     }
 }

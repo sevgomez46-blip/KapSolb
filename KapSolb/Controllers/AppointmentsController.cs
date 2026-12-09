@@ -36,6 +36,7 @@ namespace KapSolb.Controllers
             PhilippineNow.Date;
 
         // GET /Appointments
+
         public async Task<IActionResult> Index()
         {
             var book = new BookAppointmentViewModel
@@ -51,12 +52,11 @@ namespace KapSolb.Controllers
                 PreferredClaimDate = Today
             };
 
-            var vm = await BuildIndexAsync(book, request);
-
-            return View(vm);
+            return View(await BuildIndexAsync(book, request));
         }
 
         // POST /Appointments/Book
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Book(
@@ -69,8 +69,8 @@ namespace KapSolb.Controllers
             if (user == null)
                 return RedirectToAction("Login", "Account");
 
-            // FE-19: Always use the account owner's Health ID.
-            // Never trust the ID submitted by the browser.
+            // Always use the real account owner's Health ID.
+
             model.BarangayHealthId = user.BarangayHealthId;
 
             ModelState.Remove("Book.BarangayHealthId");
@@ -83,17 +83,21 @@ namespace KapSolb.Controllers
                 );
             }
 
-            // FE-20: Booking for yourself.
+            // Booking for yourself.
+
             if (model.PatientType == "Self")
             {
-                model.PatientName = CurrentName;
+                model.PatientName =
+                    $"{user.FirstName} {user.LastName}".Trim();
+
                 model.Relationship = null;
 
                 ModelState.Remove("Book.PatientName");
                 ModelState.Remove("Book.Relationship");
             }
 
-            // FE-21: Booking for another person.
+            // Booking for another person.
+
             else if (model.PatientType == "Other")
             {
                 model.PatientName = model.PatientName?.Trim();
@@ -174,22 +178,21 @@ namespace KapSolb.Controllers
                 );
             }
 
-            // FE-22: Reject expired time slots on the server.
-            // Morning ends at 11 AM.
-            // Afternoon ends at 4 PM.
-            if (validSlot && day == now.Date)
+            // Reject past appointment slots.
+
+            if (validSlot &&
+                day == now.Date &&
+                IsPastTimeSlot(model.TimeSlot, now.TimeOfDay))
             {
-                if (IsPastTimeSlot(model.TimeSlot, now.TimeOfDay))
-                {
-                    ModelState.AddModelError(
-                        "Book.TimeSlot",
-                        "That time slot has already passed today. " +
-                        "Please choose another available slot."
-                    );
-                }
+                ModelState.AddModelError(
+                    "Book.TimeSlot",
+                    "That time slot has already passed today. " +
+                    "Please choose another available slot."
+                );
             }
 
             // Prevent duplicate active bookings.
+
             if (validDate && validSlot)
             {
                 DateTime nextDay = day.AddDays(1);
@@ -234,29 +237,35 @@ namespace KapSolb.Controllers
                 return View("Index", index);
             }
 
+            string? relationship =
+                model.PatientType == "Other"
+                    ? model.Relationship?.Trim()
+                    : null;
+
+            // Preserve compatibility with both frontend
+            // and backend booking fields.
+
             var appt = new Appointment
             {
                 UserId = userId,
 
                 PatientType = model.PatientType,
+                BookingFor = model.PatientType,
 
                 PatientName = model.PatientName!.Trim(),
 
                 PatientBarangayHealthId =
-                    model.BarangayHealthId!.Trim(),
+                    user.BarangayHealthId,
 
-                Relationship = model.PatientType == "Other"
-                    ? model.Relationship?.Trim()
-                    : null,
+                Relationship = relationship,
+                PatientRelationship = relationship,
+
+                HiddenByResident = false,
 
                 ContactNo = user.ContactNo,
-
                 ServiceId = model.ServiceId,
-
                 AppointmentDate = day,
-
                 TimeSlot = model.TimeSlot,
-
                 Status = AppointmentStatus.Pending,
 
                 Notes = string.IsNullOrWhiteSpace(model.Notes)
@@ -267,6 +276,9 @@ namespace KapSolb.Controllers
                     .ToString("N")
                     .Substring(0, 20)
             };
+
+            using var transaction =
+                await _db.Database.BeginTransactionAsync();
 
             _db.Appointments.Add(appt);
 
@@ -288,6 +300,8 @@ namespace KapSolb.Controllers
 
             await _db.SaveChangesAsync();
 
+            await transaction.CommitAsync();
+
             TempData["Success"] =
                 $"Appointment booked! Reference: {appt.Code}";
 
@@ -295,13 +309,18 @@ namespace KapSolb.Controllers
         }
 
         // GET /Appointments/Mine
+
         public async Task<IActionResult> Mine()
         {
             int userId = CurrentUserId;
 
+            // BE-18: Hidden appointments remain in clinic records.
+
             var appointments = await _db.Appointments
                 .Include(a => a.Service)
-                .Where(a => a.UserId == userId)
+                .Where(a =>
+                    a.UserId == userId &&
+                    !a.HiddenByResident)
                 .ToListAsync();
 
             var requests = await _db.AssistanceRequests
@@ -313,7 +332,7 @@ namespace KapSolb.Controllers
 
             foreach (var a in appointments)
             {
-                var item = new MyAppointmentItemViewModel
+                items.Add(new MyAppointmentItemViewModel
                 {
                     Id = a.AppointmentId,
                     IsRequest = false,
@@ -325,38 +344,43 @@ namespace KapSolb.Controllers
                     Status = a.Status.ToString(),
                     CanCancel = CanCancel(a.Status),
                     CanDelete = CanDelete(a.Status)
-                };
-
-                items.Add(item);
+                });
             }
 
             foreach (var r in requests)
             {
-                var item = new MyAppointmentItemViewModel
+                string? pickupTime =
+                    string.IsNullOrWhiteSpace(r.PickupTimeSlot)
+                        ? r.PickupTime
+                        : r.PickupTimeSlot;
+
+                items.Add(new MyAppointmentItemViewModel
                 {
                     Id = r.RequestId,
                     IsRequest = true,
                     Code = r.Code,
                     Title = ServiceTitle(r.Service),
                     Date = r.ClaimDate,
-                    TimeOrPlace = r.ClaimMethod,
+
+                    TimeOrPlace =
+                        string.IsNullOrWhiteSpace(pickupTime)
+                            ? r.ClaimMethod
+                            : r.ClaimMethod + " · " + pickupTime,
+
                     Summary = r.Details,
                     Status = RequestStatusText(r.Status),
                     CanCancel = r.Status == RequestStatus.Pending,
                     CanDelete = false
-                };
-
-                items.Add(item);
+                });
             }
 
-            var sorted = items
+            return View(items
                 .OrderByDescending(i => i.Date)
-                .ToList();
-
-            return View(sorted);
+                .ToList());
         }
 
         // GET /Appointments/Details/5
+
         public async Task<IActionResult> Details(int id)
         {
             int userId = CurrentUserId;
@@ -365,17 +389,35 @@ namespace KapSolb.Controllers
                 .Include(x => x.Service)
                 .FirstOrDefaultAsync(x =>
                     x.AppointmentId == id &&
-                    x.UserId == userId);
+                    x.UserId == userId &&
+                    !x.HiddenByResident);
 
             if (a == null)
                 return NotFound();
+
+            string patientType =
+                string.IsNullOrWhiteSpace(a.PatientType)
+                    ? (a.BookingFor == "Other" ? "Other" : "Self")
+                    : a.PatientType;
+
+            string? relationship =
+                patientType == "Other"
+                    ? (
+                        string.IsNullOrWhiteSpace(a.Relationship)
+                            ? a.PatientRelationship
+                            : a.Relationship
+                      )
+                    : null;
 
             var vm = new AppointmentDetailsViewModel
             {
                 Code = a.Code,
                 ServiceCategory = a.Service?.Category ?? "",
                 SpecificService = a.Service?.ServiceName ?? "",
-                Name = a.PatientName,
+
+                Name = string.IsNullOrWhiteSpace(a.PatientName)
+                    ? CurrentName
+                    : a.PatientName,
 
                 BarangayHealthId =
                     string.IsNullOrWhiteSpace(a.PatientBarangayHealthId)
@@ -385,17 +427,21 @@ namespace KapSolb.Controllers
                 Date = a.AppointmentDate,
                 TimeSlot = a.TimeSlot,
                 Details = a.Notes,
-                Status = a.Status.ToString()
+                Status = a.Status.ToString(),
+
+                BookingFor = patientType,
+                PatientRelationship = relationship
             };
 
-            ViewData["PatientType"] = a.PatientType;
-            ViewData["Relationship"] = a.Relationship;
+            ViewData["PatientType"] = patientType;
+            ViewData["Relationship"] = relationship;
             ViewData["StatusReason"] = a.StatusReason;
 
             return PartialView("_AppointmentDetails", vm);
         }
 
         // POST /Appointments/Cancel/5
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Cancel(int id)
@@ -405,7 +451,8 @@ namespace KapSolb.Controllers
             var a = await _db.Appointments
                 .FirstOrDefaultAsync(x =>
                     x.AppointmentId == id &&
-                    x.UserId == userId);
+                    x.UserId == userId &&
+                    !x.HiddenByResident);
 
             if (a == null)
                 return NotFound();
@@ -439,6 +486,7 @@ namespace KapSolb.Controllers
         }
 
         // POST /Appointments/Delete/5
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(int id)
@@ -448,7 +496,8 @@ namespace KapSolb.Controllers
             var a = await _db.Appointments
                 .FirstOrDefaultAsync(x =>
                     x.AppointmentId == id &&
-                    x.UserId == userId);
+                    x.UserId == userId &&
+                    !x.HiddenByResident);
 
             if (a == null)
                 return NotFound();
@@ -461,7 +510,10 @@ namespace KapSolb.Controllers
                 return RedirectToAction(nameof(Mine));
             }
 
-            _db.Appointments.Remove(a);
+            // Hide only from resident history.
+            // Never delete the clinic's appointment record.
+
+            a.HiddenByResident = true;
 
             await _db.SaveChangesAsync();
 
@@ -472,6 +524,7 @@ namespace KapSolb.Controllers
         }
 
         // GET /Appointments/Directory
+
         public IActionResult Directory()
         {
             var vm = new DirectoryViewModel();
@@ -491,7 +544,7 @@ namespace KapSolb.Controllers
             return PartialView("_Directory", vm);
         }
 
-        // ---------- Helpers ----------
+        // Helpers
 
         private async Task<AppointmentsIndexViewModel> BuildIndexAsync(
             BookAppointmentViewModel? book,
@@ -499,7 +552,9 @@ namespace KapSolb.Controllers
         {
             var user = await _db.Users.FindAsync(CurrentUserId);
 
-            string ownerName = CurrentName;
+            string ownerName = user == null
+                ? CurrentName
+                : $"{user.FirstName} {user.LastName}".Trim();
 
             string ownerHealthId =
                 user?.BarangayHealthId ?? CurrentHealthId;
@@ -538,10 +593,11 @@ namespace KapSolb.Controllers
                 })
                 .ToListAsync();
 
-            var vm = new AppointmentsIndexViewModel
+            return new AppointmentsIndexViewModel
             {
                 Book = book,
                 Request = request,
+
                 ResidentName = ownerName,
                 BarangayHealthId = ownerHealthId,
 
@@ -555,8 +611,6 @@ namespace KapSolb.Controllers
                         s.Category == ServiceSeeder.AssistanceCategory)
                     .ToList()
             };
-
-            return vm;
         }
 
         private static bool IsPastTimeSlot(
@@ -593,15 +647,15 @@ namespace KapSolb.Controllers
 
         private static bool CanCancel(AppointmentStatus status)
         {
-            return status == AppointmentStatus.Pending
-                || status == AppointmentStatus.Confirmed
-                || status == AppointmentStatus.Rescheduled;
+            return status == AppointmentStatus.Pending ||
+                   status == AppointmentStatus.Confirmed ||
+                   status == AppointmentStatus.Rescheduled;
         }
 
         private static bool CanDelete(AppointmentStatus status)
         {
-            return status == AppointmentStatus.Completed
-                || status == AppointmentStatus.Cancelled;
+            return status == AppointmentStatus.Completed ||
+                   status == AppointmentStatus.Cancelled;
         }
 
         private static string RequestStatusText(RequestStatus status)

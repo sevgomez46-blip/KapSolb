@@ -27,26 +27,37 @@ public class AssistanceRequest
 
     public DateTime ClaimDate { get; set; }
 
-    // FE-24: Preferred pickup time
+    // Frontend fields
     [StringLength(40)]
     public string? PickupTimeSlot { get; set; }
 
-    // FE-25: Additional notes or prescription reference
-    [StringLength(300)]
-    public string? Notes { get; set; }
-
-    // Self or Other Person
     [StringLength(10)]
     public string? PatientType { get; set; }
-
-    [StringLength(100)]
-    public string? PatientName { get; set; }
 
     [StringLength(50)]
     public string? Relationship { get; set; }
 
     [StringLength(10)]
     public string? AccountBarangayHealthId { get; set; }
+
+    // Backend fields
+    [StringLength(40)]
+    public string? PickupTime { get; set; }
+
+    [StringLength(10)]
+    public string? BookingFor { get; set; }
+
+    [StringLength(50)]
+    public string? PatientRelationship { get; set; }
+
+    [StringLength(100)]
+    public string? PatientName { get; set; }
+
+    [StringLength(300)]
+    public string? Notes { get; set; }
+
+    [StringLength(100)]
+    public string? PrescriptionRef { get; set; }
 
     public RequestStatus Status { get; set; }
         = RequestStatus.Pending;

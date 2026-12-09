@@ -12,5 +12,12 @@
         public string? Details { get; set; }
         public string Location { get; set; } = "Barangay Health Center";
         public string Status { get; set; } = "";
+
+        // BE-13 / BE-15 / BE-16
+        public string BookingFor { get; set; } = "Self";
+        public string? PatientRelationship { get; set; }
+        public string? PickupTime { get; set; }        // requests only
+        public string? Notes { get; set; }             // requests only
+        public string? PrescriptionRef { get; set; }   // requests only
     }
 }

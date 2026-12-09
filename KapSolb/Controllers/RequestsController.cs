@@ -50,10 +50,13 @@ namespace KapSolb.Controllers
 
             DateTime now = PhilippineNow;
 
-            // Always use the logged-in account owner's Health ID.
+            string ownerName =
+                $"{user.FirstName} {user.LastName}".Trim();
+
+            // Always use the actual account owner's Health ID.
 
             model.BarangayHealthId = user.BarangayHealthId;
-            model.ResidentName = CurrentName;
+            model.ResidentName = ownerName;
 
             ModelState.Remove("Request.BarangayHealthId");
             ModelState.Remove("Request.ResidentName");
@@ -66,29 +69,36 @@ namespace KapSolb.Controllers
                 );
             }
 
-            // Self or Other Person
+            // Support both frontend and backend booking fields.
 
-            if (model.PatientType == "Self")
+            string patientType = model.PatientType;
+
+            string? relationship = model.Relationship?.Trim();
+
+            // Self or Other Person.
+
+            if (patientType == "Self")
             {
-                model.PatientName = CurrentName;
+                model.PatientName = ownerName;
+                relationship = null;
                 model.Relationship = null;
 
                 ModelState.Remove("Request.PatientName");
                 ModelState.Remove("Request.Relationship");
+                ModelState.Remove("Request.PatientRelationship");
             }
-            else if (model.PatientType == "Other")
+            else if (patientType == "Other")
             {
                 model.PatientName = model.PatientName?.Trim();
-                model.Relationship = model.Relationship?.Trim();
 
-                if (string.IsNullOrWhiteSpace(model.Relationship))
+                if (string.IsNullOrWhiteSpace(relationship))
                 {
                     ModelState.AddModelError(
                         "Request.Relationship",
-                        "Please enter the patient's relationship to you."
+                        "Please enter your relationship to the patient."
                     );
                 }
-                else if (model.Relationship.Length > 50)
+                else if (relationship.Length > 50)
                 {
                     ModelState.AddModelError(
                         "Request.Relationship",
@@ -119,7 +129,7 @@ namespace KapSolb.Controllers
                 );
             }
 
-            // Validate request details
+            // Validate request details.
 
             if (string.IsNullOrWhiteSpace(model.RequestDetails))
             {
@@ -128,8 +138,15 @@ namespace KapSolb.Controllers
                     "Please enter the medicine or request details."
                 );
             }
+            else if (model.RequestDetails.Trim().Length > 300)
+            {
+                ModelState.AddModelError(
+                    "Request.RequestDetails",
+                    "Request details must not exceed 300 characters."
+                );
+            }
 
-            // Validate claim date
+            // Validate claim date.
 
             if (model.PreferredClaimDate.Date < now.Date)
             {
@@ -139,7 +156,7 @@ namespace KapSolb.Controllers
                 );
             }
 
-            // Validate claim method
+            // Validate claim method.
 
             if (!options.ClaimMethodOptions.Contains(model.ClaimMethod))
             {
@@ -149,10 +166,15 @@ namespace KapSolb.Controllers
                 );
             }
 
-            // FE-24: Validate pickup time
+            // FE-24 / BE-15: Pickup time.
+
+            string? pickupTime =
+                string.IsNullOrWhiteSpace(model.PickupTimeSlot)
+                    ? model.PickupTime
+                    : model.PickupTimeSlot;
 
             bool validSlot =
-                options.TimeSlotOptions.Contains(model.PickupTimeSlot);
+                options.TimeSlotOptions.Contains(pickupTime ?? "");
 
             if (!validSlot)
             {
@@ -164,7 +186,7 @@ namespace KapSolb.Controllers
 
             if (validSlot &&
                 model.PreferredClaimDate.Date == now.Date &&
-                IsPastTimeSlot(model.PickupTimeSlot, now.TimeOfDay))
+                IsPastTimeSlot(pickupTime, now.TimeOfDay))
             {
                 ModelState.AddModelError(
                     "Request.PickupTimeSlot",
@@ -173,7 +195,28 @@ namespace KapSolb.Controllers
                 );
             }
 
-            // Validate assistance service
+            // Validate optional notes.
+
+            string? notes = string.IsNullOrWhiteSpace(model.Notes)
+                ? null
+                : model.Notes.Trim();
+
+            if (notes != null && notes.Length > 300)
+            {
+                ModelState.AddModelError(
+                    "Request.Notes",
+                    "Notes must not exceed 300 characters."
+                );
+            }
+
+            // Preserve teammate's separate prescription reference.
+
+            string? prescriptionRef =
+                string.IsNullOrWhiteSpace(model.PrescriptionRef)
+                    ? null
+                    : model.PrescriptionRef.Trim();
+
+            // Validate assistance service.
 
             bool serviceExists = await _db.Services.AnyAsync(s =>
                 s.ServiceId == model.ServiceId &&
@@ -187,7 +230,7 @@ namespace KapSolb.Controllers
                 );
             }
 
-            // Return validation errors
+            // Return validation errors.
 
             if (!ModelState.IsValid)
             {
@@ -205,36 +248,31 @@ namespace KapSolb.Controllers
                 return RedirectToAction("Index", "Appointments");
             }
 
-            // Save assistance request
+            // Save both frontend and backend booking information.
 
             var request = new AssistanceRequest
             {
                 UserId = userId,
-
                 ServiceId = model.ServiceId,
-
                 Details = model.RequestDetails.Trim(),
-
                 ClaimMethod = model.ClaimMethod,
-
                 ClaimDate = model.PreferredClaimDate.Date,
 
-                PickupTimeSlot = model.PickupTimeSlot,
+                PickupTimeSlot = pickupTime,
+                PickupTime = pickupTime,
 
-                // FE-25: Save additional notes and prescription reference
-                Notes = string.IsNullOrWhiteSpace(model.Notes)
-                    ? null
-                    : model.Notes.Trim(),
+                Notes = notes,
+                PrescriptionRef = prescriptionRef,
 
-                PatientType = model.PatientType,
+                PatientType = patientType,
+                BookingFor = patientType,
 
                 PatientName = model.PatientName!.Trim(),
 
-                Relationship = model.PatientType == "Other"
-                    ? model.Relationship?.Trim()
-                    : null,
+                Relationship = relationship,
+                PatientRelationship = relationship,
 
-                AccountBarangayHealthId = model.BarangayHealthId,
+                AccountBarangayHealthId = user.BarangayHealthId,
 
                 Status = RequestStatus.Pending,
 
@@ -260,7 +298,7 @@ namespace KapSolb.Controllers
                 "Request submitted",
                 $"Your request {request.Code} is pending confirmation. " +
                 $"Preferred claim date: {request.ClaimDate:MMM d, yyyy}. " +
-                $"Preferred pickup time: {request.PickupTimeSlot}.",
+                $"Preferred pickup time: {pickupTime}.",
                 request.RequestId
             );
 
@@ -287,18 +325,41 @@ namespace KapSolb.Controllers
             if (request == null)
                 return NotFound();
 
-            string pickupDetails =
+            // Support both older and newer request records.
+
+            string patientType =
+                string.IsNullOrWhiteSpace(request.PatientType)
+                    ? (request.BookingFor == "Other" ? "Other" : "Self")
+                    : request.PatientType;
+
+            string? relationship =
+                patientType == "Other"
+                    ? (
+                        string.IsNullOrWhiteSpace(request.Relationship)
+                            ? request.PatientRelationship
+                            : request.Relationship
+                      )
+                    : null;
+
+            string? pickupTime =
                 string.IsNullOrWhiteSpace(request.PickupTimeSlot)
+                    ? request.PickupTime
+                    : request.PickupTimeSlot;
+
+            string pickupDetails =
+                string.IsNullOrWhiteSpace(pickupTime)
                     ? request.ClaimMethod
-                    : $"{request.PickupTimeSlot} — {request.ClaimMethod}";
+                    : $"{pickupTime} — {request.ClaimMethod}";
 
             var vm = new AppointmentDetailsViewModel
             {
                 Code = request.Code,
 
-                ServiceCategory = request.Service?.Category ?? "",
+                ServiceCategory =
+                    request.Service?.Category ?? "",
 
-                SpecificService = request.Service?.ServiceName ?? "",
+                SpecificService =
+                    request.Service?.ServiceName ?? "",
 
                 Name = string.IsNullOrWhiteSpace(request.PatientName)
                     ? CurrentName
@@ -310,22 +371,22 @@ namespace KapSolb.Controllers
                         : request.AccountBarangayHealthId,
 
                 Date = request.ClaimDate,
-
                 TimeSlot = pickupDetails,
-
                 Details = request.Details,
-
                 Location = request.ClaimMethod,
+                Status = StatusText(request.Status),
 
-                Status = StatusText(request.Status)
+                BookingFor = patientType,
+                PatientRelationship = relationship,
+                PickupTime = pickupTime,
+                Notes = request.Notes,
+                PrescriptionRef = request.PrescriptionRef
             };
 
-            ViewData["PatientType"] = request.PatientType;
-
-            ViewData["Relationship"] = request.Relationship;
-
+            ViewData["PatientType"] = patientType;
+            ViewData["Relationship"] = relationship;
             ViewData["RequestNotes"] = request.Notes;
-
+            ViewData["PrescriptionRef"] = request.PrescriptionRef;
             ViewData["IsAssistanceRequest"] = true;
 
             return PartialView(
