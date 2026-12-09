@@ -1,4 +1,5 @@
 ﻿@model List<KapSolb.Models.Announcement>
+@inject KapSolb.Services.Interfaces.IClinicInfoService ClinicInfo
 
 @{
     ViewData["Title"] = "KapSolb";
@@ -499,10 +500,11 @@
             <div class="lp-footer-column">
 
                 @{
-                    // Insert the official, verified clinic information.
-                    var clinicHours = "";
-                    var clinicHotline = "";
-                    var clinicMobile = "";
+                    // BE-01: saved clinic settings (falls back to defaults if not set)
+                    var footerContact = await ClinicInfo.GetFooterAsync();
+                    var clinicHours = footerContact.OperatingHours;
+                    var clinicHotline = footerContact.ContactNumber;
+                    var clinicMobile = footerContact.EmergencyNumber;
                 }
 
                 <h3>Barangay Health Center</h3>
@@ -570,109 +572,109 @@
     </footer>
 
     <script>
-        (function () {
-            const links = document.querySelectorAll(
-                ".lp-nav-link"
-            );
+            (function () {
+                const links = document.querySelectorAll(
+                    ".lp-nav-link"
+                );
 
-            function updateActiveLink() {
-                let active = "#home";
+                function updateActiveLink() {
+                    let active = "#home";
 
-                links.forEach(function (link) {
-                    const href = link.getAttribute("href");
+                    links.forEach(function (link) {
+                        const href = link.getAttribute("href");
 
-                    if (!href) return;
+                        if (!href) return;
 
-                    const section =
-                        document.querySelector(href);
+                        const section =
+                            document.querySelector(href);
 
-                    if (section &&
-                        section.getBoundingClientRect().top <= 160) {
-                        active = href;
-                    }
-                });
-
-                links.forEach(function (link) {
-                    link.classList.toggle(
-                        "is-active",
-                        link.getAttribute("href") === active
-                    );
-                });
-            }
-
-            window.addEventListener(
-                "scroll",
-                updateActiveLink,
-                { passive: true }
-            );
-
-            window.addEventListener(
-                "resize",
-                updateActiveLink
-            );
-
-            updateActiveLink();
-        })();
-    </script>
-
-    <script>
-        (function () {
-
-            var canHover = window.matchMedia(
-                "(hover: hover) and (pointer: fine)"
-            );
-
-            document.querySelectorAll(".lp-flip-card")
-                .forEach(function (card) {
-
-                    var hovered = false;
-                    var tapped = false;
-
-                    function render() {
-                        var flipped = hovered || tapped;
-
-                        card.classList.toggle(
-                            "is-flipped", flipped
-                        );
-
-                        card.setAttribute(
-                            "aria-expanded",
-                            flipped ? "true" : "false"
-                        );
-                    }
-
-                    card.addEventListener("mouseenter", function () {
-                        if (!canHover.matches) return;
-
-                        hovered = true;
-                        render();
-                    });
-
-                    card.addEventListener("mouseleave", function () {
-                        if (!canHover.matches) return;
-
-                        hovered = false;
-                        tapped = false;
-                        render();
-                    });
-
-                    card.addEventListener("click", function () {
-                        if (hovered) return;
-
-                        tapped = !tapped;
-                        render();
-                    });
-
-                    card.addEventListener("blur", function () {
-                        if (!hovered) {
-                            tapped = false;
-                            render();
+                        if (section &&
+                            section.getBoundingClientRect().top <= 160) {
+                            active = href;
                         }
                     });
 
-                });
+                    links.forEach(function (link) {
+                        link.classList.toggle(
+                            "is-active",
+                            link.getAttribute("href") === active
+                        );
+                    });
+                }
 
-        })();
+                window.addEventListener(
+                    "scroll",
+                    updateActiveLink,
+                    { passive: true }
+                );
+
+                window.addEventListener(
+                    "resize",
+                    updateActiveLink
+                );
+
+                updateActiveLink();
+            })();
+    </script>
+
+    <script>
+            (function () {
+
+                var canHover = window.matchMedia(
+                    "(hover: hover) and (pointer: fine)"
+                );
+
+                document.querySelectorAll(".lp-flip-card")
+                    .forEach(function (card) {
+
+                        var hovered = false;
+                        var tapped = false;
+
+                        function render() {
+                            var flipped = hovered || tapped;
+
+                            card.classList.toggle(
+                                "is-flipped", flipped
+                            );
+
+                            card.setAttribute(
+                                "aria-expanded",
+                                flipped ? "true" : "false"
+                            );
+                        }
+
+                        card.addEventListener("mouseenter", function () {
+                            if (!canHover.matches) return;
+
+                            hovered = true;
+                            render();
+                        });
+
+                        card.addEventListener("mouseleave", function () {
+                            if (!canHover.matches) return;
+
+                            hovered = false;
+                            tapped = false;
+                            render();
+                        });
+
+                        card.addEventListener("click", function () {
+                            if (hovered) return;
+
+                            tapped = !tapped;
+                            render();
+                        });
+
+                        card.addEventListener("blur", function () {
+                            if (!hovered) {
+                                tapped = false;
+                                render();
+                            }
+                        });
+
+                    });
+
+            })();
     </script>
 </body>
 </html>
