@@ -68,35 +68,31 @@
             <select asp-for="DefaultDuration" class="field"
                     asp-items="@(new SelectList(ClinicSettingsController.Durations, "Key", "Value"))"></select>
             <span asp-validation-for="DefaultDuration" class="error"></span>
-
-            <label asp-for="DefaultRole">User roles</label>
-            <select asp-for="DefaultRole" class="field"
-                    asp-items="@(new SelectList(ClinicSettingsController.Roles))"></select>
-            <span asp-validation-for="DefaultRole" class="error"></span>
         </section>
 
-        <!-- ===== Admin Access ===== -->
+        <!-- ===== Admin Access (real admin accounts, read-only) ===== -->
         <section class="card wide">
             <div class="card-head">
                 <h2>Admin Access</h2>
-                <span class="tag tag-pink">Staff</span>
+                <span class="tag tag-pink">@Model.AdminStaff.Count @(Model.AdminStaff.Count == 1 ? "admin" : "admins")</span>
             </div>
 
             <div class="staff-head">
-                <b>Admin Staff &amp; Access</b>
-                <button type="button" id="staffAdd" class="btn-primary">+ Add Admin Account</button>
+                <b>Admin accounts</b>
+                <a asp-controller="AdminAccount" asp-action="Register" asp-route-returnUrl="/ClinicSettings"
+                   class="btn-primary" style="text-decoration:none;">+ Add Admin Account</a>
             </div>
 
             <div id="staffList">
-                @for (int i = 0; i < Model.AdminStaff.Count; i++)
+                @if (Model.AdminStaff.Count == 0)
                 {
-                    var s = Model.AdminStaff[i];
+                    <p>No admin accounts yet.</p>
+                }
+                @foreach (var s in Model.AdminStaff)
+                {
                     <div class="staff-row">
-                        <span><b>@s.Name</b> <em>(@s.Role)</em></span>
-                        <input type="hidden" name="AdminStaff[@i].Name" value="@s.Name" />
-                        <input type="hidden" name="AdminStaff[@i].Role" value="@s.Role" />
-                        <input type="hidden" class="staff-active" name="AdminStaff[@i].Active" value="@(s.Active ? "true" : "false")" />
-                        <button type="button" class="staff-badge @(s.Active ? "on" : "off")">@(s.Active ? "ACTIVE" : "INACTIVE")</button>
+                        <span><b>@s.Name</b> <em>(ID @s.IdNumber)</em></span>
+                        <em>@s.Email</em>
                     </div>
                 }
             </div>

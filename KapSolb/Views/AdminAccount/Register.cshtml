@@ -1,16 +1,20 @@
 ﻿@model KapSolb.ViewModels.AdminRegisterViewModel
 @{
-    ViewData["Title"] = "Admin Sign Up";
+    // Always opened from inside the admin panel (usually Settings)
+    var returnUrl = ViewData["ReturnUrl"] as string ?? "/ClinicSettings";
+
+    ViewData["Title"] = "Add Admin Account";
     Layout = "_AuthLayout";
-    ViewData["AuthHeading"] = "JOIN US!";
-    ViewData["AuthText"] = "Create your admin account to access KapSolb Barangay Healthcare Services.";
-    ViewData["BackUrl"] = Url.Action("Login", "AdminAccount");
+    ViewData["AuthHeading"] = "NEW ADMIN";
+    ViewData["AuthText"] = "Create an admin account for a KapSolb Barangay Healthcare staff member.";
+    ViewData["BackUrl"] = returnUrl;
 }
 
 <img class="ua-logo-sm" src="~/images/user-auth/kapsolb-logo-big.png" alt="KapSolb!" />
-<span class="ua-pill">No account yet? Let's get you signed up!</span>
+<span class="ua-pill">Only admins can add new admin accounts.</span>
 
 <form class="ua-form ua-form-compact" asp-action="Register" method="post">
+    <input type="hidden" name="returnUrl" value="@returnUrl" />
     <div asp-validation-summary="ModelOnly" class="ua-error"></div>
 
     <label asp-for="FirstName" class="ua-label">First Name</label>
@@ -31,7 +35,7 @@
 
     <label asp-for="Email" class="ua-label">Gmail</label>
     <input asp-for="Email" type="email" class="ua-input" placeholder="e.g., juandelacruz@gmail.com"
-           autocapitalize="off" autocomplete="email" spellcheck="false" />
+           autocapitalize="off" autocomplete="off" spellcheck="false" />
     <span asp-validation-for="Email"></span>
 
     <label asp-for="ContactNo" class="ua-label">Contact number</label>
@@ -39,18 +43,14 @@
     <span asp-validation-for="ContactNo"></span>
 
     <label asp-for="Password" class="ua-label">Password</label>
-    <input asp-for="Password" type="password" class="ua-input" placeholder="Password" />
+    <input asp-for="Password" type="password" class="ua-input" placeholder="Password" autocomplete="new-password" />
     <span asp-validation-for="Password"></span>
 
     <label asp-for="ConfirmPassword" class="ua-label">Confirm Password</label>
-    <input asp-for="ConfirmPassword" type="password" class="ua-input" placeholder="Re-enter password" />
+    <input asp-for="ConfirmPassword" type="password" class="ua-input" placeholder="Re-enter password" autocomplete="new-password" />
     <span asp-validation-for="ConfirmPassword"></span>
 
     <button type="submit" class="ua-btn ua-btn-red">Create Account</button>
-
-    <div class="ua-links">
-        Already have an account? <a class="ua-link" asp-action="Login">Log In</a>
-    </div>
 </form>
 
 @section Scripts {

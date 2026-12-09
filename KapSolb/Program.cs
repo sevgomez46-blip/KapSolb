@@ -67,48 +67,6 @@ app.UseStaticFiles();
 app.UseRouting();
 
 app.UseAuthentication();   // must be BEFORE UseAuthorization
-
-// ---------- Admin page guard ----------
-// Every admin page needs an admin login. After logout, admin pages send you to the admin
-// login, and the browser is told not to keep copies (so the Back button can't show them).
-// Admin pages that don't start with /Admin go in this list.
-var otherAdminPages = new[] { "/Stock", "/Doctor" };
-
-app.Use(async (context, next) =>
-{
-    var path = context.Request.Path;
-    var pathText = path.Value ?? "";
-
-    var isAdminPage =
-        (pathText.StartsWith("/Admin", StringComparison.OrdinalIgnoreCase)
-            && !path.StartsWithSegments("/AdminAccount", StringComparison.OrdinalIgnoreCase))
-        || otherAdminPages.Any(p => path.StartsWithSegments(p, StringComparison.OrdinalIgnoreCase));
-
-    if (isAdminPage)
-    {
-        // Written out in full because ASP.NET Core also has a class named AuthenticationService
-        var result = await Microsoft.AspNetCore.Authentication.AuthenticationHttpContextExtensions
-            .AuthenticateAsync(context, AuthenticationService.AdminCookie);
-
-        if (!result.Succeeded)
-        {
-            var returnUrl = Uri.EscapeDataString(pathText + context.Request.QueryString);
-            context.Response.Redirect("/AdminAccount/Login?returnUrl=" + returnUrl);
-            return;
-        }
-
-        context.Response.OnStarting(() =>
-        {
-            context.Response.Headers["Cache-Control"] = "no-store, no-cache, must-revalidate";
-            context.Response.Headers["Pragma"] = "no-cache";
-            context.Response.Headers["Expires"] = "0";
-            return Task.CompletedTask;
-        });
-    }
-
-    await next();
-});
-
 app.UseAuthorization();
 
 app.MapControllerRoute(

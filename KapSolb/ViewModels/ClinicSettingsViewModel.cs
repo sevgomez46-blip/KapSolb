@@ -1,10 +1,11 @@
 ﻿namespace KapSolb.ViewModels
 {
+    // One admin account shown in the "Admin Access" card (read-only, from the database)
     public class SettingsStaffItem
     {
         public string Name { get; set; } = "";
-        public string Role { get; set; } = "";
-        public bool Active { get; set; } = true;
+        public string IdNumber { get; set; } = "";
+        public string Email { get; set; } = "";
     }
 
     public class ClinicSettingsViewModel
@@ -22,9 +23,8 @@
         public bool SmsAnnouncements { get; set; }
         public bool RequireStaffConfirmation { get; set; }
         public int DefaultDuration { get; set; } = 30;
-        public string DefaultRole { get; set; } = "Administrator";
 
-        // Admin Access
+        // Admin Access (loaded from the Admins table, not saved from the form)
         public List<SettingsStaffItem> AdminStaff { get; set; } = new();
 
         // Notifications, Alerts & Maintenance

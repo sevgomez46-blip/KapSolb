@@ -138,7 +138,7 @@ public class AuthenticationService : Interfaces.IAuthenticationService
             new Claim(ClaimTypes.NameIdentifier, admin.AdminId.ToString()),
             new Claim(ClaimTypes.Name, admin.FirstName + " " + admin.LastName),
             new Claim(ClaimTypes.Email, admin.Email),
-            new Claim(ClaimTypes.Role, admin.Role.ToString()),
+            new Claim(ClaimTypes.Role, "Admin"),
             new Claim("IdNumber", admin.IdNumber)
         };
 

@@ -22,14 +22,6 @@ namespace KapSolb.Controllers
         // Settings that have no database column yet. They stay in memory and reset when the app restarts.
         private static ClinicSettingsViewModel _extras = new()
         {
-            DefaultRole = "Administrator",
-            AdminStaff = new()
-            {
-                new() { Name = "Merry Magdaline V. Reodique", Role = "Head Admin", Active = true },
-                new() { Name = "J. Gomez", Role = "Backend Staff", Active = true },
-                new() { Name = "J. Lucernas", Role = "Clinic Staff", Active = true }
-            },
-
             SmsEmailAlerts = true,
             LowStockAlerts = true,
             AlertPriority = "Warnings & Critical Only",
@@ -57,7 +49,6 @@ namespace KapSolb.Controllers
             [60] = "1 hour"
         };
 
-        public static readonly List<string> Roles = new() { "Administrator", "Doctor", "Nurse", "Staff" };
         public static readonly List<string> AlertPriorities = new() { "All Alerts", "Warnings & Critical Only", "Critical Only" };
         public static readonly List<string> NoticeUnits = new() { "hours", "days" };
 
@@ -69,16 +60,15 @@ namespace KapSolb.Controllers
 
             var model = Copy(_extras);
             FillFromDatabase(model, row);
+            model.AdminStaff = await LoadAdminsAsync();
             model.LastBackup = BackupText();
             return View(model);
         }
 
-        // ---------- SAVE (SuperAdmin only) ----------
+        // ---------- SAVE (any logged-in admin) ----------
         [HttpPost, ValidateAntiForgeryToken]
         public async Task<IActionResult> Save(ClinicSettingsViewModel model)
         {
-            if (!User.IsInRole("SuperAdmin")) return NotAllowed();
-
             model.ClinicName = (model.ClinicName ?? "").Trim();
             model.ContactEmail = (model.ContactEmail ?? "").Trim();
             model.Address = (model.Address ?? "").Trim();
@@ -121,14 +111,6 @@ namespace KapSolb.Controllers
             // Notifications & access
             if (!Durations.ContainsKey(model.DefaultDuration))
                 ModelState.AddModelError(nameof(model.DefaultDuration), "Choose a duration.");
-            if (!Roles.Contains(model.DefaultRole ?? ""))
-                ModelState.AddModelError(nameof(model.DefaultRole), "Choose a role.");
-
-            // Admin staff
-            model.AdminStaff = (model.AdminStaff ?? new())
-                .Where(s => !string.IsNullOrWhiteSpace(s.Name))
-                .Select(s => new SettingsStaffItem { Name = s.Name.Trim(), Role = (s.Role ?? "").Trim(), Active = s.Active })
-                .ToList();
 
             // Alerts & maintenance
             if (!AlertPriorities.Contains(model.AlertPriority ?? ""))
@@ -149,6 +131,7 @@ namespace KapSolb.Controllers
 
             if (!ModelState.IsValid)
             {
+                model.AdminStaff = await LoadAdminsAsync();
                 model.LastBackup = BackupText();
                 return View("Index", model);
             }
@@ -175,12 +158,10 @@ namespace KapSolb.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // ---------- BACKUP (SuperAdmin only) ----------
+        // ---------- BACKUP (any logged-in admin) ----------
         [HttpPost, ValidateAntiForgeryToken]
         public IActionResult Backup()
         {
-            if (!User.IsInRole("SuperAdmin")) return NotAllowed();
-
             // TEMPORARY: only updates the time. A real backup is future work.
             _lastBackup = DateTime.Now;
             TempData["ModalTitle"] = "Backup complete!";
@@ -189,13 +170,6 @@ namespace KapSolb.Controllers
         }
 
         // ---------- helpers ----------
-        private IActionResult NotAllowed()
-        {
-            TempData["ModalTitle"] = "Not allowed";
-            TempData["ModalText"] = "Only the SuperAdmin can change clinic settings.";
-            return RedirectToAction(nameof(Index));
-        }
-
         private async Task<ClinicSetting> GetOrCreateAsync()
         {
             var row = await _context.ClinicSettings.OrderBy(c => c.SettingId).FirstOrDefaultAsync();
@@ -206,6 +180,21 @@ namespace KapSolb.Controllers
                 await _context.SaveChangesAsync();
             }
             return row;
+        }
+
+        // Real admin accounts for the "Admin Access" card
+        private async Task<List<SettingsStaffItem>> LoadAdminsAsync()
+        {
+            return await _context.Admins
+                .OrderBy(a => a.FirstName)
+                .ThenBy(a => a.LastName)
+                .Select(a => new SettingsStaffItem
+                {
+                    Name = a.FirstName + " " + a.LastName,
+                    IdNumber = a.IdNumber,
+                    Email = a.Email
+                })
+                .ToListAsync();
         }
 
         private static void FillFromDatabase(ClinicSettingsViewModel model, ClinicSetting row)
@@ -245,11 +234,6 @@ namespace KapSolb.Controllers
             SmsAnnouncements = s.SmsAnnouncements,
             RequireStaffConfirmation = s.RequireStaffConfirmation,
             DefaultDuration = s.DefaultDuration,
-            DefaultRole = s.DefaultRole,
-
-            AdminStaff = s.AdminStaff
-                .Select(x => new SettingsStaffItem { Name = x.Name, Role = x.Role, Active = x.Active })
-                .ToList(),
 
             SmsEmailAlerts = s.SmsEmailAlerts,
             LowStockAlerts = s.LowStockAlerts,
