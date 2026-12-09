@@ -34,6 +34,13 @@ namespace KapSolb.Controllers
         {
             if (!ModelState.IsValid) return View(model);
 
+            // Residents log in with email only (BE-02)
+            if (string.IsNullOrWhiteSpace(model.Username) || !model.Username.Contains('@'))
+            {
+                ModelState.AddModelError(nameof(model.Username), "Please log in with your email address.");
+                return View(model);
+            }
+
             var user = await _auth.ValidateUserAsync(model.Username, model.Password);
             if (user == null)
             {

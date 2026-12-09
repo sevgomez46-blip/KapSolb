@@ -19,9 +19,11 @@ namespace KapSolb.Controllers
         private int CurrentAdminId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
         // ---------- PAGE ----------
+        // create=true (e.g., from the Dashboard "+ Create new") opens the New Announcement pop-up
         [HttpGet]
-        public async Task<IActionResult> Index(string? search, string? type)
+        public async Task<IActionResult> Index(string? search, string? type, bool create = false)
         {
+            if (create) ViewData["ShowModal"] = "form";
             return View(await _announcements.GetPageAsync(search, type, new AnnouncementFormViewModel()));
         }
 
