@@ -1,22 +1,32 @@
 ﻿@model KapSolb.ViewModels.AppointmentCardViewModel
 @{
     var statusClass = "ap-status-" + Model.Status.ToLower();
-    var needsAction = Model.Status != "Confirmed";
+    var returnStatus = ViewData["ReturnStatus"] as string;
 }
 
 <div class="ap-card @(Model.IsToday ? "highlight" : "")"
      data-id="@Model.Id"
      data-code="@Model.Code"
      data-patient="@Model.PatientName"
+     data-healthid="@Model.HealthId"
+     data-contact="@Model.ContactNo"
+     data-category="@Model.Category"
      data-service="@Model.ServiceName"
-     data-schedule="@Model.ScheduleText"
+     data-doctor="@Model.DoctorName"
+     data-room="@Model.Room"
+     data-date="@Model.Start.ToString("dddd, MMMM d, yyyy")"
+     data-time="@Model.Start.ToString("h:mm tt")"
+     data-slot="@Model.TimeSlot"
+     data-notes="@Model.Notes"
+     data-reason="@Model.StatusReason"
+     data-booked="@Model.BookedOn.ToString("MMM d, yyyy h:mm tt")"
      data-start="@Model.Start.ToString("yyyy-MM-ddTHH:mm")"
      data-status="@Model.Status">
 
     <div>
         <div class="code">#@Model.Code</div>
         <h3 class="name">@Model.PatientName</h3>
-        <div class="service">@Model.ServiceName • @Model.DoctorName</div>
+        <div class="service">@Model.ServiceName • @Model.Room</div>
         <div class="when">@Model.ScheduleText</div>
     </div>
 
@@ -24,18 +34,15 @@
         <span class="ap-status @statusClass">@Model.Status</span>
 
         <div class="ap-card-actions">
-            @if (needsAction)
+            @if (Model.Status == "Pending")
             {
                 <form method="post" asp-controller="AdminAppointment" asp-action="Approve">
                     <input type="hidden" name="id" value="@Model.Id" />
+                    <input type="hidden" name="returnStatus" value="@returnStatus" />
                     <button type="submit" class="ap-btn ap-btn-green ap-btn-sm">Approve</button>
                 </form>
-                <button type="button" class="ap-btn ap-btn-yellow ap-btn-sm" data-reschedule>Reschedule</button>
             }
-            else
-            {
-                <button type="button" class="ap-btn ap-btn-pink ap-btn-sm">View</button>
-            }
+            <button type="button" class="ap-btn ap-btn-pink ap-btn-sm">View Details</button>
         </div>
     </div>
 </div>

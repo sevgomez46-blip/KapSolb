@@ -41,6 +41,10 @@ public class Appointment
 
     public AppointmentStatus Status { get; set; } = AppointmentStatus.Pending;
 
+    // Reason the clinic gave when it rescheduled or cancelled (shown to the resident)
+    [StringLength(300)]
+    public string? StatusReason { get; set; }
+
     public int? ApprovedBy { get; set; }
 
     [ForeignKey(nameof(ApprovedBy))]

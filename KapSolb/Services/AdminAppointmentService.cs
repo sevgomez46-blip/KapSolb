@@ -22,14 +22,16 @@ namespace KapSolb.Services
         {
             var today = DateTime.Today;
             var tomorrow = today.AddDays(1);
+            var filter = NormalizeFilter(status);
 
             var vm = new AdminAppointmentsViewModel
             {
                 Search = search,
-                Status = status,
+                Status = filter,
                 PendingCount = await _context.Appointments.CountAsync(a => a.Status == AppointmentStatus.Pending),
                 ConfirmedCount = await _context.Appointments.CountAsync(a => a.Status == AppointmentStatus.Confirmed),
                 RescheduledCount = await _context.Appointments.CountAsync(a => a.Status == AppointmentStatus.Rescheduled),
+                CancelledCount = await _context.Appointments.CountAsync(a => a.Status == AppointmentStatus.Cancelled),
                 TodayCount = await _context.Appointments.CountAsync(a =>
                     a.AppointmentDate >= today && a.AppointmentDate < tomorrow
                     && a.Status != AppointmentStatus.Cancelled),
@@ -49,12 +51,19 @@ namespace KapSolb.Services
                 .Include(a => a.Doctor)
                 .AsQueryable();
 
-            if (Enum.TryParse<AppointmentStatus>(status, out var chosen))
+            if (filter == "Today")
             {
+                query = query.Where(a => a.AppointmentDate >= today && a.AppointmentDate < tomorrow
+                                      && a.Status != AppointmentStatus.Cancelled);
+            }
+            else if (filter != null)
+            {
+                var chosen = Enum.Parse<AppointmentStatus>(filter);
                 query = query.Where(a => a.Status == chosen);
             }
             else
             {
+                // Default: everything still active
                 query = query.Where(a => a.Status == AppointmentStatus.Pending
                                       || a.Status == AppointmentStatus.Confirmed
                                       || a.Status == AppointmentStatus.Rescheduled);
@@ -66,27 +75,38 @@ namespace KapSolb.Services
                 query = query.Where(a => a.PatientName.Contains(s) || a.Code.Contains(s));
             }
 
-            var rows = await query.OrderBy(a => a.AppointmentDate).ToListAsync();
+            // Cancelled: newest first. Everything else: earliest first.
+            var rows = filter == "Cancelled"
+                ? await query.OrderByDescending(a => a.AppointmentDate).ToListAsync()
+                : await query.OrderBy(a => a.AppointmentDate).ToListAsync();
 
             vm.Appointments = rows.Select(a => new AppointmentCardViewModel
             {
                 Id = a.AppointmentId,
                 Code = a.Code,
                 PatientName = a.PatientName,
+                HealthId = a.PatientBarangayHealthId ?? "",
+                ContactNo = a.ContactNo,
+                Category = a.Service?.Category ?? "",
                 ServiceName = a.Service?.ServiceName ?? "",
-                DoctorName = a.Doctor?.FullName ?? "",
+                DoctorName = a.Doctor?.FullName ?? "Not assigned",
+                Room = string.IsNullOrWhiteSpace(a.Doctor?.Room) ? "Not set" : a.Doctor!.Room!,
                 Start = a.AppointmentDate,
+                TimeSlot = a.TimeSlot,
+                Notes = a.Notes ?? "",
+                StatusReason = a.StatusReason ?? "",
+                BookedOn = a.CreatedAt,
                 Status = a.Status.ToString()
             }).ToList();
 
             return vm;
         }
 
+        // Only Pending can be approved. Rescheduled already counts as approved by the clinic.
         public async Task<bool> ApproveAsync(int id, int adminId)
         {
             var appt = await _context.Appointments.FindAsync(id);
-            if (appt == null) return false;
-            if (appt.Status != AppointmentStatus.Pending && appt.Status != AppointmentStatus.Rescheduled) return false;
+            if (appt == null || appt.Status != AppointmentStatus.Pending) return false;
 
             appt.Status = AppointmentStatus.Confirmed;
             appt.ApprovedBy = adminId;
@@ -100,37 +120,44 @@ namespace KapSolb.Services
             return true;
         }
 
-        public async Task<bool> RescheduleAsync(int id, DateTime newSchedule, int adminId)
+        public async Task<bool> RescheduleAsync(int id, DateTime newSchedule, int adminId, string reason)
         {
             var appt = await _context.Appointments.FindAsync(id);
             if (appt == null) return false;
             if (appt.Status == AppointmentStatus.Completed || appt.Status == AppointmentStatus.Cancelled) return false;
 
+            var cleanReason = CleanReason(reason);
+
             appt.AppointmentDate = newSchedule;
             appt.TimeSlot = SlotFor(newSchedule);
-            appt.Status = AppointmentStatus.Rescheduled;
+            appt.Status = AppointmentStatus.Rescheduled;   // counts as approved by the clinic
+            appt.StatusReason = cleanReason;
             appt.ApprovedBy = adminId;
 
             AddNotification(appt.UserId, NotificationType.Appointment,
                 "Appointment rescheduled",
-                $"Your appointment {appt.Code} was moved to {appt.AppointmentDate:MMM d, yyyy} ({appt.TimeSlot}).",
+                $"Your appointment {appt.Code} was moved to {appt.AppointmentDate:MMM d, yyyy h:mm tt} ({appt.TimeSlot}). Reason: {cleanReason}",
                 appt.AppointmentId);
 
             await _context.SaveChangesAsync();
             return true;
         }
 
-        public async Task<bool> CancelAsync(int id)
+        public async Task<bool> CancelAsync(int id, int adminId, string reason)
         {
             var appt = await _context.Appointments.FindAsync(id);
-            if (appt == null || appt.Status == AppointmentStatus.Completed) return false;
-            if (appt.Status == AppointmentStatus.Cancelled) return false;
+            if (appt == null) return false;
+            if (appt.Status == AppointmentStatus.Completed || appt.Status == AppointmentStatus.Cancelled) return false;
+
+            var cleanReason = CleanReason(reason);
 
             appt.Status = AppointmentStatus.Cancelled;
+            appt.StatusReason = cleanReason;
+            appt.ApprovedBy = adminId;
 
             AddNotification(appt.UserId, NotificationType.Appointment,
                 "Appointment cancelled",
-                $"Your appointment {appt.Code} on {appt.AppointmentDate:MMM d, yyyy} was cancelled by the health center.",
+                $"Your appointment {appt.Code} on {appt.AppointmentDate:MMM d, yyyy} was cancelled by the health center. Reason: {cleanReason}",
                 appt.AppointmentId);
 
             await _context.SaveChangesAsync();
@@ -171,6 +198,7 @@ namespace KapSolb.Services
                 Code = await NextAppointmentCodeAsync(),
                 UserId = resident.UserId,
                 PatientName = $"{resident.FirstName} {resident.LastName}",
+                PatientBarangayHealthId = resident.BarangayHealthId,
                 ContactNo = resident.ContactNo,
                 ServiceId = service.ServiceId,
                 DoctorId = doctor.DoctorId,
@@ -425,6 +453,25 @@ namespace KapSolb.Services
         }
 
         // ===================== HELPERS =====================
+
+        // "pending" -> "Pending", "today" -> "Today", anything unknown -> null (upcoming)
+        private static string? NormalizeFilter(string? status)
+        {
+            if (string.IsNullOrWhiteSpace(status)) return null;
+            if (status.Equals("Today", StringComparison.OrdinalIgnoreCase)) return "Today";
+
+            foreach (var name in Enum.GetNames<AppointmentStatus>())
+            {
+                if (name.Equals(status, StringComparison.OrdinalIgnoreCase)) return name;
+            }
+            return null;
+        }
+
+        private static string CleanReason(string? reason)
+        {
+            var text = (reason ?? "").Trim();
+            return text.Length > 300 ? text.Substring(0, 300) : text;
+        }
 
         // Adds a new notification for a resident. The caller saves it together with its own change.
         private void AddNotification(int userId, NotificationType type, string title, string message, int referenceId)

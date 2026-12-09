@@ -133,23 +133,28 @@ namespace KapSolb.Controllers
             return View(model);
         }
 
-        // ---------- APPROVE (same as the Appointments page) ----------
+        // ---------- APPROVE (same as the Appointments page; Pending only) ----------
         [HttpPost, ValidateAntiForgeryToken]
         public async Task<IActionResult> Approve(int id)
         {
             var ok = await _appointments.ApproveAsync(id, CurrentAdminId);
             if (ok) TempData["Success"] = "Appointment approved. The patient was notified.";
-            else TempData["Error"] = "This appointment can't be approved.";
+            else TempData["Error"] = "Only pending appointments can be approved.";
             return RedirectToAction(nameof(Dashboard));
         }
 
-        // ---------- RESCHEDULE (same as the Appointments page) ----------
+        // ---------- RESCHEDULE (same as the Appointments page; reason required) ----------
         [HttpPost, ValidateAntiForgeryToken]
-        public async Task<IActionResult> Reschedule(int id, DateTime? newDate, string? newTime)
+        public async Task<IActionResult> Reschedule(int id, DateTime? newDate, string? newTime, string? reason)
         {
             if (newDate == null || !TimeSpan.TryParse(newTime, out var time))
             {
                 TempData["Error"] = "Choose a new date and time.";
+                return RedirectToAction(nameof(Dashboard));
+            }
+            if (string.IsNullOrWhiteSpace(reason))
+            {
+                TempData["Error"] = "Write a reason for the patient.";
                 return RedirectToAction(nameof(Dashboard));
             }
 
@@ -166,8 +171,8 @@ namespace KapSolb.Controllers
                 return RedirectToAction(nameof(Dashboard));
             }
 
-            var ok = await _appointments.RescheduleAsync(id, when, CurrentAdminId);
-            if (ok) TempData["Success"] = $"Appointment moved to {when:MMM d, yyyy h:mm tt}. The patient was notified.";
+            var ok = await _appointments.RescheduleAsync(id, when, CurrentAdminId, reason);
+            if (ok) TempData["Success"] = $"Appointment moved to {when:MMM d, yyyy h:mm tt}. The patient was notified with your reason.";
             else TempData["Error"] = "This appointment can't be rescheduled.";
             return RedirectToAction(nameof(Dashboard));
         }

@@ -10,6 +10,7 @@
     --ap-pink: #F4A6B6;
     --ap-stat-green: #CFE8C6;
     --ap-stat-orange: #F6B48A;
+    --ap-stat-gray: #D9CDB0;
 }
 
 .ap-page {
@@ -43,7 +44,7 @@
         color: var(--ap-muted);
     }
 
-/* search + filter row */
+/* search row */
 .ap-toolbar {
     display: flex;
     gap: 12px;
@@ -58,7 +59,7 @@
 
 .ap-search {
     position: relative;
-    width: 240px;
+    width: 280px;
 }
 
     .ap-search input {
@@ -87,6 +88,16 @@
     font-family: inherit;
     color: var(--ap-brown);
 }
+
+.ap-link {
+    color: var(--ap-brown);
+    font-size: .9rem;
+    text-decoration: underline;
+}
+
+    .ap-link:hover {
+        color: var(--ap-muted);
+    }
 
 /* buttons */
 .ap-btn {
@@ -135,19 +146,35 @@
     font-size: .85rem;
 }
 
-/* 4 stat cards */
+/* 5 status cards (clickable filters) */
 .ap-stats {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     gap: 14px;
     margin-bottom: 20px;
 }
 
 .ap-stat {
+    position: relative;
+    display: block;
     border: 2px solid var(--ap-brown);
     border-radius: 14px;
     padding: 12px 16px;
+    color: var(--ap-brown);
+    text-decoration: none;
+    box-shadow: 0 3px 0 var(--ap-brown);
+    transition: transform .1s ease;
 }
+
+    .ap-stat:hover {
+        color: var(--ap-brown);
+        transform: translateY(-2px);
+    }
+
+    .ap-stat.active {
+        outline: 3px solid var(--ap-brown);
+        outline-offset: 2px;
+    }
 
     .ap-stat h3 {
         font-size: 1rem;
@@ -162,9 +189,20 @@
     }
 
     .ap-stat small {
+        display: block;
         font-size: .75rem;
         color: var(--ap-muted);
     }
+
+.ap-stat-hint {
+    display: inline-block;
+    margin-top: 6px;
+    background: var(--ap-cream);
+    border: 2px solid var(--ap-brown);
+    border-radius: 999px;
+    padding: 0 10px;
+    font-size: .75rem;
+}
 
 .ap-stat-pink {
     background: var(--ap-pink);
@@ -182,10 +220,21 @@
     background: var(--ap-stat-orange);
 }
 
+.ap-stat-gray {
+    background: var(--ap-stat-gray);
+}
+
 /* Appointment Card component */
+.ap-list-head {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin-bottom: 10px;
+}
+
 .ap-section-title {
     font-size: 1.15rem;
-    margin: 0 0 10px;
+    margin: 0;
 }
 
 .ap-cards {
@@ -277,6 +326,16 @@
     color: var(--ap-brown);
 }
 
+.ap-status-cancelled {
+    background: var(--ap-red);
+    color: #fff;
+}
+
+.ap-status-completed {
+    background: var(--ap-stat-gray);
+    color: var(--ap-brown);
+}
+
 /* messages */
 .ap-alert {
     border: 2px solid;
@@ -315,7 +374,7 @@
 
 /* pop-ups */
 .ap-modal .modal-dialog {
-    max-width: 470px;
+    max-width: 560px;
 }
 
 .ap-modal .modal-content {
@@ -332,6 +391,47 @@
     font-weight: 700;
     margin: 0 0 10px;
 }
+
+.ap-details-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+    .ap-details-head h2 {
+        margin: 0;
+    }
+
+/* details list */
+.ap-dgrid {
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    gap: 6px 12px;
+    margin: 0;
+}
+
+    .ap-dgrid dt {
+        font-weight: 700;
+    }
+
+    .ap-dgrid dd {
+        margin: 0;
+        word-break: break-word;
+    }
+
+.ap-reason {
+    margin-top: 12px;
+    background: #fff;
+    border: 2px dashed var(--ap-brown);
+    border-radius: 12px;
+    padding: 8px 12px;
+}
+
+    .ap-reason p {
+        margin: 4px 0 0;
+    }
 
 .ap-detail {
     margin: 6px 0;
@@ -360,6 +460,11 @@
 select.ap-input {
     background: var(--ap-cream);
     border-radius: 999px;
+}
+
+textarea.ap-input {
+    min-height: 80px;
+    resize: vertical;
 }
 
 .ap-modal label.ap-check {
@@ -396,10 +501,20 @@ select.ap-input {
 
 @media (max-width: 1100px) {
     .ap-stats {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(3, 1fr);
     }
 
     .ap-cards {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 700px) {
+    .ap-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .ap-dgrid {
         grid-template-columns: 1fr;
     }
 }
