@@ -345,21 +345,36 @@ namespace KapSolb.Controllers
 
         private static string TimeAgo(DateTime when)
         {
-            TimeSpan diff = DateTime.Now - when;
+            // Same clock as NotificationHelper (Philippine time)
+            TimeSpan diff = DateTime.UtcNow.AddHours(8) - when;
 
             if (diff.TotalMinutes < 1)
                 return "Just now";
 
             if (diff.TotalMinutes < 60)
-                return $"{(int)diff.TotalMinutes} min ago";
+                return Ago((int)diff.TotalMinutes, "min");
 
             if (diff.TotalHours < 24)
-                return $"{(int)diff.TotalHours} hr ago";
+                return Ago((int)diff.TotalHours, "hr");
 
             if (diff.TotalDays < 7)
-                return $"{(int)diff.TotalDays} days ago";
+                return Ago((int)diff.TotalDays, "day");
 
-            return when.ToString("MMM d, yyyy");
+            if (diff.TotalDays < 30)
+                return Ago((int)(diff.TotalDays / 7), "week");
+
+            if (diff.TotalDays < 365)
+                return Ago((int)(diff.TotalDays / 30), "month");
+
+            return Ago((int)(diff.TotalDays / 365), "year");
+        }
+
+        // "1 day ago", "2 days ago", "1 week ago", "3 months ago"
+        private static string Ago(int count, string unit)
+        {
+            return count == 1
+                ? $"1 {unit} ago"
+                : $"{count} {unit}s ago";
         }
     }
 }

@@ -224,8 +224,13 @@ namespace KapSolb.Services
                 {
                     bool isToday = request.ClaimDate.Date == today;
 
+                    // Newer requests use PickupTimeSlot, older ones PickupTime
+                    string? slot = string.IsNullOrWhiteSpace(request.PickupTimeSlot)
+                        ? request.PickupTime
+                        : request.PickupTimeSlot;
+
                     if (isToday &&
-                        IsPastSlot(request.PickupTimeSlot, now.TimeOfDay))
+                        IsPastSlot(slot, now.TimeOfDay))
                     {
                         continue;
                     }
@@ -235,7 +240,7 @@ namespace KapSolb.Services
                         : "Pickup reminder tomorrow";
 
                     string pickupTime =
-                        request.PickupTimeSlot ?? "Not specified";
+                        slot ?? "Not specified";
 
                     string message =
                         $"Request {request.Code} is ready for pickup. " +
@@ -348,6 +353,8 @@ namespace KapSolb.Services
             });
         }
 
+        // Same end times as booking and the admin side (ClinicSlots):
+        // Morning ends 11:00 AM, Afternoon ends 4:00 PM.
         private static bool IsPastSlot(
             string? slot,
             TimeSpan now)
@@ -355,21 +362,7 @@ namespace KapSolb.Services
             if (string.IsNullOrWhiteSpace(slot))
                 return false;
 
-            if (slot.StartsWith(
-                "Morning",
-                StringComparison.OrdinalIgnoreCase))
-            {
-                return now >= new TimeSpan(11, 0, 0);
-            }
-
-            if (slot.StartsWith(
-                "Afternoon",
-                StringComparison.OrdinalIgnoreCase))
-            {
-                return now >= new TimeSpan(16, 0, 0);
-            }
-
-            return false;
+            return now >= ClinicSlots.EndOf(slot);
         }
 
         private static string Cut(string? text, int max)

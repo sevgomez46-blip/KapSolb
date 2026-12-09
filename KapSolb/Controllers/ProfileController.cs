@@ -244,14 +244,13 @@ namespace KapSolb.Controllers
                 return "image/png";
             }
 
-            // JPEG signature
+            // JPEG signature (start bytes only; some phone photos
+            // have extra data after the end marker)
 
-            if (bytes.Length >= 4 &&
+            if (bytes.Length >= 3 &&
                 bytes[0] == 0xFF &&
                 bytes[1] == 0xD8 &&
-                bytes[2] == 0xFF &&
-                bytes[^2] == 0xFF &&
-                bytes[^1] == 0xD9)
+                bytes[2] == 0xFF)
             {
                 return "image/jpeg";
             }
