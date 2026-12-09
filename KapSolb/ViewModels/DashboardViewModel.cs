@@ -10,7 +10,7 @@
         public int PendingRequests { get; set; }
         public int PendingTotal => PendingAppointments + PendingRequests;
 
-        // Active Advisories (announcements posted in the last 30 days)
+        // Active Advisories (same count as the Announcements page)
         public int ActiveAdvisories { get; set; }
 
         // Stocks Running Low
@@ -34,8 +34,8 @@
         public int AppointmentsThisYear { get; set; }
         public int ResidentsTotal { get; set; }
 
-        // Reschedule pop-up
-        public List<TimeOptionViewModel> TimeOptions { get; set; } = new();
+        // Reschedule pop-up (same two slots as the resident booking)
+        public List<string> TimeSlots { get; set; } = new();
     }
 
     public class DashboardAppointmentItem
@@ -64,11 +64,5 @@
         public string Position { get; set; } = "";
         public string Room { get; set; } = "";
         public string HoursText { get; set; } = "";
-    }
-
-    public class TimeOptionViewModel
-    {
-        public string Value { get; set; } = "";   // "08:30"
-        public string Text { get; set; } = "";    // "8:30 AM"
     }
 }

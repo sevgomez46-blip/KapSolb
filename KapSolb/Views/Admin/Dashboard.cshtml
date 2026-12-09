@@ -2,6 +2,7 @@
 @{
     ViewData["Title"] = "Dashboard";
     Layout = "_AdminLayout";
+    var todayIso = DateTime.Today.ToString("yyyy-MM-dd");
 }
 
 @section Styles {
@@ -88,7 +89,7 @@
                         <div class="code">#@a.Code</div>
                         <h3>@a.PatientName</h3>
                         <div class="service">@a.ServiceName • @a.Room</div>
-                        <div class="when">@a.Start.ToString("h:mm tt") • @a.TimeSlot</div>
+                        <div class="when">@a.TimeSlot</div>
                     </div>
                     <div class="db-appt-right">
                         <span class="db-status db-status-@a.Status.ToLower()">@a.Status</span>
@@ -110,7 +111,8 @@
                                         data-id="@a.Id"
                                         data-patient="@a.PatientName"
                                         data-code="@a.Code"
-                                        data-date="@a.Start.ToString("yyyy-MM-dd")">
+                                        data-date="@a.Start.ToString("yyyy-MM-dd")"
+                                        data-slot="@a.TimeSlot">
                                     Reschedule
                                 </button>
                             }
@@ -197,17 +199,17 @@
                 <input type="hidden" name="id" id="dbRsId" />
 
                 <label for="dbRsDate">New Date</label>
-                <input type="date" class="db-input" name="newDate" id="dbRsDate"
-                       min="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+                <input type="date" class="db-input" name="newDate" id="dbRsDate" min="@todayIso" required />
 
-                <label for="dbRsTime">New Time</label>
-                <select class="db-input" name="newTime" id="dbRsTime" required>
-                    @foreach (var t in Model.TimeOptions)
+                <label for="dbRsSlot">Time Slot</label>
+                <select class="db-input" name="timeSlot" id="dbRsSlot" required>
+                    <option value="">Choose a time slot</option>
+                    @foreach (var slot in Model.TimeSlots)
                     {
-                        <option value="@t.Value">@t.Text</option>
+                        <option value="@slot" data-end="@((int)KapSolb.Models.ClinicSlots.EndOf(slot).TotalMinutes)">@slot</option>
                     }
                 </select>
-                <small class="db-hint">Clinic hours: 8:00 AM – 4:00 PM. Past times are disabled.</small>
+                <small class="db-hint" id="dbRsHint">Slots that already passed today are disabled.</small>
 
                 <label for="dbRsReason">Reason (sent to the patient)</label>
                 <textarea class="db-input" name="reason" id="dbRsReason" maxlength="300" required
@@ -225,32 +227,40 @@
 @section Scripts {
     <script>
         (function () {
-            const todayStr = '@DateTime.Today.ToString("yyyy-MM-dd")';
-            const modalEl = document.getElementById('dbRescheduleModal');
-            const modal = new bootstrap.Modal(modalEl);
+            const todayStr = '@todayIso';
+            const modal = new bootstrap.Modal(document.getElementById('dbRescheduleModal'));
             const dateInput = document.getElementById('dbRsDate');
-            const timeSelect = document.getElementById('dbRsTime');
+            const slotSelect = document.getElementById('dbRsSlot');
+            const hint = document.getElementById('dbRsHint');
 
-            // Disable times that already passed when the date is today
-            function updateTimes() {
+            // Disable slots that already ended today (Morning after 11:00 AM, Afternoon after 4:00 PM)
+            function updateSlots() {
                 const isToday = dateInput.value === todayStr;
                 const now = new Date();
                 const nowMins = now.getHours() * 60 + now.getMinutes();
+                let anyOpen = false;
 
-                Array.from(timeSelect.options).forEach(function (o) {
-                    const parts = o.value.split(':');
-                    const mins = parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10);
-                    o.disabled = isToday && mins <= nowMins;
+                Array.from(slotSelect.options).forEach(function (o) {
+                    if (!o.value) return;
+                    o.disabled = isToday && nowMins >= parseInt(o.dataset.end, 10);
+                    if (!o.disabled) anyOpen = true;
                 });
 
-                const chosen = timeSelect.options[timeSelect.selectedIndex];
+                const chosen = slotSelect.options[slotSelect.selectedIndex];
                 if (!chosen || chosen.disabled) {
-                    const first = Array.from(timeSelect.options).find(function (o) { return !o.disabled; });
-                    timeSelect.value = first ? first.value : '';
+                    const first = Array.from(slotSelect.options).find(function (o) { return o.value && !o.disabled; });
+                    slotSelect.value = first ? first.value : '';
                 }
+
+                hint.textContent = anyOpen
+                    ? 'Slots that already passed today are disabled.'
+                    : 'No more slots today. Choose another day.';
             }
 
-            dateInput.addEventListener('change', updateTimes);
+            dateInput.addEventListener('change', function () {
+                if (dateInput.value && dateInput.value < todayStr) dateInput.value = '';
+                updateSlots();
+            });
 
             document.querySelectorAll('[data-reschedule]').forEach(function (btn) {
                 btn.addEventListener('click', function () {
@@ -259,7 +269,10 @@
                     document.getElementById('dbRsWho').textContent = d.patient + ' • #' + d.code;
                     document.getElementById('dbRsReason').value = '';
                     dateInput.value = d.date < todayStr ? todayStr : d.date;
-                    updateTimes();
+                    slotSelect.value = (d.slot || '').toLowerCase().includes('afternoon')
+                        ? '@KapSolb.Models.ClinicSlots.Afternoon'
+                        : '@KapSolb.Models.ClinicSlots.Morning';
+                    updateSlots();
                     modal.show();
                 });
             });

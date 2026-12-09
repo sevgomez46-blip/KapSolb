@@ -10,10 +10,12 @@ namespace KapSolb.Services
     public class AdminAppointmentService : IAdminAppointmentService
     {
         private readonly ApplicationDbContext _context;
+        private readonly IEmailSmsService _email;
 
-        public AdminAppointmentService(ApplicationDbContext context)
+        public AdminAppointmentService(ApplicationDbContext context, IEmailSmsService email)
         {
             _context = context;
+            _email = email;
         }
 
         // ===================== APPOINTMENTS =====================
@@ -23,6 +25,19 @@ namespace KapSolb.Services
             var today = DateTime.Today;
             var tomorrow = today.AddDays(1);
             var filter = NormalizeFilter(status);
+
+            // Same services as the resident booking (no Medicine & Assistance)
+            var services = await _context.Services
+                .Where(s => s.Category != ServiceSeeder.AssistanceCategory)
+                .OrderBy(s => s.Category)
+                .ThenBy(s => s.ServiceName)
+                .Select(s => new ServiceOptionViewModel
+                {
+                    ServiceId = s.ServiceId,
+                    Category = s.Category,
+                    ServiceName = s.ServiceName
+                })
+                .ToListAsync();
 
             var vm = new AdminAppointmentsViewModel
             {
@@ -35,15 +50,20 @@ namespace KapSolb.Services
                 TodayCount = await _context.Appointments.CountAsync(a =>
                     a.AppointmentDate >= today && a.AppointmentDate < tomorrow
                     && a.Status != AppointmentStatus.Cancelled),
-                Services = await _context.Services
-                    .OrderBy(s => s.ServiceName)
-                    .Select(s => s.ServiceName)
-                    .ToListAsync(),
+
+                ServiceOptions = services,
+                Categories = services.Select(s => s.Category).Distinct().ToList(),
                 Doctors = await _context.Doctors
                     .Where(d => d.Position == "Doctor")
                     .OrderBy(d => d.FullName)
-                    .Select(d => d.FullName)
-                    .ToListAsync()
+                    .Select(d => new DoctorOptionViewModel
+                    {
+                        Id = d.DoctorId,
+                        Name = d.FullName,
+                        Room = d.Room ?? ""
+                    })
+                    .ToListAsync(),
+                TimeSlots = ClinicSlots.All.ToList()
             };
 
             var query = _context.Appointments
@@ -75,10 +95,15 @@ namespace KapSolb.Services
                 query = query.Where(a => a.PatientName.Contains(s) || a.Code.Contains(s));
             }
 
-            // Cancelled: newest first. Everything else: earliest first.
-            var rows = filter == "Cancelled"
-                ? await query.OrderByDescending(a => a.AppointmentDate).ToListAsync()
-                : await query.OrderBy(a => a.AppointmentDate).ToListAsync();
+            var rows = await query.ToListAsync();
+
+            // Sort by day, then Morning before Afternoon. Cancelled: newest first.
+            rows = filter == "Cancelled"
+                ? rows.OrderByDescending(a => a.AppointmentDate.Date)
+                      .ThenByDescending(a => ClinicSlots.Rank(a.TimeSlot)).ToList()
+                : rows.OrderBy(a => a.AppointmentDate.Date)
+                      .ThenBy(a => ClinicSlots.Rank(a.TimeSlot))
+                      .ThenBy(a => a.AppointmentDate).ToList();
 
             vm.Appointments = rows.Select(a => new AppointmentCardViewModel
             {
@@ -120,23 +145,24 @@ namespace KapSolb.Services
             return true;
         }
 
-        public async Task<bool> RescheduleAsync(int id, DateTime newSchedule, int adminId, string reason)
+        public async Task<bool> RescheduleAsync(int id, DateTime newDate, string timeSlot, int adminId, string reason)
         {
             var appt = await _context.Appointments.FindAsync(id);
             if (appt == null) return false;
             if (appt.Status == AppointmentStatus.Completed || appt.Status == AppointmentStatus.Cancelled) return false;
+            if (!ClinicSlots.IsValid(timeSlot) || !ClinicSlots.IsStillOpen(newDate, timeSlot)) return false;
 
             var cleanReason = CleanReason(reason);
 
-            appt.AppointmentDate = newSchedule;
-            appt.TimeSlot = SlotFor(newSchedule);
+            appt.AppointmentDate = newDate.Date.Add(ClinicSlots.StartOf(timeSlot));
+            appt.TimeSlot = timeSlot;
             appt.Status = AppointmentStatus.Rescheduled;   // counts as approved by the clinic
             appt.StatusReason = cleanReason;
             appt.ApprovedBy = adminId;
 
             AddNotification(appt.UserId, NotificationType.Appointment,
                 "Appointment rescheduled",
-                $"Your appointment {appt.Code} was moved to {appt.AppointmentDate:MMM d, yyyy h:mm tt} ({appt.TimeSlot}). Reason: {cleanReason}",
+                $"Your appointment {appt.Code} was moved to {appt.AppointmentDate:MMM d, yyyy}, {appt.TimeSlot}. Reason: {cleanReason}",
                 appt.AppointmentId);
 
             await _context.SaveChangesAsync();
@@ -175,36 +201,65 @@ namespace KapSolb.Services
             return true;
         }
 
+        // Admin booking: same fields as the resident booking, but confirmed right away
         public async Task<(bool Ok, string Message)> CreateAsync(NewAppointmentViewModel model, int adminId)
         {
-            var service = await _context.Services.FirstOrDefaultAsync(s => s.ServiceName == model.Service);
-            if (service == null) return (false, "Service not found.");
+            var service = await _context.Services.FirstOrDefaultAsync(s => s.ServiceId == model.ServiceId);
+            if (service == null || service.Category == ServiceSeeder.AssistanceCategory)
+                return (false, "Choose a valid service.");
+            if (service.Category != model.Category)
+                return (false, "The service doesn't match the chosen category.");
 
-            var doctor = await _context.Doctors.FirstOrDefaultAsync(d => d.FullName == model.Doctor);
-            if (doctor == null) return (false, "Doctor not found.");
+            if (!ClinicSlots.IsValid(model.TimeSlot))
+                return (false, "Choose a valid time slot.");
 
-            var name = model.PatientName.Trim();
-            var resident = await _context.Users
-                .FirstOrDefaultAsync(u => (u.FirstName + " " + u.LastName) == name);
-            if (resident == null) return (false, "Patient must be a registered resident (type first and last name).");
+            var day = model.Date!.Value.Date;
+            if (!ClinicSlots.IsStillOpen(day, model.TimeSlot))
+                return (false, "That time slot has already passed. Pick a later slot or another day.");
 
-            var when = model.ScheduledAt!.Value;
+            Doctor? doctor = null;
+            if (model.DoctorId.HasValue)
+            {
+                doctor = await _context.Doctors.FindAsync(model.DoctorId.Value);
+                if (doctor == null) return (false, "Doctor not found.");
+            }
+
+            // The Barangay Health ID links the appointment to a resident account
+            var healthId = model.BarangayHealthId.Trim();
+            var resident = await _context.Users.FirstOrDefaultAsync(u => u.BarangayHealthId == healthId);
+            if (resident == null)
+                return (false, "No registered resident has that Barangay Health ID.");
+
+            // Same rule as the resident booking: one active booking per service, day and slot
+            var nextDay = day.AddDays(1);
+            var alreadyBooked = await _context.Appointments.AnyAsync(a =>
+                a.UserId == resident.UserId &&
+                a.ServiceId == service.ServiceId &&
+                a.AppointmentDate >= day && a.AppointmentDate < nextDay &&
+                a.TimeSlot == model.TimeSlot &&
+                (a.Status == AppointmentStatus.Pending ||
+                 a.Status == AppointmentStatus.Confirmed ||
+                 a.Status == AppointmentStatus.Rescheduled));
+            if (alreadyBooked)
+                return (false, "This resident already has this service booked for that slot.");
+
             var duration = await _context.ClinicSettings
                 .Select(c => (int?)c.DefaultAppointmentDuration)
                 .FirstOrDefaultAsync() ?? 30;
 
             var appt = new Appointment
             {
-                Code = await NextAppointmentCodeAsync(),
+                Code = Guid.NewGuid().ToString("N").Substring(0, 20),   // temporary, replaced below
                 UserId = resident.UserId,
-                PatientName = $"{resident.FirstName} {resident.LastName}",
-                PatientBarangayHealthId = resident.BarangayHealthId,
+                PatientName = model.PatientName.Trim(),
+                PatientBarangayHealthId = healthId,
                 ContactNo = resident.ContactNo,
                 ServiceId = service.ServiceId,
-                DoctorId = doctor.DoctorId,
-                AppointmentDate = when,
-                TimeSlot = SlotFor(when),
+                DoctorId = doctor?.DoctorId,
+                AppointmentDate = day.Add(ClinicSlots.StartOf(model.TimeSlot)),
+                TimeSlot = model.TimeSlot,
                 DurationMinutes = duration,
+                Notes = string.IsNullOrWhiteSpace(model.Notes) ? null : model.Notes.Trim(),
                 Status = AppointmentStatus.Confirmed,
                 ApprovedBy = adminId,
                 CreatedAt = DateTime.Now
@@ -213,13 +268,50 @@ namespace KapSolb.Services
             _context.Appointments.Add(appt);
             await _context.SaveChangesAsync();   // saved first so the appointment has its ID
 
+            // Same code format as the resident booking
+            appt.Code = $"APT-{DateTime.Now.Year}-{appt.AppointmentId:D3}";
+
             AddNotification(appt.UserId, NotificationType.Appointment,
                 "Appointment confirmed",
-                $"The health center booked appointment {appt.Code} for you on {appt.AppointmentDate:MMM d, yyyy} ({appt.TimeSlot}).",
+                $"The health center booked appointment {appt.Code} for {appt.PatientName} on {appt.AppointmentDate:MMM d, yyyy} ({appt.TimeSlot}).",
                 appt.AppointmentId);
             await _context.SaveChangesAsync();
 
-            return (true, $"Appointment {appt.Code} created.");
+            // Optional confirmation email to the resident account
+            var emailNote = "";
+            if (model.SendEmail)
+            {
+                if (string.IsNullOrWhiteSpace(resident.Email))
+                {
+                    emailNote = " No email was sent because the resident has no email address.";
+                }
+                else
+                {
+                    var subject = $"KapSolb appointment confirmed - {appt.Code}";
+                    var body =
+                        $"Hello {resident.FirstName},\n\n" +
+                        $"The Barangay Health Center booked an appointment for {appt.PatientName}.\n\n" +
+                        $"Reference: {appt.Code}\n" +
+                        $"Service: {service.Category} - {service.ServiceName}\n" +
+                        $"Date: {appt.AppointmentDate:dddd, MMMM d, yyyy}\n" +
+                        $"Time: {appt.TimeSlot}\n" +
+                        (doctor == null ? "" : $"Doctor: {doctor.FullName}{(string.IsNullOrWhiteSpace(doctor.Room) ? "" : " (" + doctor.Room + ")")}\n") +
+                        "\nPlease bring your Barangay Health ID. If you can't come, you can cancel it in your KapSolb account.\n\n" +
+                        "KapSolb Barangay Health Center";
+
+                    try
+                    {
+                        await _email.SendEmailAsync(resident.Email, subject, body);
+                        emailNote = $" A confirmation email was sent to {resident.Email}.";
+                    }
+                    catch
+                    {
+                        emailNote = " The appointment was saved, but the email could not be sent.";
+                    }
+                }
+            }
+
+            return (true, $"Appointment {appt.Code} created.{emailNote}");
         }
 
         // ===================== ASSISTANCE REQUESTS =====================
@@ -490,24 +582,5 @@ namespace KapSolb.Services
 
         private static bool IsOpen(RequestStatus status) =>
             status == RequestStatus.Pending || status == RequestStatus.ReadyForPickup;
-
-        private static string SlotFor(DateTime when) =>
-            when.Hour < 12 ? "Morning (8:00-11:00 AM)" : "Afternoon (1:00-5:00 PM)";
-
-        private async Task<string> NextAppointmentCodeAsync()
-        {
-            var prefix = $"APT-{DateTime.Now.Year}-";
-            var codes = await _context.Appointments
-                .Where(a => a.Code.StartsWith(prefix))
-                .Select(a => a.Code)
-                .ToListAsync();
-
-            var max = codes
-                .Select(c => int.TryParse(c.Substring(prefix.Length), out var n) ? n : 0)
-                .DefaultIfEmpty(0)
-                .Max();
-
-            return prefix + (max + 1).ToString("D3");
-        }
     }
 }

@@ -1,6 +1,7 @@
 ﻿using System.Globalization;
 using System.Security.Claims;
 using KapSolb.Data;
+using KapSolb.Models;
 using KapSolb.Models.Enums;
 using KapSolb.Services.Interfaces;
 using KapSolb.ViewModels;
@@ -13,10 +14,6 @@ namespace KapSolb.Controllers
     [Authorize(AuthenticationSchemes = KapSolb.Services.AuthenticationService.AdminCookie)]
     public class AdminController : Controller
     {
-        // Same booking hours as the Appointments page (4:00 PM is the last slot)
-        private static readonly TimeSpan OpeningTime = new TimeSpan(8, 0, 0);
-        private static readonly TimeSpan LastSlot = new TimeSpan(16, 0, 0);
-
         private readonly ApplicationDbContext _context;
         private readonly IAdminAppointmentService _appointments;
         private readonly IAnnouncementService _announcements;
@@ -43,13 +40,15 @@ namespace KapSolb.Controllers
             var nextYear = yearStart.AddYears(1);
 
             // Today's appointments: same rule as the Appointments page (everything except Cancelled)
-            var todays = await _context.Appointments
-                .Include(a => a.Service)
-                .Include(a => a.Doctor)
-                .Where(a => a.AppointmentDate >= today && a.AppointmentDate < tomorrow
-                         && a.Status != AppointmentStatus.Cancelled)
-                .OrderBy(a => a.AppointmentDate)
-                .ToListAsync();
+            var todays = (await _context.Appointments
+                    .Include(a => a.Service)
+                    .Include(a => a.Doctor)
+                    .Where(a => a.AppointmentDate >= today && a.AppointmentDate < tomorrow
+                             && a.Status != AppointmentStatus.Cancelled)
+                    .ToListAsync())
+                .OrderBy(a => ClinicSlots.Rank(a.TimeSlot))   // Morning first, then Afternoon
+                .ThenBy(a => a.AppointmentDate)
+                .ToList();
 
             // Stocks running low: same rule as the Medicine Stocks page
             var medicines = await _context.Medicines.ToListAsync();
@@ -127,7 +126,7 @@ namespace KapSolb.Controllers
                     && a.Status != AppointmentStatus.Cancelled),
                 ResidentsTotal = await _context.Users.CountAsync(),
 
-                TimeOptions = BuildTimeOptions()
+                TimeSlots = ClinicSlots.All.ToList()
             };
 
             return View(model);
@@ -143,13 +142,13 @@ namespace KapSolb.Controllers
             return RedirectToAction(nameof(Dashboard));
         }
 
-        // ---------- RESCHEDULE (same as the Appointments page; reason required) ----------
+        // ---------- RESCHEDULE (same as the Appointments page; slot + reason) ----------
         [HttpPost, ValidateAntiForgeryToken]
-        public async Task<IActionResult> Reschedule(int id, DateTime? newDate, string? newTime, string? reason)
+        public async Task<IActionResult> Reschedule(int id, DateTime? newDate, string? timeSlot, string? reason)
         {
-            if (newDate == null || !TimeSpan.TryParse(newTime, out var time))
+            if (newDate == null || !ClinicSlots.IsValid(timeSlot))
             {
-                TempData["Error"] = "Choose a new date and time.";
+                TempData["Error"] = "Choose a new date and time slot.";
                 return RedirectToAction(nameof(Dashboard));
             }
             if (string.IsNullOrWhiteSpace(reason))
@@ -157,42 +156,19 @@ namespace KapSolb.Controllers
                 TempData["Error"] = "Write a reason for the patient.";
                 return RedirectToAction(nameof(Dashboard));
             }
-
-            var when = newDate.Value.Date.Add(time);
-
-            if (when < DateTime.Now)
+            if (!ClinicSlots.IsStillOpen(newDate.Value, timeSlot))
             {
-                TempData["Error"] = "Pick a future date and time.";
-                return RedirectToAction(nameof(Dashboard));
-            }
-            if (time < OpeningTime || time > LastSlot)
-            {
-                TempData["Error"] = "Pick a time from 8:00 AM to 4:00 PM.";
+                TempData["Error"] = "That time slot has already passed. Pick a later slot or another day.";
                 return RedirectToAction(nameof(Dashboard));
             }
 
-            var ok = await _appointments.RescheduleAsync(id, when, CurrentAdminId, reason);
-            if (ok) TempData["Success"] = $"Appointment moved to {when:MMM d, yyyy h:mm tt}. The patient was notified with your reason.";
+            var ok = await _appointments.RescheduleAsync(id, newDate.Value, timeSlot!, CurrentAdminId, reason);
+            if (ok) TempData["Success"] = $"Appointment moved to {newDate.Value:MMM d, yyyy}, {timeSlot}. The patient was notified with your reason.";
             else TempData["Error"] = "This appointment can't be rescheduled.";
             return RedirectToAction(nameof(Dashboard));
         }
 
         // ---------- HELPERS ----------
-        // 8:00 AM to 4:00 PM, every 30 minutes
-        private static List<TimeOptionViewModel> BuildTimeOptions()
-        {
-            var list = new List<TimeOptionViewModel>();
-            for (var t = OpeningTime; t <= LastSlot; t = t.Add(TimeSpan.FromMinutes(30)))
-            {
-                list.Add(new TimeOptionViewModel
-                {
-                    Value = t.ToString(@"hh\:mm"),
-                    Text = DateTime.Today.Add(t).ToString("h:mm tt")
-                });
-            }
-            return list;
-        }
-
         private static string HoursText(TimeSpan? start, TimeSpan? end)
         {
             if (start == null || end == null) return "Hours not set";

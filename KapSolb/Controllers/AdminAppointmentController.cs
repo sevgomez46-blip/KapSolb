@@ -1,4 +1,5 @@
 ﻿using System.Security.Claims;
+using KapSolb.Models;
 using KapSolb.Services.Interfaces;
 using KapSolb.ViewModels;
 using Microsoft.AspNetCore.Authorization;
@@ -9,10 +10,7 @@ namespace KapSolb.Controllers
     [Authorize(AuthenticationSchemes = "AdminCookie")]
     public class AdminAppointmentController : Controller
     {
-        // Booking hours (4:00 PM is the last slot). Keep the same values in the view.
-        private static readonly TimeSpan OpeningTime = new TimeSpan(8, 0, 0);
-        private static readonly TimeSpan LastSlot = new TimeSpan(16, 0, 0);
-        private const string HoursMessage = "Pick a time from 8:00 AM to 4:00 PM.";
+        private const string SlotPassedMessage = "That time slot has already passed. Pick a later slot or another day.";
 
         private readonly IAdminAppointmentService _service;
 
@@ -43,9 +41,9 @@ namespace KapSolb.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Reschedule(RescheduleViewModel model, string? returnStatus)
         {
-            if (model.NewSchedule == null)
+            if (model.NewDate == null || !ClinicSlots.IsValid(model.TimeSlot))
             {
-                TempData["Error"] = "Choose a new date and time.";
+                TempData["Error"] = "Choose a new date and time slot.";
                 return BackToList(returnStatus);
             }
             if (string.IsNullOrWhiteSpace(model.Reason))
@@ -53,18 +51,13 @@ namespace KapSolb.Controllers
                 TempData["Error"] = "Write a reason for the patient.";
                 return BackToList(returnStatus);
             }
-            if (model.NewSchedule.Value < DateTime.Now)
+            if (!ClinicSlots.IsStillOpen(model.NewDate.Value, model.TimeSlot))
             {
-                TempData["Error"] = "Pick a future date and time.";
-                return BackToList(returnStatus);
-            }
-            if (!IsWithinHours(model.NewSchedule.Value))
-            {
-                TempData["Error"] = HoursMessage;
+                TempData["Error"] = SlotPassedMessage;
                 return BackToList(returnStatus);
             }
 
-            var ok = await _service.RescheduleAsync(model.Id, model.NewSchedule.Value, CurrentAdminId, model.Reason);
+            var ok = await _service.RescheduleAsync(model.Id, model.NewDate.Value, model.TimeSlot, CurrentAdminId, model.Reason);
             SetMessage(ok, "Appointment rescheduled. The patient was notified with your reason.",
                 "This appointment can't be rescheduled.");
             return BackToList(returnStatus);
@@ -99,13 +92,19 @@ namespace KapSolb.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create([Bind(Prefix = "NewAppointment")] NewAppointmentViewModel model)
         {
-            if (model.ScheduledAt != null && model.ScheduledAt.Value < DateTime.Now)
+            if (!string.IsNullOrEmpty(model.TimeSlot) && !ClinicSlots.IsValid(model.TimeSlot))
             {
-                ModelState.AddModelError("NewAppointment.ScheduledAt", "Pick a future date and time.");
+                ModelState.AddModelError("NewAppointment.TimeSlot", "Choose a valid time slot.");
             }
-            else if (model.ScheduledAt != null && !IsWithinHours(model.ScheduledAt.Value))
+
+            if (model.Date != null && model.Date.Value.Date < DateTime.Today)
             {
-                ModelState.AddModelError("NewAppointment.ScheduledAt", HoursMessage);
+                ModelState.AddModelError("NewAppointment.Date", "Date cannot be in the past.");
+            }
+            else if (model.Date != null && ClinicSlots.IsValid(model.TimeSlot)
+                     && !ClinicSlots.IsStillOpen(model.Date.Value, model.TimeSlot))
+            {
+                ModelState.AddModelError("NewAppointment.TimeSlot", SlotPassedMessage);
             }
 
             if (ModelState.IsValid)
@@ -116,18 +115,13 @@ namespace KapSolb.Controllers
                     TempData["Success"] = message;
                     return RedirectToAction(nameof(Index));
                 }
-                ModelState.AddModelError("NewAppointment.PatientName", message);
+                ModelState.AddModelError(string.Empty, message);
             }
 
             var vm = await _service.GetAppointmentsPageAsync(null, null);
             vm.NewAppointment = model;
             ViewData["ShowNewModal"] = true;
             return View("Index", vm);
-        }
-
-        private static bool IsWithinHours(DateTime value)
-        {
-            return value.TimeOfDay >= OpeningTime && value.TimeOfDay <= LastSlot;
         }
 
         // Go back to the same filter the admin was looking at

@@ -21,8 +21,9 @@
 
         public bool IsToday => Start.Date == DateTime.Today;
 
-        public string ScheduleText => End.HasValue
-            ? $"{Start:MMM d} • {Start:h:mm tt} - {End.Value:h:mm tt}"
-            : $"{Start:MMM d} • {Start:h:mm tt}";
+        // Shows the time slot (resident bookings have no exact time)
+        public string ScheduleText => string.IsNullOrWhiteSpace(TimeSlot)
+            ? $"{Start:MMM d} • {Start:h:mm tt}"
+            : $"{Start:MMM d} • {TimeSlot}";
     }
 }
