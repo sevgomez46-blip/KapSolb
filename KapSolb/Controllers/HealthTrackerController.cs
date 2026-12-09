@@ -38,6 +38,17 @@ namespace KapSolb.Controllers
                 return BadRequest(new { error = "Please enter your height and weight." });
             }
 
+            // BE-04: age and gender are required (checked on the server, not only in the browser)
+            if (input.Age == null || input.Age < 2 || input.Age > 120)
+            {
+                return BadRequest(new { error = "Please enter a valid age (2 to 120)." });
+            }
+
+            if (input.Sex != "Male" && input.Sex != "Female")
+            {
+                return BadRequest(new { error = "Please choose a gender." });
+            }
+
             string unit = input.Unit == "Imperial" ? "Imperial" : "Metric";
 
             string? error = CheckRange(input.Height, input.Weight, unit);
