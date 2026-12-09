@@ -7,7 +7,7 @@ namespace KapSolb.Services.Interfaces
     {
         Task<AdminAppointmentsViewModel> GetAppointmentsPageAsync(string? search, string? status);
         Task<bool> ApproveAsync(int id, int adminId);
-        Task<bool> RescheduleAsync(int id, DateTime newSchedule, int adminId, string reason);
+        Task<bool> RescheduleAsync(int id, DateTime newDate, string timeSlot, int adminId, string reason);
         Task<bool> CancelAsync(int id, int adminId, string reason);
         Task<bool> CompleteAsync(int id);
         Task<(bool Ok, string Message)> CreateAsync(NewAppointmentViewModel model, int adminId);
