@@ -18,6 +18,17 @@ public class AssistanceRequest
     public int ServiceId { get; set; }
     public Service? Service { get; set; }
 
+    // BE-13: "Self" or "Other" (empty on old rows = Self)
+    [StringLength(10)]
+    public string? BookingFor { get; set; }
+
+    // BE-13: for "Other" only
+    [StringLength(100)]
+    public string? PatientName { get; set; }
+
+    [StringLength(30)]
+    public string? PatientRelationship { get; set; }
+
     [Required, StringLength(300)]
     public string Details { get; set; } = "";
 
@@ -25,6 +36,17 @@ public class AssistanceRequest
     public string ClaimMethod { get; set; } = "Pick-up at Health Center";
 
     public DateTime ClaimDate { get; set; }
+
+    // BE-15: preferred pickup time slot
+    [StringLength(40)]
+    public string? PickupTime { get; set; }
+
+    // BE-16: extra info from the request form
+    [StringLength(300)]
+    public string? Notes { get; set; }
+
+    [StringLength(100)]
+    public string? PrescriptionRef { get; set; }
 
     public RequestStatus Status { get; set; } = RequestStatus.Pending;
 

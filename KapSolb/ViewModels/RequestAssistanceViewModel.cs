@@ -17,6 +17,26 @@ namespace KapSolb.ViewModels
         [Required, DataType(DataType.Date)]
         public DateTime PreferredClaimDate { get; set; }
 
+        // BE-15: one of the time slot options
+        [Required(ErrorMessage = "Please choose a pickup time.")]
+        public string PickupTime { get; set; } = "";
+
+        // BE-16
+        [StringLength(300)]
+        public string? Notes { get; set; }
+
+        [StringLength(100)]
+        public string? PrescriptionRef { get; set; }
+
+        // BE-13: "Self" or "Other"
+        public string BookingFor { get; set; } = "Self";
+
+        [StringLength(100)]
+        public string? PatientName { get; set; }
+
+        [StringLength(30)]
+        public string? PatientRelationship { get; set; }
+
         // Shown read-only; always filled from the logged-in resident
         public string? ResidentName { get; set; }
         public string? BarangayHealthId { get; set; }
