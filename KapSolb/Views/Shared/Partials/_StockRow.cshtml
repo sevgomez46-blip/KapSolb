@@ -8,5 +8,11 @@
     </div>
     <div class="st-qty">@Model.Quantity pcs</div>
     <span class="st-status st-status-@Model.StatusKey">@Model.Status</span>
-    <button type="button" class="st-btn st-btn-brown st-btn-xs" data-update data-id="@Model.Id">Update</button>
+    <button type="button" class="st-btn st-btn-brown st-btn-xs" data-update
+            data-id="@Model.Id"
+            data-name="@Model.Name"
+            data-qty="@Model.Quantity"
+            data-expiry="@Model.ExpiryDate.ToString("yyyy-MM-dd")">
+        Update
+    </button>
 </div>

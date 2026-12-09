@@ -331,9 +331,23 @@ namespace KapSolb.Services
             return await query.OrderByDescending(r => r.CreatedAt).ToListAsync();
         }
 
-        public async Task<AdminRequestsPageViewModel> GetRequestsPageAsync(string? status)
+        public async Task<AdminRequestsPageViewModel> GetRequestsPageAsync(string? status, string? type)
         {
+            // Request types = the "Medicine & Assistance" services
+            var types = await _context.Services
+                .Where(s => s.Category == ServiceSeeder.AssistanceCategory)
+                .OrderBy(s => s.ServiceId)
+                .Select(s => s.ServiceName)
+                .ToListAsync();
+
+            if (string.IsNullOrWhiteSpace(type) || !types.Contains(type)) type = null;
+
             var requests = await GetRequestsAsync(status);
+            if (type != null)
+            {
+                requests = requests.Where(r => r.Service?.ServiceName == type).ToList();
+            }
+
             var ids = requests.Select(r => r.RequestId).ToList();
 
             var items = await _context.RequestItems
@@ -349,11 +363,12 @@ namespace KapSolb.Services
                 Code = r.Code,
                 PatientName = r.User == null ? "Unknown" : $"{r.User.FirstName} {r.User.LastName}",
                 ServiceName = r.Service?.ServiceName ?? "",
+                IsMedicine = IsMedicineRequest(r.Service?.ServiceName),
                 Details = r.Details ?? "",
                 ClaimMethod = r.ClaimMethod ?? "",
                 ClaimDateText = $"{r.ClaimDate:MMM d, yyyy}",
                 Status = r.Status.ToString(),
-                StatusText = r.Status == RequestStatus.ReadyForPickup ? "Ready for Pickup" : r.Status.ToString(),
+                StatusText = RequestStatusText(r.Status),
                 CreatedAt = r.CreatedAt,
                 Items = items
                     .Where(i => i.RequestId == r.RequestId)
@@ -369,11 +384,14 @@ namespace KapSolb.Services
             return new AdminRequestsPageViewModel
             {
                 Status = status,
+                Type = type,
+                Types = types,
                 PendingCount = await _context.AssistanceRequests.CountAsync(r => r.Status == RequestStatus.Pending),
                 ReadyCount = await _context.AssistanceRequests.CountAsync(r => r.Status == RequestStatus.ReadyForPickup),
                 ClaimedCount = await _context.AssistanceRequests.CountAsync(r => r.Status == RequestStatus.Claimed),
                 ClosedCount = await _context.AssistanceRequests.CountAsync(r =>
-                    r.Status == RequestStatus.Rejected || r.Status == RequestStatus.Cancelled),
+                    r.Status == RequestStatus.Rejected || r.Status == RequestStatus.Cancelled
+                    || r.Status == RequestStatus.NotClaimed),
                 Rows = rows,
                 Medicines = allMedicines.Select(m => new MedicineOptionViewModel
                 {
@@ -389,8 +407,12 @@ namespace KapSolb.Services
         {
             if (quantity < 1 || quantity > 1000) return (false, "Quantity must be from 1 to 1000.");
 
-            var req = await _context.AssistanceRequests.FindAsync(requestId);
+            var req = await _context.AssistanceRequests
+                .Include(r => r.Service)
+                .FirstOrDefaultAsync(r => r.RequestId == requestId);
             if (req == null) return (false, "Request not found.");
+            if (!IsMedicineRequest(req.Service?.ServiceName))
+                return (false, "Medicines can only be added to medicine requests.");
             if (!IsOpen(req.Status))
                 return (false, "Medicines can only be added to pending or ready requests.");
 
@@ -400,9 +422,16 @@ namespace KapSolb.Services
             var existing = await _context.RequestItems
                 .FirstOrDefaultAsync(i => i.RequestId == requestId && i.MedicineId == medicineId);
 
+            // Can't give more than what's in stock
+            var total = (existing?.Quantity ?? 0) + quantity;
+            if (total > med.Quantity)
+                return (false, $"Invalid quantity: only {med.Quantity} {med.Unit} of {med.Name} in stock (low stock).");
+            if (total > 1000)
+                return (false, "Quantity must be from 1 to 1000.");
+
             if (existing != null)
             {
-                existing.Quantity = Math.Min(1000, existing.Quantity + quantity);
+                existing.Quantity = total;
             }
             else
             {
@@ -432,6 +461,10 @@ namespace KapSolb.Services
             if (item.Request == null || !IsOpen(item.Request.Status))
                 return (false, "Only pending or ready requests can be edited.");
 
+            // Can't give more than what's in stock
+            if (item.Medicine != null && quantity > item.Medicine.Quantity)
+                return (false, $"Invalid quantity: only {item.Medicine.Quantity} {item.Medicine.Unit} of {item.Medicine.Name} in stock (low stock).");
+
             item.Quantity = quantity;
             await _context.SaveChangesAsync();
             return (true, $"{item.Medicine?.Name ?? "Medicine"} changed to x{quantity} for {item.Request.Code}.");
@@ -457,19 +490,17 @@ namespace KapSolb.Services
             return (true, $"{name} removed from {code}.");
         }
 
-        // REJECT: closes the request and tells the resident (stock was never deducted, so nothing to undo)
+        // REJECT: only for Pending requests (Ready ones use "Not Claimed"). Stock was never deducted.
         public async Task<(bool Ok, string Message)> RejectRequestAsync(int requestId, int adminId, string? reason)
         {
             var req = await _context.AssistanceRequests.FindAsync(requestId);
             if (req == null) return (false, "Request not found.");
-            if (!IsOpen(req.Status)) return (false, "Only pending or ready requests can be rejected.");
+            if (req.Status != RequestStatus.Pending) return (false, "Only pending requests can be rejected.");
 
             req.Status = RequestStatus.Rejected;
             req.HandledBy = adminId;
 
-            var cleanReason = string.IsNullOrWhiteSpace(reason) ? "" : reason.Trim();
-            if (cleanReason.Length > 150) cleanReason = cleanReason.Substring(0, 150);
-            var extra = cleanReason == "" ? "" : $" Reason: {cleanReason}";
+            var extra = ReasonText(reason);
 
             AddNotification(req.UserId, NotificationType.Medicine,
                 "Request rejected",
@@ -497,6 +528,7 @@ namespace KapSolb.Services
             return true;
         }
 
+        // CLAIMED: takes the medicines out of stock
         public async Task<(bool Ok, string Message)> MarkClaimedAsync(int requestId, int adminId)
         {
             var req = await _context.AssistanceRequests.FindAsync(requestId);
@@ -544,6 +576,28 @@ namespace KapSolb.Services
                 : (true, $"{req.Code} marked as claimed. Stock updated.");
         }
 
+        // NOT CLAIMED: the resident never picked it up. Closes the request; stock does NOT change.
+        public async Task<(bool Ok, string Message)> MarkNotClaimedAsync(int requestId, int adminId, string? reason)
+        {
+            var req = await _context.AssistanceRequests.FindAsync(requestId);
+            if (req == null) return (false, "Request not found.");
+            if (req.Status != RequestStatus.ReadyForPickup)
+                return (false, "Only requests that are Ready for Pickup can be marked Not Claimed.");
+
+            req.Status = RequestStatus.NotClaimed;
+            req.HandledBy = adminId;
+
+            var extra = ReasonText(reason);
+
+            AddNotification(req.UserId, NotificationType.Medicine,
+                "Request not claimed",
+                $"Your request {req.Code} was not claimed and has been closed. Please submit a new request if you still need it.{extra}",
+                req.RequestId);
+
+            await _context.SaveChangesAsync();
+            return (true, $"{req.Code} marked as Not Claimed. Stock was not changed.");
+        }
+
         // ===================== HELPERS =====================
 
         // "pending" -> "Pending", "today" -> "Today", anything unknown -> null (upcoming)
@@ -564,6 +618,25 @@ namespace KapSolb.Services
             var text = (reason ?? "").Trim();
             return text.Length > 300 ? text.Substring(0, 300) : text;
         }
+
+        // Optional reason for requests (max 150 characters)
+        private static string ReasonText(string? reason)
+        {
+            var text = string.IsNullOrWhiteSpace(reason) ? "" : reason.Trim();
+            if (text.Length > 150) text = text.Substring(0, 150);
+            return text == "" ? "" : $" Reason: {text}";
+        }
+
+        // Only medicine requests use stock (e.g., "Free Maintenance Medicines")
+        private static bool IsMedicineRequest(string? serviceName) =>
+            serviceName != null && serviceName.Contains("Medicine", StringComparison.OrdinalIgnoreCase);
+
+        private static string RequestStatusText(RequestStatus status) => status switch
+        {
+            RequestStatus.ReadyForPickup => "Ready for Pickup",
+            RequestStatus.NotClaimed => "Not Claimed",
+            _ => status.ToString()
+        };
 
         // Adds a new notification for a resident. The caller saves it together with its own change.
         private void AddNotification(int userId, NotificationType type, string title, string message, int referenceId)

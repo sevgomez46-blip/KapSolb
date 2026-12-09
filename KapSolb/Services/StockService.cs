@@ -20,7 +20,7 @@ namespace KapSolb.Services
             _context = context;
         }
 
-        public async Task<MedicineStocksViewModel> GetPageAsync(string? search, string? category, bool restock,
+        public async Task<MedicineStocksViewModel> GetPageAsync(string? search, string? category, string? status,
                                                                 StockUpdateViewModel update, NewMedicineViewModel add)
         {
             var medicines = await _context.Medicines.OrderBy(m => m.Name).ToListAsync();
@@ -48,9 +48,15 @@ namespace KapSolb.Services
                 rows = rows.Where(m => m.Category == category);
             }
 
-            if (restock)
+            // Clicked stat card: Critical, Low Stock, In Stock or Expiring Soon
+            var filter = NormalizeStatus(status);
+            if (filter == "expiring")
             {
-                rows = rows.Where(m => m.StatusKey != "in");
+                rows = rows.Where(m => m.IsExpiringSoon);
+            }
+            else if (filter != null)
+            {
+                rows = rows.Where(m => m.StatusKey == filter);
             }
 
             var categories = DefaultCategories
@@ -70,7 +76,7 @@ namespace KapSolb.Services
                 ExpiringCount = all.Count(m => m.IsExpiringSoon),
                 Search = search,
                 Category = category,
-                Restock = restock,
+                StatusFilter = filter,
                 Categories = categories,
                 UpdateStock = update,
                 NewMedicine = add,
@@ -153,5 +159,15 @@ namespace KapSolb.Services
                 .OrderByDescending(s => s.CreatedAt)
                 .ToListAsync();
         }
+
+        // "Critical" -> "critical", anything unknown -> null (show all)
+        private static string? NormalizeStatus(string? status) => status?.Trim().ToLower() switch
+        {
+            "critical" => "critical",
+            "low" => "low",
+            "in" => "in",
+            "expiring" => "expiring",
+            _ => null
+        };
     }
 }

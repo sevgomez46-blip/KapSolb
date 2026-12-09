@@ -6,9 +6,11 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace KapSolb.Controllers
 {
-    [Authorize(AuthenticationSchemes = "AdminCookie")]   // <-- your admin scheme name
+    [Authorize(AuthenticationSchemes = "AdminCookie")]
     public class StockController : Controller
     {
+        private const string ExpiryMessage = "The expiry date must be after today.";
+
         private readonly IStockService _stock;
 
         public StockController(IStockService stock)
@@ -19,9 +21,9 @@ namespace KapSolb.Controllers
         private int CurrentAdminId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
         [HttpGet]
-        public async Task<IActionResult> Index(string? search, string? category, bool restock = false)
+        public async Task<IActionResult> Index(string? search, string? category, string? status)
         {
-            var vm = await _stock.GetPageAsync(search, category, restock,
+            var vm = await _stock.GetPageAsync(search, category, status,
                                                new StockUpdateViewModel(), new NewMedicineViewModel());
             return View(vm);
         }
@@ -32,10 +34,13 @@ namespace KapSolb.Controllers
             if (model.MedicineId.HasValue && !await _stock.MedicineExistsAsync(model.MedicineId.Value))
                 ModelState.AddModelError("UpdateStock.MedicineId", "Choose a medicine.");
 
+            if (model.ExpiryDate.HasValue && model.ExpiryDate.Value.Date <= DateTime.Today)
+                ModelState.AddModelError("UpdateStock.ExpiryDate", ExpiryMessage);
+
             if (!ModelState.IsValid)
             {
                 ViewData["ShowModal"] = "update";
-                var vm = await _stock.GetPageAsync(null, null, false, model, new NewMedicineViewModel());
+                var vm = await _stock.GetPageAsync(null, null, null, model, new NewMedicineViewModel());
                 return View("Index", vm);
             }
 
@@ -50,10 +55,13 @@ namespace KapSolb.Controllers
             if (name.Length > 0 && await _stock.NameExistsAsync(name))
                 ModelState.AddModelError("NewMedicine.Name", "This medicine is already in the list.");
 
+            if (model.ExpiryDate.HasValue && model.ExpiryDate.Value.Date <= DateTime.Today)
+                ModelState.AddModelError("NewMedicine.ExpiryDate", ExpiryMessage);
+
             if (!ModelState.IsValid)
             {
                 ViewData["ShowModal"] = "new";
-                var vm = await _stock.GetPageAsync(null, null, false, new StockUpdateViewModel(), model);
+                var vm = await _stock.GetPageAsync(null, null, null, new StockUpdateViewModel(), model);
                 return View("Index", vm);
             }
 
