@@ -6,10 +6,14 @@
         public string Name { get; set; } = string.Empty;
         public string Specialty { get; set; } = string.Empty;
         public string Department { get; set; } = string.Empty;
-        public string Room { get; set; } = string.Empty;
+
+        public string Room { get; set; } = string.Empty;        // shown on the card ("No room yet" if empty)
+        public string RoomValue { get; set; } = string.Empty;   // the real saved room (for Edit)
+
         public List<string> Days { get; set; } = new();
         public string Hours { get; set; } = string.Empty;
         public bool IsAvailable { get; set; }
+        public bool IsOnDutyToday { get; set; }
         public string? Note { get; set; }   // e.g. "On leave until Nov 30"
 
         public string Initial
@@ -22,6 +26,6 @@
             }
         }
 
-        public string StatusText => IsAvailable ? Hours : (Note ?? "Not scheduled today");
+        public string StatusText => IsAvailable ? Hours : (Note ?? "Not available");
     }
 }

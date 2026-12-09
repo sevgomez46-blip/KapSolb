@@ -1,5 +1,4 @@
-﻿using System.Globalization;
-using System.Security.Claims;
+﻿using System.Security.Claims;
 using KapSolb.Data;
 using KapSolb.Models;
 using KapSolb.Models.Enums;
@@ -57,15 +56,10 @@ namespace KapSolb.Controllers
                 .OrderBy(m => m.Quantity)
                 .ToList();
 
-            // Doctors/staff on duty today
-            var dayName = today.ToString("ddd", CultureInfo.InvariantCulture);   // Mon, Tue, ...
+            // Doctors/staff on duty today: same rule as the Doctors page
             var staff = await _context.Doctors.ToListAsync();
             var onDuty = staff
-                .Where(d => d.IsAvailable
-                         && (d.OnLeaveUntil == null || d.OnLeaveUntil.Value.Date < today)
-                         && (d.DutyDays ?? "")
-                                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-                                .Contains(dayName, StringComparer.OrdinalIgnoreCase))
+                .Where(DoctorSchedule.IsOnDutyToday)
                 .OrderBy(d => d.StartTime)
                 .ThenBy(d => d.FullName)
                 .ToList();

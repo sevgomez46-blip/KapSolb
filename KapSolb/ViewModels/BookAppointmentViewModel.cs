@@ -16,12 +16,18 @@ namespace KapSolb.ViewModels
         [StringLength(300)]
         public string? Notes { get; set; }
 
-        [Required(ErrorMessage = "Please enter the patient's name.")]
+        // BE-12/13: "Self" or "Other"
+        public string BookingFor { get; set; } = "Self";
+
+        // Only typed for "Other". For "Self" the server uses the account name.
         [StringLength(100)]
         public string? PatientName { get; set; }
 
-        [Required(ErrorMessage = "Please enter the patient's Barangay Health ID.")]
-        [StringLength(10)]
+        // Only for "Other", e.g. Child, Parent, Spouse
+        [StringLength(30)]
+        public string? PatientRelationship { get; set; }
+
+        // Shown read-only. The server always uses the logged-in account's ID (BE-12).
         public string? BarangayHealthId { get; set; }
     }
 }

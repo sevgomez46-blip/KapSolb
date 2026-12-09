@@ -11,13 +11,12 @@ namespace KapSolb.Services
     {
         private readonly ApplicationDbContext _context;
 
-        private static readonly List<string> AllDays = new() { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" };
-
         // Clinic hours: schedules must stay inside 8:00 AM - 5:00 PM
         private static readonly TimeSpan ClinicOpen = new(8, 0, 0);
         private static readonly TimeSpan ClinicClose = new(17, 0, 0);
 
         private const string HoursError = "Hours must be within clinic hours, 8:00 AM - 5:00 PM (e.g. 9:00 AM - 3:00 PM).";
+        private const int RoomMaxLength = 30;
 
         public DoctorService(ApplicationDbContext context)
         {
@@ -45,8 +44,8 @@ namespace KapSolb.Services
                 Doctors = list.ToList(),
                 Departments = await _context.Departments.OrderBy(d => d.Name).Select(d => d.Name).ToListAsync(),
                 Department = dept,
-                OnDutyCount = cards.Count(c => c.IsAvailable),
-                TodayText = DateTime.Today.ToString("MMM d, yyyy"),
+                OnDutyCount = doctors.Count(DoctorSchedule.IsOnDutyToday),   // same rule as the Dashboard
+                TodayText = DateTime.Today.ToString("ddd, MMM d, yyyy"),
                 NewDoctor = form
             };
         }
@@ -67,6 +66,12 @@ namespace KapSolb.Services
             if (!string.IsNullOrWhiteSpace(model.Hours) && !TryParseHours(model.Hours, out _, out _))
                 errors["Hours"] = HoursError;
 
+            if (CleanDays(model.Days).Count == 0)
+                errors["Days"] = "Pick at least one working day.";
+
+            if ((model.Room ?? "").Trim().Length > RoomMaxLength)
+                errors["Room"] = "Keep the room under 30 characters.";
+
             return errors;
         }
 
@@ -75,13 +80,15 @@ namespace KapSolb.Services
             var department = await _context.Departments.FirstAsync(d => d.Name == model.Department);
             TryParseHours(model.Hours, out var start, out var end);
 
+            var days = CleanDays(model.Days);
+
             var doctor = new Doctor
             {
                 FullName = model.FullName.Trim(),
                 Position = "Doctor",
                 DepartmentId = department.DepartmentId,
-                Room = null,                          // assign later
-                DutyDays = "Mon,Tue,Wed,Thu,Fri",
+                Room = CleanRoom(model.Room),
+                DutyDays = days.Count > 0 ? string.Join(",", days) : DoctorSchedule.DefaultDays,
                 StartTime = start,
                 EndTime = end,
                 IsAvailable = model.IsAvailable
@@ -92,24 +99,29 @@ namespace KapSolb.Services
             return $"{doctor.FullName} was added.";
         }
 
-        // ---------- EDIT SCHEDULE ----------
+        // ---------- EDIT SCHEDULE & ROOM ----------
         public async Task<(bool Ok, string Message)> SaveScheduleAsync(EditScheduleViewModel model)
         {
             var doctor = await _context.Doctors.FindAsync(model.Id);
             if (doctor == null) return (false, "Doctor not found.");
 
-            var days = (model.Days ?? new List<string>()).Where(AllDays.Contains).ToList();
+            var days = CleanDays(model.Days);
             if (days.Count == 0 || string.IsNullOrWhiteSpace(model.Hours))
                 return (false, "Pick at least one working day and enter the hours.");
 
             if (!TryParseHours(model.Hours, out var start, out var end))
                 return (false, HoursError);
 
-            doctor.DutyDays = string.Join(",", AllDays.Where(days.Contains));
+            if ((model.Room ?? "").Trim().Length > RoomMaxLength)
+                return (false, "Keep the room under 30 characters.");
+
+            doctor.DutyDays = string.Join(",", days);
             doctor.StartTime = start;
             doctor.EndTime = end;
+            doctor.Room = CleanRoom(model.Room);
+
             await _context.SaveChangesAsync();
-            return (true, $"{doctor.FullName}'s schedule was updated.");
+            return (true, $"{doctor.FullName}'s schedule and room were updated.");
         }
 
         // ---------- AVAILABLE / UNAVAILABLE ----------
@@ -128,17 +140,24 @@ namespace KapSolb.Services
         }
 
         // ---------- DELETE ----------
+        // Appointments with this doctor are kept, but no longer have an assigned doctor.
         public async Task<(bool Ok, string Message)> DeleteAsync(int id)
         {
             var doctor = await _context.Doctors.FindAsync(id);
             if (doctor == null) return (false, "Doctor not found.");
 
-            if (await _context.Appointments.AnyAsync(a => a.DoctorId == id))
-                return (false, $"{doctor.FullName} has appointments and can't be deleted. Mark them unavailable instead.");
+            var appointments = await _context.Appointments.Where(a => a.DoctorId == id).ToListAsync();
+            foreach (var a in appointments)
+            {
+                a.DoctorId = null;
+            }
 
             _context.Doctors.Remove(doctor);
             await _context.SaveChangesAsync();
-            return (true, $"{doctor.FullName} was deleted.");
+
+            return appointments.Count == 0
+                ? (true, $"{doctor.FullName} was deleted.")
+                : (true, $"{doctor.FullName} was deleted. {appointments.Count} appointment(s) now have no assigned doctor.");
         }
 
         // ================= HELPERS =================
@@ -153,31 +172,26 @@ namespace KapSolb.Services
                 Name = d.FullName,
                 Specialty = d.Position == "Doctor" ? (deptName == "" ? "Doctor" : deptName) : d.Position,
                 Department = deptName,
-                Room = d.Room ?? (d.AssignedPurok ?? "No room yet"),
-                Days = ParseDays(d.DutyDays),
+                Room = !string.IsNullOrWhiteSpace(d.Room) ? d.Room : (d.AssignedPurok ?? "No room yet"),
+                RoomValue = d.Room ?? "",
+                Days = DoctorSchedule.ParseDays(d.DutyDays),
                 Hours = $"{FormatTime(d.StartTime)} - {FormatTime(d.EndTime)}",
                 IsAvailable = d.IsAvailable,
+                IsOnDutyToday = DoctorSchedule.IsOnDutyToday(d),
                 Note = !d.IsAvailable && d.OnLeaveUntil.HasValue
                     ? $"On leave until {d.OnLeaveUntil.Value:MMM d}"
                     : null
             };
         }
 
-        // "Mon-Fri" or "Mon,Tue,Wed" -> ["Mon","Tue","Wed",...]
-        private static List<string> ParseDays(string? dutyDays)
+        // Keeps only Mon-Sat, in week order
+        private static List<string> CleanDays(List<string>? days) =>
+            DoctorSchedule.WorkDays.Where(d => (days ?? new List<string>()).Contains(d)).ToList();
+
+        private static string? CleanRoom(string? room)
         {
-            if (string.IsNullOrWhiteSpace(dutyDays)) return new List<string>();
-
-            var text = dutyDays.Replace(" ", "");
-            if (text.Contains('-') && !text.Contains(','))
-            {
-                var parts = text.Split('-');
-                var from = AllDays.IndexOf(parts[0]);
-                var to = AllDays.IndexOf(parts[1]);
-                if (from >= 0 && to >= from) return AllDays.GetRange(from, to - from + 1);
-            }
-
-            return text.Split(',').Where(AllDays.Contains).ToList();
+            var text = (room ?? "").Trim();
+            return text == "" ? null : text;
         }
 
         // "8:00 AM - 5:00 PM" -> 08:00 and 17:00 (must be inside clinic hours)
