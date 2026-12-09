@@ -4,10 +4,8 @@
 
 namespace KapSolb.Migrations
 {
-    /// <inheritdoc />
     public partial class ResidentBookingFields : Migration
     {
-        /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.AddColumn<string>(
@@ -17,19 +15,18 @@ namespace KapSolb.Migrations
                 maxLength: 10,
                 nullable: true);
 
-            migrationBuilder.AddColumn<string>(
-                name: "Notes",
-                table: "AssistanceRequests",
-                type: "nvarchar(300)",
-                maxLength: 300,
-                nullable: true);
+            // Avoid duplicate columns on existing local databases.
+            migrationBuilder.Sql(@"
+                IF COL_LENGTH('dbo.AssistanceRequests', 'Notes') IS NULL
+                    ALTER TABLE [dbo].[AssistanceRequests]
+                    ADD [Notes] nvarchar(300) NULL;
+            ");
 
-            migrationBuilder.AddColumn<string>(
-                name: "PatientName",
-                table: "AssistanceRequests",
-                type: "nvarchar(100)",
-                maxLength: 100,
-                nullable: true);
+            migrationBuilder.Sql(@"
+                IF COL_LENGTH('dbo.AssistanceRequests', 'PatientName') IS NULL
+                    ALTER TABLE [dbo].[AssistanceRequests]
+                    ADD [PatientName] nvarchar(100) NULL;
+            ");
 
             migrationBuilder.AddColumn<string>(
                 name: "PatientRelationship",
@@ -74,7 +71,6 @@ namespace KapSolb.Migrations
                 nullable: true);
         }
 
-        /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropColumn(

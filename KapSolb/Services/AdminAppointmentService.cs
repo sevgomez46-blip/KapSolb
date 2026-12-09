@@ -197,6 +197,10 @@ namespace KapSolb.Services
 
             appt.Status = AppointmentStatus.Completed;
             appt.ServedAt = DateTime.Now;
+            AddNotification(appt.UserId, NotificationType.Appointment,
+                "Appointment completed",
+                $"Your appointment {appt.Code} has been completed. Thank you for visiting your barangay health center.",
+                appt.AppointmentId);
             await _context.SaveChangesAsync();
             return true;
         }
@@ -213,7 +217,9 @@ namespace KapSolb.Services
             if (!ClinicSlots.IsValid(model.TimeSlot))
                 return (false, "Choose a valid time slot.");
 
-            var day = model.Date!.Value.Date;
+            if (!model.Date.HasValue)
+                return (false, "Choose a valid appointment date.");
+            var day = model.Date.Value.Date;
             if (!ClinicSlots.IsStillOpen(day, model.TimeSlot))
                 return (false, "That time slot has already passed. Pick a later slot or another day.");
 
@@ -519,9 +525,11 @@ namespace KapSolb.Services
             req.Status = RequestStatus.ReadyForPickup;
             req.HandledBy = adminId;
 
+            var pickupTime = string.IsNullOrWhiteSpace(req.PickupTimeSlot)
+                ? (req.PickupTime ?? "Not specified") : req.PickupTimeSlot;
             AddNotification(req.UserId, NotificationType.Medicine,
                 "Request ready for pickup",
-                $"Your request {req.Code} is ready. Show your pickup slip at the health center.",
+                $"Your request {req.Code} is ready. Preferred pickup: {req.ClaimDate:MMM d, yyyy}, {pickupTime}. Confirm the schedule with the health center. Bring your Barangay Health ID and request reference.",
                 req.RequestId);
 
             await _context.SaveChangesAsync();
@@ -645,11 +653,11 @@ namespace KapSolb.Services
             {
                 UserId = userId,
                 Type = type,
-                Title = title,
-                Message = message,
+                Title = title.Length > 100 ? title.Substring(0, 97) + "..." : title,
+                Message = message.Length > 300 ? message.Substring(0, 297) + "..." : message,
                 ReferenceId = referenceId,
                 IsRead = false,
-                CreatedAt = DateTime.Now
+                CreatedAt = DateTime.UtcNow.AddHours(8)
             });
         }
 

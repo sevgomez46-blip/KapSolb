@@ -1,15 +1,16 @@
 ﻿@model KapSolb.ViewModels.DoctorCardViewModel
 @{
-    var week = new[] { "Mon", "Tue", "Wed", "Thu", "Fri" };
+    var week = KapSolb.Models.DoctorSchedule.WorkDays;
 }
 
 <div class="dr-card @(Model.IsAvailable ? "" : "off")">
     <div class="dr-card-head">
         <span class="dr-avatar">@Model.Initial</span>
-        <div>
+        <div class="dr-card-title">
             <h3>@Model.Name</h3>
             <p>@Model.Specialty • @Model.Room</p>
         </div>
+        <span class="dr-today @(Model.IsOnDutyToday ? "on" : "")">@(Model.IsOnDutyToday ? "On duty today" : "Off today")</span>
     </div>
 
     <div class="dr-label">Schedule</div>
@@ -32,14 +33,21 @@
             @(Model.IsAvailable ? "Available" : "Unavailable")
         </form>
 
-        <button type="button" class="dr-edit" data-edit
-                data-id="@Model.Id"
-                data-name="@Model.Name"
-                data-specialty="@Model.Specialty"
-                data-room="@Model.Room"
-                data-days="@string.Join(",", Model.Days)"
-                data-hours="@Model.Hours">
-            Edit Schedule
-        </button>
+        <div class="dr-card-actions">
+            <button type="button" class="dr-edit" data-edit
+                    data-id="@Model.Id"
+                    data-name="@Model.Name"
+                    data-specialty="@Model.Specialty"
+                    data-room="@Model.RoomValue"
+                    data-days="@string.Join(",", Model.Days)"
+                    data-hours="@Model.Hours">
+                Edit
+            </button>
+            <button type="button" class="dr-delete" data-delete
+                    data-id="@Model.Id"
+                    data-name="@Model.Name">
+                Delete
+            </button>
+        </div>
     </div>
 </div>

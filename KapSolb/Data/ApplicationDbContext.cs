@@ -30,6 +30,9 @@ public class ApplicationDbContext : DbContext
     public DbSet<AssistanceRequest> AssistanceRequests { get; set; }
     public DbSet<RequestItem> RequestItems { get; set; }
 
+    // ---------- FE-16: Daily Trivia Attempt ----------
+    public DbSet<TriviaDailyAttempt> TriviaDailyAttempts { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -41,5 +44,22 @@ public class ApplicationDbContext : DbContext
         modelBuilder.Entity<User>().HasIndex(u => u.BarangayHealthId).IsUnique();
         modelBuilder.Entity<Appointment>().HasIndex(a => a.Code).IsUnique();
         modelBuilder.Entity<AssistanceRequest>().HasIndex(r => r.Code).IsUnique();
+
+        // FE-16: Only one trivia attempt per user per day
+        modelBuilder.Entity<TriviaDailyAttempt>(entity =>
+        {
+            entity.HasKey(a => new { a.UserId, a.PlayDay });
+
+            entity.Property(a => a.PlayDay)
+                .HasColumnType("date");
+
+            entity.Property(a => a.RowVersion)
+                .IsRowVersion();
+
+            entity.HasOne<User>()
+                .WithMany()
+                .HasForeignKey(a => a.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
     }
 }

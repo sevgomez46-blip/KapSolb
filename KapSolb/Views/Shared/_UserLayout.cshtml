@@ -1,4 +1,9 @@
-﻿@{
+﻿@using System.Security.Claims
+@using Microsoft.EntityFrameworkCore
+@using KapSolb.Services
+@inject KapSolb.Data.ApplicationDbContext Db
+
+@{
     var currentController =
         ViewContext.RouteData.Values["controller"]?.ToString();
 
@@ -11,8 +16,28 @@
             ? "active"
             : "";
 
-    var hasUnread =
-        ViewData["HasUnreadNotifications"] as bool? ?? false;
+    bool hasUnread = false;
+
+    if (User.Identity?.IsAuthenticated == true &&
+        int.TryParse(
+            User.FindFirstValue(ClaimTypes.NameIdentifier),
+            out int residentId))
+    {
+        // Synchronize announcements and daily reminders.
+        // Notifications Index already performs synchronization.
+
+        if (currentController != "Notifications")
+        {
+            await NotificationHelper
+                .EnsureAnnouncementNotificationsAsync(Db, residentId);
+        }
+
+        hasUnread = await Db.Notifications
+            .AsNoTracking()
+            .AnyAsync(n =>
+                n.UserId == residentId &&
+                !n.IsRead);
+    }
 }
 
 <!DOCTYPE html>
@@ -21,7 +46,6 @@
 <head>
 
     <meta charset="utf-8" />
-
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0" />
 
@@ -50,6 +74,24 @@
           href="~/css/user.css"
           asp-append-version="true" />
 
+    <style>
+        #residentNotificationsLink {
+            position: relative;
+        }
+
+        #residentNotificationsLink .notif-dot {
+            display: inline-block;
+            width: 11px;
+            height: 11px;
+            min-width: 11px;
+            border-radius: 50%;
+            background-color: #E43A3A;
+            border: 1px solid #8B0000;
+            margin-left: 5px;
+            vertical-align: middle;
+        }
+    </style>
+
     @await RenderSectionAsync("Styles", required: false)
 
 </head>
@@ -58,11 +100,7 @@
 
     <div class="user-shell">
 
-        <!-- SIDEBAR -->
-
         <aside class="user-sidebar">
-
-            <!-- Mobile header and desktop logo -->
 
             <div class="user-sidebar-header">
 
@@ -87,8 +125,6 @@
                 </button>
 
             </div>
-
-            <!-- Navigation panel -->
 
             <div class="user-sidebar-panel"
                  id="residentMenuPanel">
@@ -163,6 +199,7 @@
                     <!-- Notifications -->
 
                     <a class="user-nav-link @Active("Notifications")"
+                       id="residentNotificationsLink"
                        asp-controller="Notifications"
                        asp-action="Index">
 
@@ -170,7 +207,11 @@
 
                         @if (hasUnread)
                         {
-                            <span class="notif-dot"></span>
+                            <span class="notif-dot"
+                                  id="residentNotificationDot"
+                                  role="img"
+                                  aria-label="Unread notifications">
+                            </span>
                         }
 
                     </a>
@@ -188,8 +229,9 @@
                            title="My Profile">
 
                             <img class="user-avatar"
-                                 src="~/images/mascot/mascot-avatar.png"
-                                 alt="Profile" />
+                             src="@Url.Action("Picture", "Profile")"
+                             alt="Profile"
+                             style="object-fit: cover; border-radius: 50%; aspect-ratio: 1 / 1;" />
 
                         </a>
 
@@ -220,21 +262,19 @@
 
         </aside>
 
-        <!-- PAGE CONTENT -->
+        <!-- Page Content -->
 
         <main class="user-main">
 
             <div class="user-content">
-
                 @RenderBody()
-
             </div>
 
         </main>
 
     </div>
 
-    <!-- LOGOUT CONFIRMATION MODAL -->
+    <!-- Logout Confirmation -->
 
     <div class="modal fade ul-modal"
          id="userLogoutModal"
@@ -258,9 +298,7 @@
 
                         <button type="submit"
                                 class="ul-btn ul-btn-yes">
-
                             Yes
-
                         </button>
 
                     </form>
@@ -268,9 +306,7 @@
                     <button type="button"
                             class="ul-btn ul-btn-no"
                             data-bs-dismiss="modal">
-
                         No
-
                     </button>
 
                 </div>
@@ -291,8 +327,6 @@
     <script src="~/js/user.js"
             asp-append-version="true"></script>
 
-    <!-- Mobile Navigation Menu -->
-
     <script>
         (function () {
 
@@ -307,28 +341,26 @@
 
             if (!(sidebar instanceof HTMLElement) ||
                 !(toggle instanceof HTMLButtonElement)) {
-
                 return;
-
             }
 
             const mobileScreen =
                 window.matchMedia("(max-width: 1100px)");
 
-            function setMenu(open) {
+            function setMenu(open = false) {
 
-                sidebar.classList.toggle(
-                    "is-menu-open", open
-                );
+                if (!(sidebar instanceof HTMLElement) ||
+                    !(toggle instanceof HTMLButtonElement)) {
+                    return;
+                }
 
-                toggle.setAttribute(
-                    "aria-expanded", String(open)
-                );
+                sidebar.classList.toggle("is-menu-open", open);
+
+                toggle.setAttribute("aria-expanded", String(open));
 
                 if (label) {
                     label.textContent = open ? "Close" : "Menu";
                 }
-
             }
 
             sidebar.classList.add("user-menu-enhanced");
@@ -336,17 +368,13 @@
             setMenu(false);
 
             toggle.addEventListener("click", function () {
-
                 setMenu(
                     !sidebar.classList.contains("is-menu-open")
                 );
-
             });
 
             mobileScreen.addEventListener("change", function () {
-
                 setMenu(false);
-
             });
 
             document.addEventListener("keydown", function (event) {
@@ -356,11 +384,8 @@
                     sidebar.classList.contains("is-menu-open")) {
 
                     setMenu(false);
-
                     toggle.focus();
-
                 }
-
             });
 
         })();
