@@ -46,18 +46,12 @@ namespace KapSolb.Controllers
             {
                 ModelState.AddModelError("Request.PickupTime", "Please choose a valid pickup time.");
             }
-            // BE-14 (requests): no slot that has already passed today
-            else if (model.PreferredClaimDate.Date == DateTime.Today)
+            // BE-14 (requests): no slot that has already ended today (shared rule in ClinicSlots)
+            else if (model.PreferredClaimDate.Date == DateTime.Today &&
+                     !ClinicSlots.IsStillOpen(model.PreferredClaimDate, model.PickupTime))
             {
-                int hourNow = DateTime.Now.Hour;
-                bool isMorning = model.PickupTime!.StartsWith("Morning");
-                bool passed = isMorning ? hourNow >= 11 : hourNow >= 16;
-
-                if (passed)
-                {
-                    ModelState.AddModelError("Request.PickupTime",
-                        "That pickup time has already passed today. Please choose a later slot or another day.");
-                }
+                ModelState.AddModelError("Request.PickupTime",
+                    "That pickup time has already passed today. Please choose a later slot or another day.");
             }
 
             // BE-13: For Self / For Other
@@ -200,6 +194,7 @@ namespace KapSolb.Controllers
         private static string StatusText(RequestStatus status)
         {
             if (status == RequestStatus.ReadyForPickup) return "Ready for Pickup";
+            if (status == RequestStatus.NotClaimed) return "Not Claimed";
             return status.ToString();
         }
     }

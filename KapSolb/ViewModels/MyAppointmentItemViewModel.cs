@@ -12,5 +12,8 @@
         public string Status { get; set; } = "";
         public bool CanCancel { get; set; }
         public bool CanDelete { get; set; }
+
+        // Lucernas #2: Rescheduled -> resident can Accept
+        public bool CanAccept { get; set; }
     }
 }

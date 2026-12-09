@@ -19,5 +19,8 @@
         public string? PickupTime { get; set; }        // requests only
         public string? Notes { get; set; }             // requests only
         public string? PrescriptionRef { get; set; }   // requests only
+
+        // Lucernas #1: clinic's reason when Rescheduled or Cancelled
+        public string? StatusReason { get; set; }
     }
 }

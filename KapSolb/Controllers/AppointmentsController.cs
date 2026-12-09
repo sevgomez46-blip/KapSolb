@@ -86,24 +86,15 @@ namespace KapSolb.Controllers
             DateTime day = model.PreferredDate.Date;
             DateTime nextDay = day.AddDays(1);
 
-            // BE-14: for today, reject slots that have already passed
-            if (day == DateTime.Today && !string.IsNullOrEmpty(model.TimeSlot))
+            // BE-14: for today, reject slots that have already ended (shared rule in ClinicSlots)
+            if (day == DateTime.Today &&
+                !string.IsNullOrEmpty(model.TimeSlot) &&
+                !ClinicSlots.IsStillOpen(day, model.TimeSlot))
             {
-                TimeSpan now = DateTime.Now.TimeOfDay;
-                bool morningOver = now >= new TimeSpan(11, 0, 0);    // Morning ends 11:00 AM
-                bool afternoonOver = now >= new TimeSpan(16, 0, 0);  // Afternoon ends 4:00 PM
-
-                bool slotPassed =
-                    (model.TimeSlot.StartsWith("Morning") && morningOver) ||
-                    (model.TimeSlot.StartsWith("Afternoon") && afternoonOver);
-
-                if (slotPassed)
-                {
-                    ModelState.AddModelError(
-                        "Book.TimeSlot",
-                        "That time slot has already passed today. Please choose a later slot or another day."
-                    );
-                }
+                ModelState.AddModelError(
+                    "Book.TimeSlot",
+                    "That time slot has already passed today. Please choose a later slot or another day."
+                );
             }
 
             // BE-13: For Self / For Other
@@ -256,6 +247,7 @@ namespace KapSolb.Controllers
                 item.Status = a.Status.ToString();
                 item.CanCancel = CanCancel(a.Status);
                 item.CanDelete = CanDelete(a.Status);
+                item.CanAccept = a.Status == AppointmentStatus.Rescheduled;
 
                 items.Add(item);
             }
@@ -332,6 +324,12 @@ namespace KapSolb.Controllers
             vm.BookingFor = forOther ? "Other" : "Self";
             vm.PatientRelationship = forOther ? a.PatientRelationship : null;
 
+            // Lucernas #1: the clinic's reason when it rescheduled or cancelled
+            if (a.Status == AppointmentStatus.Rescheduled || a.Status == AppointmentStatus.Cancelled)
+            {
+                vm.StatusReason = a.StatusReason;
+            }
+
             return PartialView("_AppointmentDetails", vm);
         }
 
@@ -371,6 +369,55 @@ namespace KapSolb.Controllers
             await _db.SaveChangesAsync();
 
             TempData["Success"] = $"Appointment {a.Code} has been cancelled.";
+
+            return RedirectToAction(nameof(Mine));
+        }
+
+        // POST /Appointments/AcceptReschedule/5
+        // Lucernas #2: the resident accepts the clinic's new schedule
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AcceptReschedule(int id)
+        {
+            int userId = CurrentUserId;
+
+            var a = await _db.Appointments
+                .FirstOrDefaultAsync(
+                    x => x.AppointmentId == id &&
+                         x.UserId == userId &&
+                         !x.HiddenByResident
+                );
+
+            if (a == null)
+                return NotFound();
+
+            if (a.Status != AppointmentStatus.Rescheduled)
+            {
+                TempData["Error"] = "Only rescheduled appointments can be accepted.";
+                return RedirectToAction(nameof(Mine));
+            }
+
+            // The new schedule must not have passed already
+            if (!ClinicSlots.IsStillOpen(a.AppointmentDate, a.TimeSlot))
+            {
+                TempData["Error"] = "The new schedule has already passed. Please cancel and book again.";
+                return RedirectToAction(nameof(Mine));
+            }
+
+            a.Status = AppointmentStatus.Confirmed;
+
+            await NotificationHelper.AddAsync(
+                _db,
+                userId,
+                NotificationType.Appointment,
+                "Reschedule accepted",
+                $"You accepted the new schedule for {a.Code}: {a.AppointmentDate:MMM d, yyyy} ({a.TimeSlot}).",
+                a.AppointmentId
+            );
+
+            await _db.SaveChangesAsync();
+
+            TempData["Success"] = $"Appointment {a.Code} is confirmed for {a.AppointmentDate:MMM d, yyyy}.";
 
             return RedirectToAction(nameof(Mine));
         }
@@ -496,6 +543,9 @@ namespace KapSolb.Controllers
         {
             if (status == RequestStatus.ReadyForPickup)
                 return "Ready for Pickup";
+
+            if (status == RequestStatus.NotClaimed)
+                return "Not Claimed";
 
             return status.ToString();
         }
