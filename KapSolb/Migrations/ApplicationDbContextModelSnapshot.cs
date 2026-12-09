@@ -181,6 +181,10 @@ namespace KapSolb.Migrations
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
+                    b.Property<string>("StatusReason")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
                     b.Property<string>("TimeSlot")
                         .IsRequired()
                         .HasMaxLength(40)

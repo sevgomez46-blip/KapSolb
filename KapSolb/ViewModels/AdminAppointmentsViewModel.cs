@@ -8,8 +8,11 @@
         public int TodayCount { get; set; }
         public int ConfirmedCount { get; set; }
         public int RescheduledCount { get; set; }
+        public int CancelledCount { get; set; }
 
         public string? Search { get; set; }
+
+        // null = upcoming (Pending, Confirmed, Rescheduled); or "Today", "Pending", "Confirmed", "Rescheduled", "Cancelled", "Completed"
         public string? Status { get; set; }
 
         public NewAppointmentViewModel NewAppointment { get; set; } = new();

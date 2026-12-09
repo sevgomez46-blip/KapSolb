@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace KapSolb.Controllers
 {
-    [Authorize(AuthenticationSchemes = "AdminCookie")]   // <-- your admin scheme name
+    [Authorize(AuthenticationSchemes = "AdminCookie")]
     public class AdminAppointmentController : Controller
     {
         // Booking hours (4:00 PM is the last slot). Keep the same values in the view.
@@ -32,54 +32,67 @@ namespace KapSolb.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Approve(int id)
+        public async Task<IActionResult> Approve(int id, string? returnStatus)
         {
             var ok = await _service.ApproveAsync(id, CurrentAdminId);
-            SetMessage(ok, "Appointment approved.", "This appointment can't be approved.");
-            return RedirectToAction(nameof(Index));
+            SetMessage(ok, "Appointment approved. The patient was notified.", "Only pending appointments can be approved.");
+            return BackToList(returnStatus);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Reschedule(RescheduleViewModel model)
+        public async Task<IActionResult> Reschedule(RescheduleViewModel model, string? returnStatus)
         {
-            if (!ModelState.IsValid || model.NewSchedule == null)
+            if (model.NewSchedule == null)
             {
                 TempData["Error"] = "Choose a new date and time.";
-                return RedirectToAction(nameof(Index));
+                return BackToList(returnStatus);
+            }
+            if (string.IsNullOrWhiteSpace(model.Reason))
+            {
+                TempData["Error"] = "Write a reason for the patient.";
+                return BackToList(returnStatus);
             }
             if (model.NewSchedule.Value < DateTime.Now)
             {
                 TempData["Error"] = "Pick a future date and time.";
-                return RedirectToAction(nameof(Index));
+                return BackToList(returnStatus);
             }
             if (!IsWithinHours(model.NewSchedule.Value))
             {
                 TempData["Error"] = HoursMessage;
-                return RedirectToAction(nameof(Index));
+                return BackToList(returnStatus);
             }
 
-            var ok = await _service.RescheduleAsync(model.Id, model.NewSchedule.Value, CurrentAdminId);
-            SetMessage(ok, "Appointment rescheduled.", "This appointment can't be rescheduled.");
-            return RedirectToAction(nameof(Index));
+            var ok = await _service.RescheduleAsync(model.Id, model.NewSchedule.Value, CurrentAdminId, model.Reason);
+            SetMessage(ok, "Appointment rescheduled. The patient was notified with your reason.",
+                "This appointment can't be rescheduled.");
+            return BackToList(returnStatus);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Cancel(int id)
+        public async Task<IActionResult> Cancel(int id, string? reason, string? returnStatus)
         {
-            var ok = await _service.CancelAsync(id);
-            SetMessage(ok, "Appointment cancelled.", "This appointment can't be cancelled.");
-            return RedirectToAction(nameof(Index));
+            if (string.IsNullOrWhiteSpace(reason))
+            {
+                TempData["Error"] = "Write a reason for cancelling.";
+                return BackToList(returnStatus);
+            }
+
+            var ok = await _service.CancelAsync(id, CurrentAdminId, reason);
+            SetMessage(ok, "Appointment cancelled. The patient was notified with your reason.",
+                "This appointment can't be cancelled.");
+            return BackToList(returnStatus);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Complete(int id)
+        public async Task<IActionResult> Complete(int id, string? returnStatus)
         {
             var ok = await _service.CompleteAsync(id);
             SetMessage(ok, "Appointment marked as completed.", "Only confirmed appointments can be completed.");
-            return RedirectToAction(nameof(Index));
+            return BackToList(returnStatus);
         }
 
         [HttpPost]
@@ -116,6 +129,10 @@ namespace KapSolb.Controllers
         {
             return value.TimeOfDay >= OpeningTime && value.TimeOfDay <= LastSlot;
         }
+
+        // Go back to the same filter the admin was looking at
+        private IActionResult BackToList(string? returnStatus) =>
+            RedirectToAction(nameof(Index), new { status = string.IsNullOrWhiteSpace(returnStatus) ? null : returnStatus });
 
         private void SetMessage(bool ok, string success, string error)
         {

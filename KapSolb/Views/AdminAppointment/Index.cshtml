@@ -3,6 +3,26 @@
     ViewData["Title"] = "Appointments";
     Layout = "_AdminLayout";
     var showNew = ViewData["ShowNewModal"] as bool? ?? false;
+
+    // The cards and pop-ups send this back so the page returns to the same filter
+    ViewData["ReturnStatus"] = Model.Status;
+
+    // Status cards = filters (click again to clear)
+    var cards = new[]
+    {
+        (Key: "Today",       Title: "Today's Appointments", Count: Model.TodayCount,       Note: "scheduled for today",   Css: "ap-stat-yellow"),
+        (Key: "Pending",     Title: "Pending",              Count: Model.PendingCount,     Note: "waiting for approval",  Css: "ap-stat-pink"),
+        (Key: "Confirmed",   Title: "Confirmed",            Count: Model.ConfirmedCount,   Note: "approved visits",       Css: "ap-stat-green"),
+        (Key: "Rescheduled", Title: "Rescheduled",          Count: Model.RescheduledCount, Note: "moved to a new time",   Css: "ap-stat-orange"),
+        (Key: "Cancelled",   Title: "Cancelled",            Count: Model.CancelledCount,   Note: "by patient or clinic",  Css: "ap-stat-gray")
+    };
+
+    var listTitle = Model.Status switch
+    {
+        null => "Upcoming appointments",
+        "Today" => "Today's appointments",
+        _ => Model.Status + " appointments"
+    };
 }
 
 @section Styles {
@@ -29,61 +49,47 @@
         <div class="ap-alert ap-alert-error">@TempData["Error"]</div>
     }
 
-    <!-- Search + filter -->
+    <!-- Search -->
     <form class="ap-toolbar" method="get" asp-action="Index">
+        <input type="hidden" name="status" value="@Model.Status" />
         <div class="ap-search">
             <svg class="ap-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                 <circle cx="11" cy="11" r="7" />
                 <line x1="16.5" y1="16.5" x2="21" y2="21" />
             </svg>
-            <input type="text" name="search" value="@Model.Search" placeholder="Search..." />
+            <input type="text" name="search" value="@Model.Search" placeholder="Search name or code..." />
         </div>
-
-        <select name="status" class="ap-select" onchange="this.form.submit()">
-            <option value="">All statuses</option>
-            @foreach (var s in new[] { "Pending", "Confirmed", "Rescheduled" })
-            {
-                if (Model.Status == s)
-                {
-                    <option value="@s" selected>@s</option>
-                }
-                else
-                {
-                    <option value="@s">@s</option>
-                }
-            }
-        </select>
-
-        <span class="ap-spacer"></span>
-        <a class="ap-btn ap-btn-brown" asp-action="Index" asp-route-status="Pending">Show Pending</a>
+        @if (!string.IsNullOrWhiteSpace(Model.Search))
+        {
+            <a class="ap-link" asp-action="Index" asp-route-status="@Model.Status">Clear search</a>
+        }
     </form>
 
-    <!-- 4 stat cards -->
+    <!-- 5 status cards (click to filter) -->
     <div class="ap-stats">
-        <div class="ap-stat ap-stat-pink">
-            <h3>Pending Requests</h3>
-            <div class="num">@Model.PendingCount</div>
-            <small>waiting for approval</small>
-        </div>
-        <div class="ap-stat ap-stat-yellow">
-            <h3>Today's Appointments</h3>
-            <div class="num">@Model.TodayCount</div>
-            <small>scheduled for today</small>
-        </div>
-        <div class="ap-stat ap-stat-green">
-            <h3>Confirmed</h3>
-            <div class="num">@Model.ConfirmedCount</div>
-            <small>approved visits</small>
-        </div>
-        <div class="ap-stat ap-stat-orange">
-            <h3>Rescheduled</h3>
-            <div class="num">@Model.RescheduledCount</div>
-            <small>moved to a new time</small>
-        </div>
+        @foreach (var c in cards)
+        {
+            var active = Model.Status == c.Key;
+            <a class="ap-stat @c.Css @(active ? "active" : "")"
+               asp-action="Index"
+               asp-route-status="@(active ? null : c.Key)"
+               asp-route-search="@Model.Search">
+                <h3>@c.Title</h3>
+                <div class="num">@c.Count</div>
+                <small>@c.Note</small>
+                <span class="ap-stat-hint">@(active ? "Showing ✓" : "View ›")</span>
+            </a>
+        }
     </div>
 
     <!-- Appointment cards -->
-    <h2 class="ap-section-title">Upcoming appointments</h2>
+    <div class="ap-list-head">
+        <h2 class="ap-section-title">@listTitle</h2>
+        @if (Model.Status != null)
+        {
+            <a class="ap-link" asp-action="Index" asp-route-search="@Model.Search">Show all upcoming</a>
+        }
+    </div>
 
     @if (!Model.Appointments.Any())
     {
@@ -109,20 +115,57 @@
 <div class="modal fade ap-modal" id="apDetailsModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
-            <h2>Appointment Details</h2>
-            <div><span id="apdStatus" class="ap-status"></span></div>
-            <p class="ap-detail"><b>Appointment ID:</b> #<span id="apdCode"></span></p>
-            <p class="ap-detail"><b>Patient:</b> <span id="apdPatient"></span></p>
-            <p class="ap-detail"><b>Service:</b> <span id="apdService"></span></p>
-            <p class="ap-detail"><b>Schedule:</b> <span id="apdSchedule"></span></p>
+            <div class="ap-details-head">
+                <h2>Appointment Details</h2>
+                <span id="apdStatus" class="ap-status"></span>
+            </div>
+
+            <dl class="ap-dgrid">
+                <dt>Appointment ID</dt>
+                <dd>#<span id="apdCode"></span></dd>
+                <dt>Patient</dt>
+                <dd id="apdPatient"></dd>
+                <dt>Barangay Health ID</dt>
+                <dd id="apdHealthId"></dd>
+                <dt>Contact No.</dt>
+                <dd id="apdContact"></dd>
+                <dt>Category</dt>
+                <dd id="apdCategory"></dd>
+                <dt>Service</dt>
+                <dd id="apdService"></dd>
+                <dt>Doctor</dt>
+                <dd id="apdDoctor"></dd>
+                <dt>Room</dt>
+                <dd id="apdRoom"></dd>
+                <dt>Date</dt>
+                <dd id="apdDate"></dd>
+                <dt>Time</dt>
+                <dd id="apdTime"></dd>
+                <dt>Patient's notes</dt>
+                <dd id="apdNotes"></dd>
+                <dt>Booked on</dt>
+                <dd id="apdBooked"></dd>
+            </dl>
+
+            <div class="ap-reason" id="apdReasonBox">
+                <b id="apdReasonLabel">Reason</b>
+                <p id="apdReason"></p>
+            </div>
 
             <div class="ap-modal-actions">
                 <form id="apdApproveForm" method="post" asp-action="Approve">
                     <input type="hidden" name="id" id="apdApproveId" />
+                    <input type="hidden" name="returnStatus" value="@Model.Status" />
                     <button type="submit" class="ap-btn ap-btn-green">Approve</button>
                 </form>
                 <button type="button" class="ap-btn ap-btn-yellow" id="apdReschedule">Reschedule</button>
-                <button type="button" class="ap-btn ap-btn-brown" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="ap-btn ap-btn-red" id="apdCancel">Cancel Appointment</button>
+                <form id="apdCompleteForm" method="post" asp-action="Complete">
+                    <input type="hidden" name="id" id="apdCompleteId" />
+                    <input type="hidden" name="returnStatus" value="@Model.Status" />
+                    <button type="submit" class="ap-btn ap-btn-brown">Mark Completed</button>
+                </form>
+                <button type="button" class="ap-btn ap-btn-pink" data-bs-dismiss="modal">Close</button>
             </div>
         </div>
     </div>
@@ -137,12 +180,42 @@
 
             <form method="post" asp-action="Reschedule">
                 <input type="hidden" name="id" id="aprId" />
+                <input type="hidden" name="returnStatus" value="@Model.Status" />
+
                 <label for="aprDate">New Date &amp; Time</label>
                 <input type="datetime-local" class="ap-input" name="newSchedule" id="aprDate" required />
 
+                <label for="aprReason">Reason (sent to the patient)</label>
+                <textarea class="ap-input" name="reason" id="aprReason" maxlength="300" required
+                          placeholder="e.g., The doctor is not available at that time."></textarea>
+
                 <div class="ap-modal-actions">
                     <button type="submit" class="ap-btn ap-btn-green">Save</button>
-                    <button type="button" class="ap-btn ap-btn-red" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="ap-btn ap-btn-red" data-bs-dismiss="modal">Back</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ===== Cancel pop-up ===== -->
+<div class="modal fade ap-modal" id="apCancelModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <h2>Cancel Appointment?</h2>
+            <p class="ap-detail"><b>Patient:</b> <span id="apcPatient"></span></p>
+
+            <form method="post" asp-action="Cancel">
+                <input type="hidden" name="id" id="apcId" />
+                <input type="hidden" name="returnStatus" value="@Model.Status" />
+
+                <label for="apcReason">Reason (sent to the patient)</label>
+                <textarea class="ap-input" name="reason" id="apcReason" maxlength="300" required
+                          placeholder="e.g., The clinic is closed on that day."></textarea>
+
+                <div class="ap-modal-actions">
+                    <button type="submit" class="ap-btn ap-btn-red">Cancel Appointment</button>
+                    <button type="button" class="ap-btn ap-btn-pink" data-bs-dismiss="modal">Keep it</button>
                 </div>
             </form>
         </div>
@@ -267,20 +340,57 @@
             const detailsEl = document.getElementById('apDetailsModal');
             const detailsModal = new bootstrap.Modal(detailsEl);
             const rescheduleModal = new bootstrap.Modal(document.getElementById('apRescheduleModal'));
+            const cancelModal = new bootstrap.Modal(document.getElementById('apCancelModal'));
             let currentCard = null;
+
+            const setText = (id, value) => { document.getElementById(id).textContent = value; };
+            const show = (id, visible) => { document.getElementById(id).style.display = visible ? '' : 'none'; };
+
+            // If the Details pop-up is open, close it first, then open the next one
+            function switchTo(modal) {
+                if (detailsEl.classList.contains('show')) {
+                    detailsEl.addEventListener('hidden.bs.modal', function () { modal.show(); }, { once: true });
+                    detailsModal.hide();
+                } else {
+                    modal.show();
+                }
+            }
 
             function openDetails(card) {
                 currentCard = card;
                 const d = card.dataset;
+
                 const status = document.getElementById('apdStatus');
                 status.textContent = d.status;
                 status.className = 'ap-status ap-status-' + d.status.toLowerCase();
-                document.getElementById('apdCode').textContent = d.code;
-                document.getElementById('apdPatient').textContent = d.patient;
-                document.getElementById('apdService').textContent = d.service;
-                document.getElementById('apdSchedule').textContent = d.schedule;
+
+                setText('apdCode', d.code);
+                setText('apdPatient', d.patient);
+                setText('apdHealthId', d.healthid || '—');
+                setText('apdContact', d.contact || '—');
+                setText('apdCategory', d.category || '—');
+                setText('apdService', d.service || '—');
+                setText('apdDoctor', d.doctor || '—');
+                setText('apdRoom', d.room || '—');
+                setText('apdDate', d.date);
+                setText('apdTime', d.time + (d.slot ? ' (' + d.slot + ')' : ''));
+                setText('apdNotes', d.notes || 'None');
+                setText('apdBooked', d.booked);
+
+                // Reason for reschedule/cancel
+                show('apdReasonBox', !!d.reason);
+                setText('apdReasonLabel', d.status === 'Cancelled' ? 'Reason for cancelling' : 'Reason for rescheduling');
+                setText('apdReason', d.reason || '');
+
+                // Buttons depend on the status
+                const active = ['Pending', 'Confirmed', 'Rescheduled'].includes(d.status);
                 document.getElementById('apdApproveId').value = d.id;
-                document.getElementById('apdApproveForm').style.display = d.status === 'Confirmed' ? 'none' : '';
+                document.getElementById('apdCompleteId').value = d.id;
+                show('apdApproveForm', d.status === 'Pending');
+                show('apdReschedule', active);
+                show('apdCancel', active);
+                show('apdCompleteForm', d.status === 'Confirmed');
+
                 detailsModal.show();
             }
 
@@ -289,27 +399,40 @@
                 document.getElementById('aprId').value = card.dataset.id;
                 document.getElementById('aprPatient').textContent = card.dataset.patient;
                 document.getElementById('aprDate').value = card.dataset.start;
+                document.getElementById('aprReason').value = '';
                 loadReschedule();
-
-                if (detailsEl.classList.contains('show')) {
-                    detailsEl.addEventListener('hidden.bs.modal', function () { rescheduleModal.show(); }, { once: true });
-                    detailsModal.hide();
-                } else {
-                    rescheduleModal.show();
-                }
+                switchTo(rescheduleModal);
             }
 
-            document.querySelectorAll('.ap-card').forEach(function (card) {
+            function openCancel(card) {
+                currentCard = card;
+                document.getElementById('apcId').value = card.dataset.id;
+                document.getElementById('apcPatient').textContent = card.dataset.patient;
+                document.getElementById('apcReason').value = '';
+                switchTo(cancelModal);
+            }
+
+            const cards = document.querySelectorAll('.ap-card');
+            cards.forEach(function (card) {
                 card.addEventListener('click', function (e) {
-                    if (e.target.closest('form')) return;                 // Approve button submits
-                    if (e.target.closest('[data-reschedule]')) { openReschedule(card); return; }
-                    openDetails(card);                                    // View button or card click
+                    if (e.target.closest('form')) return;   // Approve button submits
+                    openDetails(card);                       // View Details or card click
                 });
             });
 
             document.getElementById('apdReschedule').addEventListener('click', function () {
                 if (currentCard) openReschedule(currentCard);
             });
+            document.getElementById('apdCancel').addEventListener('click', function () {
+                if (currentCard) openCancel(currentCard);
+            });
+
+            // Opened from the Dashboard "View Details": ?open=APT-2026-001
+            const openCode = new URLSearchParams(window.location.search).get('open');
+            if (openCode) {
+                const target = Array.from(cards).find(c => c.dataset.code === openCode);
+                if (target) openDetails(target);
+            }
 
             // Re-open the New Appointment pop-up if the form had errors
             const newEl = document.getElementById('apNewModal');

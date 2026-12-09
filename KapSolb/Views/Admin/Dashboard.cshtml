@@ -73,7 +73,7 @@
             <div class="db-blob-bottom"></div>
             <div class="db-panel-head">
                 <h2>Today's Appointments <span class="db-count">@Model.TodayCount</span></h2>
-                <a class="db-btn db-btn-pink" asp-controller="AdminAppointment" asp-action="Index">View all</a>
+                <a class="db-btn db-btn-pink" asp-controller="AdminAppointment" asp-action="Index" asp-route-status="Today">View all</a>
             </div>
 
             @if (!Model.TodayAppointments.Any())
@@ -94,9 +94,9 @@
                         <span class="db-status db-status-@a.Status.ToLower()">@a.Status</span>
                         <div class="db-appt-actions">
                             <a class="db-btn db-btn-pink" asp-controller="AdminAppointment" asp-action="Index"
-                               asp-route-search="@a.Code" asp-route-status="@a.Status">View Details</a>
+                               asp-route-status="Today" asp-route-open="@a.Code">View Details</a>
 
-                            @if (a.Status == "Pending" || a.Status == "Rescheduled")
+                            @if (a.Status == "Pending")
                             {
                                 <form method="post" asp-action="Approve">
                                     <input type="hidden" name="id" value="@a.Id" />
@@ -104,7 +104,7 @@
                                 </form>
                             }
 
-                            @if (a.Status != "Completed")
+                            @if (a.Status == "Pending" || a.Status == "Confirmed" || a.Status == "Rescheduled")
                             {
                                 <button type="button" class="db-btn db-btn-yellow" data-reschedule
                                         data-id="@a.Id"
@@ -209,6 +209,10 @@
                 </select>
                 <small class="db-hint">Clinic hours: 8:00 AM – 4:00 PM. Past times are disabled.</small>
 
+                <label for="dbRsReason">Reason (sent to the patient)</label>
+                <textarea class="db-input" name="reason" id="dbRsReason" maxlength="300" required
+                          placeholder="e.g., The doctor is not available at that time."></textarea>
+
                 <div class="db-modal-actions">
                     <button type="submit" class="db-btn db-btn-green">Confirm</button>
                     <button type="button" class="db-btn db-btn-red" data-bs-dismiss="modal">Cancel</button>
@@ -253,6 +257,7 @@
                     const d = btn.dataset;
                     document.getElementById('dbRsId').value = d.id;
                     document.getElementById('dbRsWho').textContent = d.patient + ' • #' + d.code;
+                    document.getElementById('dbRsReason').value = '';
                     dateInput.value = d.date < todayStr ? todayStr : d.date;
                     updateTimes();
                     modal.show();
