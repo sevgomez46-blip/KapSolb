@@ -39,7 +39,7 @@ namespace KapSolb.ViewModels
         [StringLength(200)]
         public string? Hint { get; set; }
 
-        [StringLength(500)]
+        [StringLength(400)]
         public string? Explanation { get; set; }
 
         [Range(1, 100, ErrorMessage = "Points must be from 1 to 100.")]
@@ -49,9 +49,15 @@ namespace KapSolb.ViewModels
         [StringLength(50)]
         public string Topic { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "Choose the play date.")]
+        // Empty = the question goes to the question bank (used by "Post a topic")
         [DataType(DataType.Date)]
         [Display(Name = "Play Date")]
         public DateTime? PlayDate { get; set; }
     }
+
+    // A topic in the "Post a topic" dropdown (questions in the bank)
+    public record TriviaTopicOption(string Topic, int Count);
+
+    // A posted day in the "Upcoming posts" list
+    public record TriviaPostRow(DateTime Date, string Topic, int Count, bool Started);
 }

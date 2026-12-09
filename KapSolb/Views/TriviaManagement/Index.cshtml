@@ -1,4 +1,5 @@
-﻿@model List<KapSolb.Models.TriviaQuestion>
+﻿@using KapSolb.ViewModels
+@model List<KapSolb.Models.TriviaQuestion>
 @{
     ViewData["Title"] = "Trivia Management";
     Layout = "_AdminLayout";
@@ -6,44 +7,272 @@
     var search = ViewData["Search"] as string ?? "";
     var topic = ViewData["Topic"] as string ?? "";
     var date = ViewData["Date"] as string ?? "";
+    var show = ViewData["Show"] as string ?? "";
 
     var topics = (ViewData["Topics"] as IEnumerable<string> ?? Enumerable.Empty<string>())
         .Where(t => !string.IsNullOrWhiteSpace(t))
         .ToList();
 
+    var postTopics = ViewData["PostTopics"] as List<TriviaTopicOption> ?? new();
+    var upcoming = ViewData["Upcoming"] as List<TriviaPostRow> ?? new();
+
     var suggestions = topics
         .Union(new[] { "Dengue Prevention & Sanitation", "Handwashing & Hygiene", "Nutrition for Kids", "Healthy Living" })
         .Distinct()
         .ToList();
+
+    var todayIso = DateTime.Today.ToString("yyyy-MM-dd");
+    const int needed = 5;
 }
 
 @section Styles {
     <link rel="stylesheet" href="~/css/stocks.css" asp-append-version="true" />
     <style>
-        .tq-filter { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 18px; }
-        .tq-filter .st-input { width: auto; min-width: 150px; margin: 0; }
-        .tq-filter .st-search { flex: 1 1 220px; }
+        .tq-filter {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 18px;
+        }
 
-        .tq-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
-        .tq-card { background: #fff6e5; border: 3px solid #3b1f12; border-radius: 22px;
-                   box-shadow: 0 5px 0 #3b1f12; padding: 16px 20px; display: flex; flex-direction: column; }
-        .tq-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-        .tq-topic { display: inline-block; padding: 3px 14px; border-radius: 999px; border: 2px solid #3b1f12;
-                    background: #f4a7b9; font-size: .8rem; font-weight: 700; }
-        .tq-date { font-size: .85rem; opacity: .75; }
-        .tq-today { background: #5fa55a; color: #fff; border-radius: 999px; padding: 1px 10px; font-size: .75rem; font-weight: 700; margin-left: 6px; }
-        .tq-q { font-size: 1.1rem; margin: 12px 0 8px; }
-        .tq-choices { list-style: none; padding: 0; margin: 0 0 8px; display: grid; gap: 4px; }
-        .tq-choice { padding: 4px 12px; border-radius: 12px; border: 2px solid transparent; }
-        .tq-correct { background: #cfe8c6; border-color: #5fa55a; font-weight: 700; }
-        .tq-meta { font-size: .85rem; opacity: .8; margin: 2px 0; }
-        .tq-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: auto; padding-top: 12px; }
-        .tq-points { font-weight: 700; }
-        .tq-actions { display: flex; gap: 8px; }
-        .tq-btn-sm { padding: 6px 16px; font-size: .85rem; }
+            .tq-filter .st-input {
+                width: auto;
+                min-width: 150px;
+                margin: 0;
+            }
 
-        .tq-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
-        .tq-modal textarea.st-input { min-height: 70px; resize: vertical; }
+            .tq-filter .st-search {
+                flex: 1 1 220px;
+            }
+
+        .tq-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 16px;
+        }
+
+        .tq-card {
+            background: #fff6e5;
+            border: 3px solid #3b1f12;
+            border-radius: 22px;
+            box-shadow: 0 5px 0 #3b1f12;
+            padding: 16px 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .tq-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .tq-topic {
+            display: inline-block;
+            padding: 3px 14px;
+            border-radius: 999px;
+            border: 2px solid #3b1f12;
+            background: #f4a7b9;
+            font-size: .8rem;
+            font-weight: 700;
+        }
+
+        .tq-date {
+            font-size: .85rem;
+            opacity: .75;
+        }
+
+        .tq-bank {
+            background: #f2b632;
+            color: #3b1f12;
+            border-radius: 999px;
+            padding: 1px 10px;
+            font-size: .75rem;
+            font-weight: 700;
+        }
+
+        .tq-today {
+            background: #5fa55a;
+            color: #fff;
+            border-radius: 999px;
+            padding: 1px 10px;
+            font-size: .75rem;
+            font-weight: 700;
+            margin-left: 6px;
+        }
+
+        .tq-q {
+            font-size: 1.1rem;
+            margin: 12px 0 8px;
+        }
+
+        .tq-choices {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 8px;
+            display: grid;
+            gap: 4px;
+        }
+
+        .tq-choice {
+            padding: 4px 12px;
+            border-radius: 12px;
+            border: 2px solid transparent;
+        }
+
+        .tq-correct {
+            background: #cfe8c6;
+            border-color: #5fa55a;
+            font-weight: 700;
+        }
+
+        .tq-meta {
+            font-size: .85rem;
+            opacity: .8;
+            margin: 2px 0;
+        }
+
+        .tq-foot {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-top: auto;
+            padding-top: 12px;
+        }
+
+        .tq-points {
+            font-weight: 700;
+        }
+
+        .tq-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .tq-btn-sm {
+            padding: 6px 16px;
+            font-size: .85rem;
+        }
+
+        .tq-grid2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0 12px;
+        }
+
+        .tq-modal textarea.st-input {
+            min-height: 70px;
+            resize: vertical;
+        }
+
+        .tq-help {
+            display: block;
+            font-size: .8rem;
+            opacity: .75;
+            margin-top: 2px;
+        }
+
+        /* Post a topic + upcoming posts */
+        .tq-plan {
+            display: grid;
+            grid-template-columns: 1fr 1.3fr;
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        .tq-panel {
+            background: #fff6e5;
+            border: 3px solid #3b1f12;
+            border-radius: 22px;
+            box-shadow: 0 5px 0 #3b1f12;
+            padding: 16px 20px;
+        }
+
+            .tq-panel h2 {
+                font-size: 1.3rem;
+                margin: 0 0 6px;
+            }
+
+            .tq-panel p {
+                margin: 0 0 10px;
+                font-size: .9rem;
+                opacity: .85;
+            }
+
+        .tq-post-form label {
+            display: block;
+            font-weight: 700;
+            margin: 8px 0 4px;
+        }
+
+        .tq-post-form .st-input {
+            margin: 0;
+        }
+
+        .tq-post-form .st-btn {
+            margin-top: 12px;
+        }
+
+        .tq-up {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 0;
+            border-bottom: 2px dashed rgba(59,31,18,.2);
+            flex-wrap: wrap;
+        }
+
+            .tq-up:last-child {
+                border-bottom: 0;
+            }
+
+        .tq-up-date {
+            font-weight: 700;
+        }
+
+        .tq-up-topic {
+            font-size: .9rem;
+        }
+
+        .tq-up-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+            .tq-up-right form {
+                margin: 0;
+            }
+
+        .tq-locked {
+            font-size: .75rem;
+            font-weight: 700;
+            padding: 1px 10px;
+            border-radius: 999px;
+            border: 2px solid #3b1f12;
+            background: #cfe8c6;
+        }
+
+        .tq-up-empty {
+            font-size: .9rem;
+            opacity: .75;
+            margin: 0;
+        }
+
+        @@media (max-width: 900px) {
+            .tq-plan {
+                grid-template-columns: 1fr;
+            }
+
+            .tq-grid2 {
+                grid-template-columns: 1fr;
+            }
+        }
     </style>
 }
 
@@ -53,7 +282,7 @@
     <div class="st-header">
         <div>
             <h1>Trivia Management</h1>
-            <p>Add and schedule the daily questions residents play</p>
+            <p>Build the question bank and post a topic for each day</p>
         </div>
         <button type="button" class="st-btn st-btn-green" id="tqAddBtn">+ Add Question</button>
     </div>
@@ -67,6 +296,77 @@
         <div class="st-alert st-alert-success" style="background:#f8d7da;color:#842029;border-color:#f1aeb5;">@TempData["Error"]</div>
     }
 
+    <!-- ===== Post a topic + Upcoming posts ===== -->
+    <div class="tq-plan">
+        <section class="tq-panel">
+            <h2>Post a Topic</h2>
+            <p>Pick a topic and a date. 5 random questions from that topic in the question bank will be the trivia for that day.</p>
+
+            <form method="post" asp-action="Post" class="tq-post-form">
+                <label for="tqPostTopic">Topic</label>
+                <select name="topic" id="tqPostTopic" class="st-input" required>
+                    <option value="">Choose a topic</option>
+                    @foreach (var t in postTopics)
+                    {
+                        var ready = t.Count >= needed;
+                        <option value="@t.Topic" disabled="@(!ready)">
+                            @t.Topic (@t.Count question@(t.Count == 1 ? "" : "s"))@(ready ? "" : $" – needs {needed}")
+                        </option>
+                    }
+                </select>
+
+                <label for="tqPostDate">Date</label>
+                <input type="date" name="date" id="tqPostDate" class="st-input" min="@todayIso" value="@todayIso" required />
+                <small class="tq-help">Posting on a day that already has questions replaces them (unless residents already started playing).</small>
+
+                <button type="submit" class="st-btn st-btn-green">Post</button>
+            </form>
+        </section>
+
+        <section class="tq-panel">
+            <h2>Upcoming Posts</h2>
+            <p>The next 30 days. A day is locked once residents start playing.</p>
+
+            @if (!upcoming.Any())
+            {
+                <p class="tq-up-empty">Nothing posted yet. Post a topic on the left.</p>
+            }
+            @foreach (var u in upcoming)
+            {
+                var isToday = u.Date == DateTime.Today;
+                <div class="tq-up">
+                    <div>
+                        <div class="tq-up-date">
+                            @u.Date.ToString("ddd, MMM d, yyyy")
+                            @if (isToday)
+                            {
+                                <span class="tq-today">TODAY</span>
+                            }
+                        </div>
+                        <div class="tq-up-topic">@u.Topic • @u.Count question@(u.Count == 1 ? "" : "s")</div>
+                    </div>
+                    <div class="tq-up-right">
+                        <a class="st-btn st-btn-brown tq-btn-sm" asp-action="Index" asp-route-date="@u.Date.ToString("yyyy-MM-dd")">View</a>
+                        @if (u.Started)
+                        {
+                            <span class="tq-locked">Started</span>
+                        }
+                        else
+                        {
+                            <form method="post" asp-action="RemovePost">
+                                <input type="hidden" name="date" value="@u.Date.ToString("yyyy-MM-dd")" />
+                                <button type="submit" class="st-btn st-btn-red tq-btn-sm"
+                                        onclick="return confirm('Remove the questions posted for @u.Date.ToString("MMM d")?');">
+                                    Remove
+                                </button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            }
+        </section>
+    </div>
+
     <!-- Filters -->
     <form class="tq-filter" method="get" asp-action="Index">
         <div class="st-search">
@@ -76,6 +376,12 @@
             </svg>
             <input type="text" name="search" value="@search" placeholder="Search questions..." />
         </div>
+
+        <select name="show" class="st-input">
+            <option value="" selected="@(show == "")">All questions</option>
+            <option value="bank" selected="@(show == "bank")">Question bank only</option>
+            <option value="scheduled" selected="@(show == "scheduled")">Scheduled only</option>
+        </select>
 
         <select name="topic" class="st-input">
             <option value="">All topics</option>
@@ -99,9 +405,9 @@
             <small>playable right now</small>
         </div>
         <div class="st-stat st-stat-yellow">
-            <h3>All Questions</h3>
-            <div class="num">@(ViewData["TotalCount"] ?? 0)</div>
-            <small>in the question bank</small>
+            <h3>Question Bank</h3>
+            <div class="num">@(ViewData["BankCount"] ?? 0)</div>
+            <small>ready to be posted</small>
         </div>
         <div class="st-stat st-stat-green">
             <h3>Topics</h3>
@@ -119,7 +425,7 @@
 
     @if (!Model.Any())
     {
-        <p class="st-empty">No questions found. Click "+ Add Question" to schedule one.</p>
+        <p class="st-empty">No questions found. Click "+ Add Question" to add one.</p>
     }
     else
     {
@@ -133,10 +439,17 @@
                     <div class="tq-top">
                         <span class="tq-topic">@(string.IsNullOrWhiteSpace(q.Topic) ? "No topic" : q.Topic)</span>
                         <span class="tq-date">
-                            @(q.PlayDate.HasValue ? q.PlayDate.Value.ToString("MMM d, yyyy") : "No date")
-                            @if (isToday)
+                            @if (q.PlayDate.HasValue)
                             {
-                                <span class="tq-today">TODAY</span>
+                                @q.PlayDate.Value.ToString("MMM d, yyyy")
+                                @if (isToday)
+                                {
+                                    <span class="tq-today">TODAY</span>
+                                }
+                            }
+                            else
+                            {
+                                <span class="tq-bank">QUESTION BANK</span>
                             }
                         </span>
                     </div>
@@ -250,11 +563,13 @@
                     <div>
                         <label for="tqTopic">Topic</label>
                         <input type="text" name="Topic" id="tqTopic" class="st-input" maxlength="50" list="tqTopics" required
-                               placeholder="Pick or type a topic" />
+                               placeholder="Pick or type a new topic" />
+                        <small class="tq-help">Type a new name to start a new topic.</small>
                     </div>
                     <div>
-                        <label for="tqDate">Play date</label>
-                        <input type="date" name="PlayDate" id="tqDate" class="st-input" required />
+                        <label for="tqDate">Play date (optional)</label>
+                        <input type="date" name="PlayDate" id="tqDate" class="st-input" />
+                        <small class="tq-help">Leave empty to add it to the question bank.</small>
                     </div>
                 </div>
 
@@ -278,7 +593,7 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <h2>Delete Question?</h2>
-            <p>This removes the question from the trivia bank. This can't be undone.</p>
+            <p>This removes the question. This can't be undone.</p>
             <form method="post" asp-action="Delete">
                 <input type="hidden" name="id" id="tqDeleteId" />
                 <div class="st-modal-actions">
@@ -312,14 +627,7 @@
             };
             const heading = document.getElementById('tqFormTitle');
 
-            function todayText() {
-                const t = new Date();
-                const m = String(t.getMonth() + 1).padStart(2, '0');
-                const d = String(t.getDate()).padStart(2, '0');
-                return t.getFullYear() + '-' + m + '-' + d;
-            }
-
-            // + Add Question
+            // + Add Question (goes to the question bank unless a date is picked)
             document.getElementById('tqAddBtn').addEventListener('click', function () {
                 f.id.value = '0';
                 f.question.value = '';
@@ -327,7 +635,7 @@
                 f.correct.value = 'A';
                 f.points.value = '10';
                 f.topic.value = '';
-                f.date.value = todayText();
+                f.date.value = '';
                 f.hint.value = '';
                 f.explanation.value = '';
                 heading.textContent = 'Add Question';
@@ -344,7 +652,7 @@
                     f.correct.value = d.correct || 'A';
                     f.points.value = d.points || '10';
                     f.topic.value = d.topic || '';
-                    f.date.value = d.date || todayText();
+                    f.date.value = d.date || '';
                     f.hint.value = d.hint || '';
                     f.explanation.value = d.explanation || '';
                     heading.textContent = 'Edit Question';

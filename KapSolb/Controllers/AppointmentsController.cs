@@ -583,21 +583,46 @@ namespace KapSolb.Controllers
         }
 
         // GET /Appointments/Directory
-
-        public IActionResult Directory()
+        // BE-23: real doctors and clinic numbers instead of sample data
+        public async Task<IActionResult> Directory()
         {
             var vm = new DirectoryViewModel();
 
-            vm.Doctors.Add(
-                ("Dr. Maria Santos", "General Medicine", "Mon, Wed, Fri")
-            );
+            DateTime today = Today;
 
-            vm.Doctors.Add(
-                ("Dr. Jose Reyes", "Pediatrics", "Tue, Thu")
-            );
+            var doctors = await _db.Doctors
+                .AsNoTracking()
+                .Include(d => d.Department)
+                .Where(d => d.IsAvailable)
+                .Where(d =>
+                    d.OnLeaveUntil == null ||
+                    d.OnLeaveUntil < today)
+                .OrderBy(d => d.FullName)
+                .ToListAsync();
 
-            vm.Hotlines.Add(("Emergency", "911"));
+            foreach (var d in doctors)
+            {
+                string specialty = d.Department == null
+                    ? (d.Position ?? "")
+                    : d.Department.Name;
 
+                vm.Doctors.Add((d.FullName, specialty, d.DutyDays ?? ""));
+            }
+
+            var clinic = await _db.ClinicSettings
+                .AsNoTracking()
+                .FirstOrDefaultAsync();
+
+            if (!string.IsNullOrWhiteSpace(clinic?.EmergencyNumber))
+                vm.Hotlines.Add(("Emergency", clinic.EmergencyNumber));
+
+            if (!string.IsNullOrWhiteSpace(clinic?.ContactNumber))
+                vm.Hotlines.Add(("Health Center", clinic.ContactNumber));
+
+            if (vm.Hotlines.Count == 0)
+                vm.Hotlines.Add(("Emergency", "911"));
+
+            // TODO: no BHW table yet; keep the sample until one exists
             vm.BhwAssignments.Add(("Purok 1", "Ana Dela Cruz"));
 
             return PartialView("_Directory", vm);

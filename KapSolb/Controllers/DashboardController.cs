@@ -203,7 +203,8 @@ namespace KapSolb.Controllers
         // Available doctors who are on duty today.
         private async Task<List<DashboardDoctorViewModel>> DoctorsOnDutyAsync()
         {
-            DateTime today = DateTime.Today;
+            // BE-23: Philippine date, same clock as notifications
+            DateTime today = DateTime.UtcNow.AddHours(8).Date;
 
             string dayName = today.ToString(
                 "ddd",
@@ -221,13 +222,7 @@ namespace KapSolb.Controllers
 
             foreach (var d in doctors)
             {
-                var days = (d.DutyDays ?? "")
-                    .Split(',')
-                    .Select(x => x.Trim());
-
-                if (!days.Contains(
-                    dayName,
-                    StringComparer.OrdinalIgnoreCase))
+                if (!IsDutyDay(d.DutyDays, dayName))
                 {
                     continue;
                 }
@@ -248,6 +243,18 @@ namespace KapSolb.Controllers
             }
 
             return result;
+        }
+
+        // BE-23: accepts "Mon, Wed" and "Monday, Wednesday"
+        // (compares the first 3 letters of each day)
+        private static bool IsDutyDay(string? dutyDays, string dayName)
+        {
+            return (dutyDays ?? "")
+                .Split(new[] { ',', ';', '/' }, StringSplitOptions.RemoveEmptyEntries)
+                .Select(x => x.Trim())
+                .Where(x => x.Length >= 3)
+                .Any(x => x.Substring(0, 3)
+                    .Equals(dayName, StringComparison.OrdinalIgnoreCase));
         }
 
         private static string HoursText(TimeSpan? start, TimeSpan? end)
