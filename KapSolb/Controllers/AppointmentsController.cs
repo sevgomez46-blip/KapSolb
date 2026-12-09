@@ -83,6 +83,35 @@ namespace KapSolb.Controllers
             DateTime day = model.PreferredDate.Date;
             DateTime nextDay = day.AddDays(1);
 
+            // BE-14: for today, reject slots that have already passed
+            if (day == DateTime.Today && !string.IsNullOrEmpty(model.TimeSlot))
+            {
+                TimeSpan now = DateTime.Now.TimeOfDay;
+                bool morningOver = now >= new TimeSpan(11, 0, 0);    // Morning ends 11:00 AM
+                bool afternoonOver = now >= new TimeSpan(16, 0, 0);  // Afternoon ends 4:00 PM
+
+                bool slotPassed =
+                    (model.TimeSlot.StartsWith("Morning") && morningOver) ||
+                    (model.TimeSlot.StartsWith("Afternoon") && afternoonOver);
+
+                if (slotPassed)
+                {
+                    ModelState.AddModelError(
+                        "Book.TimeSlot",
+                        "That time slot has already passed today. Please choose a later slot or another day."
+                    );
+                }
+            }
+
+            // Patient name is required (prevents a crash when it is left empty)
+            if (string.IsNullOrWhiteSpace(model.PatientName))
+            {
+                ModelState.AddModelError(
+                    "Book.PatientName",
+                    "Please enter the patient's name."
+                );
+            }
+
             bool alreadyBooked = await _db.Appointments.AnyAsync(a =>
                 a.UserId == userId &&
                 a.ServiceId == model.ServiceId &&
@@ -122,7 +151,7 @@ namespace KapSolb.Controllers
 
             // Save the actual patient details entered in the form.
             appt.PatientName = model.PatientName!.Trim();
-            appt.PatientBarangayHealthId = model.BarangayHealthId!.Trim();
+            appt.PatientBarangayHealthId = (model.BarangayHealthId ?? "").Trim();
 
             // Keep the booking resident's contact information.
             appt.ContactNo = user.ContactNo;
