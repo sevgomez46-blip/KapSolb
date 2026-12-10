@@ -164,16 +164,63 @@
             gap: 0 12px;
         }
 
-        .tq-modal textarea.st-input {
-            min-height: 70px;
-            resize: vertical;
-        }
-
         .tq-help {
             display: block;
             font-size: .8rem;
             opacity: .75;
             margin-top: 2px;
+        }
+
+        /* ===== Add / Edit pop-up: fits the screen, fields scroll, buttons always visible ===== */
+        .tq-modal .modal-dialog {
+            max-width: 620px;
+        }
+
+        .tq-modal .modal-content {
+            max-height: calc(100vh - 2rem);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+            .tq-modal .modal-content > h2 {
+                flex-shrink: 0;
+                margin-bottom: 8px;
+            }
+
+        .tq-modal form {
+            display: flex;
+            flex-direction: column;
+            flex: 1 1 auto;
+            min-height: 0;
+        }
+
+        .tq-form-body {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow-y: auto;
+            padding: 0 8px 6px 2px;
+        }
+
+            .tq-form-body label {
+                margin-top: 8px;
+                margin-bottom: 4px;
+            }
+
+            .tq-form-body .st-input {
+                margin-bottom: 2px;
+            }
+
+            .tq-form-body textarea.st-input {
+                min-height: 60px;
+                resize: vertical;
+            }
+
+        .tq-modal .st-modal-actions {
+            flex-shrink: 0;
+            margin-top: 10px;
+            padding-top: 12px;
+            border-top: 2px dashed rgba(59,31,18,.25);
         }
 
         /* Post a topic + upcoming posts */
@@ -521,72 +568,76 @@
 
 <!-- ===== Add / Edit Question pop-up ===== -->
 <div class="modal fade st-modal tq-modal" id="tqFormModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <h2 id="tqFormTitle">Add Question</h2>
 
             <form method="post" asp-action="Save">
                 <input type="hidden" name="QuestionId" id="tqId" value="0" />
 
-                <label for="tqQuestion">Question</label>
-                <textarea name="Question" id="tqQuestion" class="st-input" maxlength="300" required
-                          placeholder="e.g., Which mosquito spreads dengue?"></textarea>
+                <!-- Scrollable fields -->
+                <div class="tq-form-body">
+                    <label for="tqQuestion">Question</label>
+                    <textarea name="Question" id="tqQuestion" class="st-input" maxlength="300" rows="2" required
+                              placeholder="e.g., Which mosquito spreads dengue?"></textarea>
 
-                <div class="tq-grid2">
-                    <div>
-                        <label for="tqA">Choice A</label>
-                        <input type="text" name="ChoiceA" id="tqA" class="st-input" maxlength="150" required />
+                    <div class="tq-grid2">
+                        <div>
+                            <label for="tqA">Choice A</label>
+                            <input type="text" name="ChoiceA" id="tqA" class="st-input" maxlength="150" required />
+                        </div>
+                        <div>
+                            <label for="tqB">Choice B</label>
+                            <input type="text" name="ChoiceB" id="tqB" class="st-input" maxlength="150" required />
+                        </div>
+                        <div>
+                            <label for="tqC">Choice C</label>
+                            <input type="text" name="ChoiceC" id="tqC" class="st-input" maxlength="150" required />
+                        </div>
+                        <div>
+                            <label for="tqD">Choice D</label>
+                            <input type="text" name="ChoiceD" id="tqD" class="st-input" maxlength="150" required />
+                        </div>
                     </div>
-                    <div>
-                        <label for="tqB">Choice B</label>
-                        <input type="text" name="ChoiceB" id="tqB" class="st-input" maxlength="150" required />
+
+                    <div class="tq-grid2">
+                        <div>
+                            <label for="tqCorrect">Correct answer</label>
+                            <select name="CorrectChoice" id="tqCorrect" class="st-input" required>
+                                <option value="A">A</option>
+                                <option value="B">B</option>
+                                <option value="C">C</option>
+                                <option value="D">D</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="tqPoints">Points (1-100)</label>
+                            <input type="number" name="Points" id="tqPoints" class="st-input" min="1" max="100" value="10" required />
+                        </div>
                     </div>
-                    <div>
-                        <label for="tqC">Choice C</label>
-                        <input type="text" name="ChoiceC" id="tqC" class="st-input" maxlength="150" required />
+
+                    <div class="tq-grid2">
+                        <div>
+                            <label for="tqTopic">Topic</label>
+                            <input type="text" name="Topic" id="tqTopic" class="st-input" maxlength="50" list="tqTopics" required
+                                   placeholder="Pick or type a new topic" />
+                            <small class="tq-help">Type a new name to start a new topic.</small>
+                        </div>
+                        <div>
+                            <label for="tqDate">Play date (optional)</label>
+                            <input type="date" name="PlayDate" id="tqDate" class="st-input" />
+                            <small class="tq-help">Leave empty to add it to the question bank.</small>
+                        </div>
                     </div>
-                    <div>
-                        <label for="tqD">Choice D</label>
-                        <input type="text" name="ChoiceD" id="tqD" class="st-input" maxlength="150" required />
-                    </div>
+
+                    <label for="tqHint">Hint (optional)</label>
+                    <input type="text" name="Hint" id="tqHint" class="st-input" maxlength="200" />
+
+                    <label for="tqExplanation">Explanation (optional)</label>
+                    <textarea name="Explanation" id="tqExplanation" class="st-input" maxlength="400" rows="2"></textarea>
                 </div>
 
-                <div class="tq-grid2">
-                    <div>
-                        <label for="tqCorrect">Correct answer</label>
-                        <select name="CorrectChoice" id="tqCorrect" class="st-input" required>
-                            <option value="A">A</option>
-                            <option value="B">B</option>
-                            <option value="C">C</option>
-                            <option value="D">D</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label for="tqPoints">Points (1-100)</label>
-                        <input type="number" name="Points" id="tqPoints" class="st-input" min="1" max="100" value="10" required />
-                    </div>
-                </div>
-
-                <div class="tq-grid2">
-                    <div>
-                        <label for="tqTopic">Topic</label>
-                        <input type="text" name="Topic" id="tqTopic" class="st-input" maxlength="50" list="tqTopics" required
-                               placeholder="Pick or type a new topic" />
-                        <small class="tq-help">Type a new name to start a new topic.</small>
-                    </div>
-                    <div>
-                        <label for="tqDate">Play date (optional)</label>
-                        <input type="date" name="PlayDate" id="tqDate" class="st-input" />
-                        <small class="tq-help">Leave empty to add it to the question bank.</small>
-                    </div>
-                </div>
-
-                <label for="tqHint">Hint (optional)</label>
-                <input type="text" name="Hint" id="tqHint" class="st-input" maxlength="200" />
-
-                <label for="tqExplanation">Explanation (optional)</label>
-                <textarea name="Explanation" id="tqExplanation" class="st-input" maxlength="400"></textarea>
-
+                <!-- Always visible buttons -->
                 <div class="st-modal-actions">
                     <button type="submit" class="st-btn st-btn-green" id="tqSubmit">Save</button>
                     <button type="button" class="st-btn st-btn-red" data-bs-dismiss="modal">Cancel</button>
@@ -654,6 +705,7 @@
                 explanation: document.getElementById('tqExplanation')
             };
             const heading = document.getElementById('tqFormTitle');
+            const formBody = document.querySelector('#tqFormModal .tq-form-body');
 
             // + Add Question (goes to the question bank unless a date is picked)
             document.getElementById('tqAddBtn').addEventListener('click', function () {
@@ -667,6 +719,7 @@
                 f.hint.value = '';
                 f.explanation.value = '';
                 heading.textContent = 'Add Question';
+                formBody.scrollTop = 0;
                 formModal.show();
             });
 
@@ -684,6 +737,7 @@
                     f.hint.value = d.hint || '';
                     f.explanation.value = d.explanation || '';
                     heading.textContent = 'Edit Question';
+                    formBody.scrollTop = 0;
                     formModal.show();
                 });
             });
