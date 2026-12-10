@@ -245,10 +245,6 @@
             gap: 8px;
         }
 
-            .tq-up-right form {
-                margin: 0;
-            }
-
         .tq-locked {
             font-size: .75rem;
             font-weight: 700;
@@ -262,6 +258,18 @@
             font-size: .9rem;
             opacity: .75;
             margin: 0;
+        }
+
+        /* Remove-day pop-up details */
+        .tq-remove-day {
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin: 4px 0 2px;
+        }
+
+        .tq-remove-topic {
+            margin: 0 0 10px;
+            opacity: .85;
         }
 
         @@media (max-width: 900px) {
@@ -353,13 +361,13 @@
                         }
                         else
                         {
-                            <form method="post" asp-action="RemovePost">
-                                <input type="hidden" name="date" value="@u.Date.ToString("yyyy-MM-dd")" />
-                                <button type="submit" class="st-btn st-btn-red tq-btn-sm"
-                                        onclick="return confirm('Remove the questions posted for @u.Date.ToString("MMM d")?');">
-                                    Remove
-                                </button>
-                            </form>
+                            <button type="button" class="st-btn st-btn-red tq-btn-sm" data-tq-remove
+                                    data-date="@u.Date.ToString("yyyy-MM-dd")"
+                                    data-label="@u.Date.ToString("dddd, MMM d, yyyy")"
+                                    data-topic="@u.Topic"
+                                    data-count="@u.Count">
+                                Remove
+                            </button>
                         }
                     </div>
                 </div>
@@ -588,7 +596,7 @@
     </div>
 </div>
 
-<!-- ===== Delete pop-up ===== -->
+<!-- ===== Delete Question pop-up ===== -->
 <div class="modal fade st-modal" id="tqDeleteModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
@@ -605,11 +613,31 @@
     </div>
 </div>
 
+<!-- ===== Remove posted day pop-up ===== -->
+<div class="modal fade st-modal" id="tqRemoveModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <h2>Remove This Day?</h2>
+            <p class="tq-remove-day" id="tqRemoveLabel"></p>
+            <p class="tq-remove-topic" id="tqRemoveTopic"></p>
+            <p>Residents won't see these questions on that day. The questions stay in the question bank, so you can post again anytime.</p>
+            <form method="post" asp-action="RemovePost">
+                <input type="hidden" name="date" id="tqRemoveDate" />
+                <div class="st-modal-actions">
+                    <button type="submit" class="st-btn st-btn-red">Remove</button>
+                    <button type="button" class="st-btn st-btn-green" data-bs-dismiss="modal">Keep it</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 @section Scripts {
     <script>
         (function () {
             const formModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('tqFormModal'));
             const deleteModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('tqDeleteModal'));
+            const removeModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('tqRemoveModal'));
 
             const f = {
                 id: document.getElementById('tqId'),
@@ -660,11 +688,23 @@
                 });
             });
 
-            // Delete
+            // Delete question
             document.querySelectorAll('[data-tq-delete]').forEach(function (btn) {
                 btn.addEventListener('click', function () {
                     document.getElementById('tqDeleteId').value = btn.dataset.id;
                     deleteModal.show();
+                });
+            });
+
+            // Remove posted day
+            document.querySelectorAll('[data-tq-remove]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    const d = btn.dataset;
+                    document.getElementById('tqRemoveDate').value = d.date;
+                    document.getElementById('tqRemoveLabel').textContent = d.label;
+                    document.getElementById('tqRemoveTopic').textContent =
+                        d.topic + ' • ' + d.count + ' question' + (d.count === '1' ? '' : 's');
+                    removeModal.show();
                 });
             });
         })();
