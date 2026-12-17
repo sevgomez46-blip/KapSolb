@@ -231,7 +231,8 @@
     }
 
     .tv-main-mascot {
-        width: 70%;
+        width: 100%;
+        max-width: 280px;
     }
 
     .tv-stats {
@@ -532,5 +533,593 @@
 
     .tv-end-info h2 {
         font-size: 3.5rem;
+    }
+}
+
+
+/* ===== FINAL COMPACT TRIVIA ===== */
+
+.tv-page {
+    width: 100%;
+    padding: 16px 20px 24px;
+}
+
+.tv-head {
+    margin-bottom: 18px;
+}
+
+.tv-title {
+    font-size: 2.2rem;
+}
+
+.tv-subtitle {
+    font-size: 1.1rem;
+    margin-top: 6px;
+}
+
+.tv-main-card {
+    max-width: 1050px;
+    gap: 24px;
+    padding: 20px 24px;
+    background: #FFF8E7;
+}
+
+.tv-main-mascot {
+    width: 32%;
+    max-width: 240px;
+}
+
+.tv-main-info {
+    min-width: 0;
+    gap: 12px;
+}
+
+.tv-topic {
+    max-width: 440px;
+    padding: 48px 16px 16px;
+    background: #F4A7B9;
+}
+
+.tv-topic-label {
+    font-size: 1rem;
+    background: #FFF8E7;
+}
+
+.tv-topic-cards {
+    width: 48px;
+    top: -12px;
+    right: -10px;
+}
+
+.tv-topic-name {
+    font-size: 1.6rem;
+}
+
+.tv-meta {
+    font-size: 1rem;
+}
+
+.tv-btn,
+.tv-btn--big {
+    padding: 9px 28px;
+    font-size: 1rem;
+    font-weight: 700;
+    border-width: 2px;
+    box-shadow: 0 3px 0 #3A1F12;
+}
+
+.tv-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 1050px;
+    gap: 16px;
+    margin: 18px auto 0;
+}
+
+.tv-stat {
+    width: 100%;
+    padding: 14px;
+}
+
+.tv-stat-img {
+    width: 76px;
+    margin: 0 auto 6px;
+}
+
+.tv-stat h2 {
+    font-size: 1.2rem;
+}
+
+.tv-stat-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.tv-main-card,
+.tv-stat,
+.tv-qcard,
+.tv-topic,
+.tv-modal .modal-content,
+.tv-end-modal .modal-content {
+    border: 2px solid #3A1F12;
+    border-radius: 16px;
+    box-shadow: 0 3px 0 #3A1F12;
+}
+
+.tv-bar {
+    max-width: 1100px;
+    margin-bottom: 16px;
+}
+
+.tv-progress,
+.tv-score {
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.tv-exit {
+    padding: 7px 18px;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.tv-play-grid {
+    max-width: 1100px;
+    grid-template-columns: minmax(160px, 1fr) 2fr;
+    gap: 24px;
+}
+
+.tv-play-mascot {
+    max-width: 250px;
+    margin-top: 24px;
+}
+
+.tv-play-right {
+    gap: 12px;
+    min-width: 0;
+}
+
+.tv-qcard {
+    min-height: 140px;
+    padding: 18px;
+    background: #FFF8E7;
+}
+
+    .tv-qcard.is-answer {
+        background: #F2B632;
+    }
+
+.tv-qcard-title {
+    font-size: 1.3rem;
+    margin-bottom: 10px;
+}
+
+.tv-qcard-text {
+    font-size: 1.1rem;
+    line-height: 1.5;
+}
+
+.tv-choices {
+    gap: 10px;
+}
+
+.tv-choice {
+    padding: 8px 14px;
+    font-size: 1rem;
+    font-weight: 600;
+    border-radius: 12px;
+    box-shadow: 0 2px 0 #3A1F12;
+}
+
+    .tv-choice.is-selected {
+        background: #F4A7B9;
+        font-weight: 700;
+    }
+
+    .tv-choice.is-correct {
+        background: #3A1F12;
+        color: #FFF8E7;
+    }
+
+    .tv-choice.is-wrong {
+        background: #F3B1B1;
+    }
+
+.tv-modal h2,
+.tv-end-info h2 {
+    font-size: 2rem;
+}
+
+.tv-modal ul,
+.tv-end-info p {
+    font-size: 1.1rem;
+}
+
+.tv-end-actions {
+    margin-top: 16px;
+    gap: 12px;
+}
+
+@media (max-width: 900px) {
+    .tv-play-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .tv-main-mascot,
+    .tv-play-mascot {
+        width: 45%;
+        max-width: 180px;
+        margin-top: 0;
+    }
+
+    .tv-main-info {
+        width: 100%;
+    }
+}
+
+@media (max-width: 576px) {
+    .tv-page {
+        padding: 12px 6px 24px;
+    }
+
+    .tv-title {
+        font-size: 1.8rem;
+    }
+
+    .tv-main-card {
+        padding: 16px;
+    }
+
+    .tv-stat h2 {
+        font-size: 1rem;
+    }
+
+    .tv-stat-img {
+        width: 60px;
+    }
+
+    .tv-actions {
+        justify-content: center;
+        gap: 10px;
+    }
+}
+
+/* ===== FINAL TRIVIA PLAY LAYOUT ===== */
+
+.tv-page.tv-play {
+    width: 100%;
+    max-width: none;
+    padding: 8px 0 24px;
+}
+
+.tv-play .tv-head {
+    text-align: left;
+    margin-bottom: 18px;
+}
+
+.tv-play .tv-title {
+    font-size: 2.4rem;
+    font-weight: 700;
+}
+
+/* Game information bar */
+
+.tv-play .tv-bar {
+    width: 100%;
+    max-width: none;
+    margin: 0 0 22px;
+    padding: 12px 18px;
+    background: #FFF8E7;
+    border: 2px solid #3A1F12;
+    border-radius: 14px;
+    box-shadow: 0 3px 0 #3A1F12;
+}
+
+.tv-play .tv-progress,
+.tv-play .tv-score {
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+.tv-play .tv-exit {
+    background: #F4A7B9;
+    padding: 10px 22px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    box-shadow: 0 3px 0 #3A1F12;
+    cursor: pointer;
+}
+
+.tv-play .tv-score-line {
+    min-width: 100px;
+}
+
+/* Wider game layout */
+
+.tv-play .tv-play-grid {
+    width: 100%;
+    max-width: none;
+    grid-template-columns: minmax(280px, 1fr) minmax(0, 2fr);
+    gap: 24px;
+    align-items: center;
+}
+
+.tv-play .tv-play-mascot {
+    width: 100%;
+    max-width: 360px;
+    margin: 0;
+    align-self: center;
+}
+
+.tv-play .tv-play-right {
+    width: 100%;
+    min-width: 0;
+    gap: 16px;
+}
+
+/* Question card */
+
+.tv-play .tv-qcard {
+    min-height: 150px;
+    padding: 22px 24px;
+    background: #FFF8E7;
+    border: 2px solid #3A1F12;
+    border-radius: 16px;
+    box-shadow: 0 3px 0 #3A1F12;
+}
+
+    .tv-play .tv-qcard.is-answer {
+        background: #F2B632;
+    }
+
+.tv-play .tv-qcard-title {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.tv-play .tv-qcard-text {
+    font-size: 1.25rem;
+    line-height: 1.5;
+}
+
+/* Answer choices */
+
+.tv-play .tv-choices {
+    gap: 12px;
+}
+
+.tv-play .tv-choice {
+    min-height: 56px;
+    padding: 12px 18px;
+    background: #FFF8E7;
+    border: 2px solid #3A1F12;
+    border-radius: 12px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    box-shadow: 0 3px 0 #3A1F12;
+}
+
+.tv-play .tv-choice-letter {
+    width: 34px;
+    height: 34px;
+    font-weight: 700;
+}
+
+.tv-play .tv-choice:hover:not(:disabled) {
+    background: #F7B9C4;
+}
+
+.tv-play .tv-choice.is-selected {
+    background: #F4A7B9;
+    font-weight: 700;
+}
+
+.tv-play .tv-choice.is-correct {
+    background: #3A1F12;
+    color: #FFF8E7;
+}
+
+.tv-play .tv-choice.is-wrong {
+    background: #F3B1B1;
+}
+
+/* Action buttons */
+
+.tv-play .tv-actions {
+    gap: 12px;
+    margin-top: 6px;
+}
+
+.tv-play .tv-btn {
+    min-width: 130px;
+    min-height: 46px;
+    padding: 10px 24px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    border-radius: 12px;
+    box-shadow: 0 3px 0 #3A1F12;
+}
+
+.tv-play .tv-btn--pink {
+    background: #F4A7B9;
+}
+
+.tv-play .tv-btn--yellow {
+    background: #F2B632;
+}
+
+.tv-play .tv-btn--red {
+    background: #C8202A;
+    color: #FFFFFF;
+}
+
+.tv-play .tv-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.tv-play .tv-btn:not(:disabled):hover {
+    filter: brightness(0.94);
+}
+
+.tv-play .tv-btn:not(:disabled):active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #3A1F12;
+}
+
+/* Responsive layout */
+
+@media (max-width: 900px) {
+    .tv-play .tv-play-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+    }
+
+    .tv-play .tv-play-mascot {
+        width: 45%;
+        max-width: 200px;
+    }
+
+    .tv-play .tv-title {
+        font-size: 1.9rem;
+    }
+
+    .tv-play .tv-qcard-text {
+        font-size: 1.1rem;
+    }
+
+    .tv-play .tv-btn {
+        min-width: 100px;
+        padding: 10px 16px;
+        font-size: 1rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .tv-play .tv-bar {
+        justify-content: center;
+        padding: 12px;
+        gap: 12px;
+    }
+
+    .tv-play .tv-qcard {
+        padding: 16px;
+        min-height: 120px;
+    }
+
+    .tv-play .tv-choice {
+        font-size: 1rem;
+        padding: 10px 12px;
+    }
+
+    .tv-play .tv-actions {
+        justify-content: center;
+    }
+
+    .tv-play .tv-btn {
+        min-width: 80px;
+    }
+}
+
+/* Larger trivia mascot on desktop */
+@media (min-width: 901px) {
+    .tv-main-mascot {
+        width: 100% !important;
+        max-width: 340px !important;
+        height: auto !important;
+        align-self: center;
+    }
+}
+
+/* ===== BALANCED TRIVIA HOMEPAGE ===== */
+
+.tv-page:has(.tv-main-card) {
+    width: 100% !important;
+    max-width: 1250px !important;
+    margin: 0 auto !important;
+    padding: 8px 16px 24px !important;
+    box-sizing: border-box;
+}
+
+.tv-main-card {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    width: 100% !important;
+    max-width: 1250px !important;
+    min-height: 0 !important;
+    gap: 36px !important;
+    padding: 20px 28px !important;
+    margin: 0 auto !important;
+    box-sizing: border-box;
+}
+
+.tv-main-mascot {
+    width: 36% !important;
+    max-width: 340px !important;
+    height: auto !important;
+    object-fit: contain !important;
+    flex-shrink: 0;
+}
+
+.tv-main-card > :last-child:not(.tv-main-mascot) {
+    flex: 1;
+    min-width: 0;
+    max-width: 600px !important;
+}
+
+.tv-main-card h2 {
+    margin-bottom: 8px !important;
+}
+
+.tv-main-card p {
+    margin-bottom: 6px !important;
+    line-height: 1.4 !important;
+}
+
+.tv-stats {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100% !important;
+    max-width: 1250px !important;
+    gap: 18px !important;
+    margin: 18px auto 0 !important;
+}
+
+    .tv-stats > * {
+        width: 100% !important;
+        max-width: none !important;
+        min-height: 0 !important;
+        padding: 14px !important;
+        box-sizing: border-box;
+    }
+
+    .tv-stats img {
+        width: 64px !important;
+        height: 64px !important;
+        object-fit: contain !important;
+    }
+
+@media (max-width: 900px) {
+    .tv-main-card {
+        flex-direction: column;
+        gap: 16px !important;
+        padding: 18px !important;
+    }
+
+    .tv-main-mascot {
+        width: 75% !important;
+        max-width: 280px !important;
+    }
+
+    .tv-main-card > :last-child {
+        width: 100%;
+    }
+}
+
+@media (max-width: 576px) {
+    .tv-stats {
+        grid-template-columns: 1fr;
     }
 }

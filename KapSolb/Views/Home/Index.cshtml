@@ -270,8 +270,9 @@
             {
                 <div class="lp-updates-grid">
 
-                    @foreach (var announcement in Model)
+                    @for (int i = 0; i < Model.Count; i++)
                     {
+                        var announcement = Model[i];
                         var type = announcement.Type?.Trim() ?? "";
 
                         bool isVaccination = type.Contains(
@@ -300,17 +301,11 @@
                                     ? "lp-pink"
                                     : "lp-gray";
 
-                        var badgeCss = isAdvisory
-                            ? "lp-update-gray"
-                            : isVaccination
-                                ? "lp-update-red"
-                                : isCheckup
-                                    ? "lp-update-yellow"
-                                    : "lp-update-brown";
+                        var dialogTitleId = $"lp-announcement-title-{i}";
 
                         <article class="lp-update-card @cardCss">
 
-                            <div class="lp-update-type @badgeCss">
+                            <div class="lp-update-type">
                                 @displayType
                             </div>
 
@@ -320,26 +315,77 @@
                                 @announcement.Message
                             </p>
 
-                            @if (!isAdvisory)
-                            {
-                                @if (!string.IsNullOrWhiteSpace(
-                                    announcement.Schedule))
-                                {
-                                    <p class="lp-update-detail">
-                                        <strong>WHEN:</strong>
-                                        @announcement.Schedule
-                                    </p>
-                                }
+                            <button type="button"
+                                    class="lp-read-more"
+                                    aria-haspopup="dialog"
+                                    aria-label="Read more about @announcement.Title"
+                                    onclick="this.nextElementSibling.showModal()">
+                                Read More
+                                <span aria-hidden="true">→</span>
+                            </button>
 
-                                @if (!string.IsNullOrWhiteSpace(
-                                    announcement.Location))
-                                {
-                                    <p class="lp-update-detail">
-                                        <strong>WHERE:</strong>
-                                        @announcement.Location
+                            <dialog class="lp-update-modal"
+                                    aria-labelledby="@dialogTitleId">
+
+                                <div class="lp-update-modal-header">
+
+                                    <span class="lp-update-modal-type">
+                                        @displayType
+                                    </span>
+
+                                    <form method="dialog">
+                                        <button type="submit"
+                                                class="lp-update-close"
+                                                aria-label="Close announcement">
+                                            ×
+                                        </button>
+                                    </form>
+
+                                </div>
+
+                                <div class="lp-update-modal-body">
+
+                                    <h3 id="@dialogTitleId">
+                                        @announcement.Title
+                                    </h3>
+
+                                    <p class="lp-update-full-message">
+                                        @announcement.Message
                                     </p>
-                                }
-                            }
+
+                                    @if (!isAdvisory)
+                                    {
+                                        @if (!string.IsNullOrWhiteSpace(
+                                            announcement.Schedule))
+                                        {
+                                            <p class="lp-update-modal-detail">
+                                                <strong>When:</strong>
+                                                @announcement.Schedule
+                                            </p>
+                                        }
+
+                                        @if (!string.IsNullOrWhiteSpace(
+                                            announcement.Location))
+                                        {
+                                            <p class="lp-update-modal-detail">
+                                                <strong>Where:</strong>
+                                                @announcement.Location
+                                            </p>
+                                        }
+                                    }
+
+                                </div>
+
+                                <div class="lp-update-modal-footer">
+                                    <form method="dialog">
+                                        <button type="submit"
+                                                class="lp-update-done">
+                                            Close
+                                        </button>
+                                    </form>
+                                </div>
+
+                            </dialog>
 
                         </article>
                     }

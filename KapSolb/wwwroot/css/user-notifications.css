@@ -385,3 +385,186 @@
         padding: 16px;
     }
 }
+
+
+/* ===== FINAL COMPACT NOTIFICATIONS ===== */
+
+.nt-page {
+    width: 100%;
+    max-width: none;
+    padding: 16px 20px 24px;
+}
+
+.nt-head {
+    justify-content: space-between;
+    flex-direction: row;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.nt-title {
+    font-size: 2.2rem;
+}
+
+.nt-head form {
+    position: static;
+    transform: none;
+    margin: 0;
+}
+
+.nt-markall {
+    padding: 8px 18px;
+    background: #FFF8E7;
+    font-size: .95rem;
+    font-weight: 700;
+    box-shadow: 0 3px 0 #3A1F12;
+}
+
+.nt-tabs {
+    justify-content: flex-start;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.nt-tab {
+    padding: 8px 18px;
+    font-size: 1rem;
+    font-weight: 700;
+    border-width: 2px;
+    box-shadow: 0 2px 0 #3A1F12;
+}
+
+    .nt-tab.is-active {
+        outline: none;
+        transform: none;
+        background: #3A1F12;
+        color: #FFF8E7;
+    }
+
+.nt-tab--yellow {
+    background: #F2B632;
+}
+
+.nt-tab--pink {
+    background: #F4A7B9;
+}
+
+.nt-tab--coral {
+    background: #F7B9C4;
+}
+
+.nt-tab--orange {
+    background: #F7B58E;
+}
+
+.nt-list {
+    gap: 14px;
+}
+
+.nt-card {
+    padding: 16px 20px;
+    gap: 14px;
+    border-width: 2px;
+    box-shadow: 0 3px 0 #3A1F12;
+    border-radius: 16px;
+}
+
+.nt-card--pink {
+    background: #F4A7B9;
+}
+
+.nt-card--coral {
+    background: #F7B9C4;
+}
+
+.nt-card--orange {
+    background: #F7B58E;
+}
+
+.nt-card.is-read {
+    background: #FFF8E7;
+}
+
+.nt-icon {
+    width: 58px;
+    height: 58px;
+}
+
+.nt-card-title {
+    font-size: 1.2rem;
+}
+
+.nt-time {
+    font-size: .85rem;
+    color: #6B5341;
+}
+
+.nt-msg {
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+.nt-empty {
+    padding: 24px;
+    background: #FFF8E7;
+    border: 2px solid #3A1F12;
+    border-radius: 16px;
+    font-size: 1rem;
+}
+
+.nt-detail-modal .modal-content {
+    background: #FFF8E7;
+    border-width: 2px;
+    border-radius: 16px;
+    box-shadow: 0 3px 0 #3A1F12;
+}
+
+.nt-detail-modal .modal-header {
+    background: #F4A7B9;
+    padding: 14px 18px;
+    border-bottom-width: 2px;
+}
+
+.nt-detail-modal .modal-title {
+    font-size: 1.3rem;
+}
+
+.nt-detail-modal .modal-body {
+    padding: 18px;
+    font-size: 1rem;
+}
+
+.nt-modal-close {
+    width: 34px;
+    height: 34px;
+    font-size: 1.5rem;
+}
+
+@media (max-width: 576px) {
+    .nt-page {
+        padding: 12px 6px;
+    }
+
+    .nt-head {
+        flex-wrap: wrap;
+    }
+
+    .nt-title {
+        font-size: 1.8rem;
+    }
+
+    .nt-card {
+        padding: 12px;
+        gap: 10px;
+    }
+
+    .nt-icon {
+        width: 42px;
+        height: 42px;
+    }
+
+    .nt-tab {
+        padding: 7px 12px;
+        font-size: .9rem;
+    }
+}

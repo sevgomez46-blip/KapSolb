@@ -365,3 +365,168 @@
 .st-password-field input::-ms-reveal {
     display: none;
 }
+
+/* ===== FINAL COMPACT SETTINGS ===== */
+
+.st-page {
+    width: 100%;
+    max-width: none;
+    padding: 16px 20px 24px;
+}
+
+.st-title {
+    font-size: 2.2rem;
+    text-align: left;
+    margin-bottom: 18px;
+}
+
+.st-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.st-card {
+    min-width: 0;
+    padding: 20px;
+    border: 2px solid #3A1F12;
+    border-radius: 16px;
+    box-shadow: 0 3px 0 #3A1F12;
+}
+
+.st-card--pink,
+.st-card--cream {
+    background: #FFF8E7;
+}
+
+.st-card-title,
+.st-card-title--sm {
+    font-size: 1.4rem;
+    text-align: left;
+    margin-bottom: 16px;
+}
+
+.st-email {
+    font-size: 1rem;
+    text-align: left;
+}
+
+.st-id {
+    margin: 8px 0 18px;
+    font-size: .95rem;
+    background: #F2B632;
+    box-shadow: 0 2px 0 #3A1F12;
+}
+
+.st-sub {
+    font-size: 1.2rem;
+    text-align: left;
+    margin-bottom: 12px;
+}
+
+.st-pw-form {
+    gap: 12px;
+}
+
+.st-input {
+    background: #FFFFFF;
+    padding: 10px 14px;
+    font-size: 1rem;
+    border-radius: 12px;
+}
+
+.st-hint {
+    margin: 0;
+    font-size: .85rem;
+}
+
+.st-btn,
+.st-btn--big {
+    padding: 9px 20px;
+    font-size: 1rem;
+    font-weight: 700;
+    border-radius: 12px;
+    box-shadow: 0 3px 0 #3A1F12;
+}
+
+.st-btn--big {
+    width: 100%;
+}
+
+.st-btn--sm {
+    font-size: .9rem;
+    padding: 7px 14px;
+}
+
+.st-toggle-row {
+    padding: 10px 0;
+    margin: 0;
+    font-size: 1rem;
+    border-bottom: 1px dashed #3A1F1240;
+}
+
+    .st-toggle-row:last-child {
+        border-bottom: none;
+    }
+
+.st-toggle:checked {
+    background: #CFE8C4;
+}
+
+.st-bottom {
+    align-items: center;
+    gap: 16px;
+    margin-top: 18px;
+}
+
+.st-mascot {
+    width: 30%;
+    max-width: 160px;
+}
+
+.st-buttons {
+    min-width: 0;
+    padding-top: 0;
+    gap: 12px;
+}
+
+.st-delete-box {
+    border-width: 2px;
+    box-shadow: 0 3px 0 #3A1F12;
+}
+
+.st-delete-actions {
+    flex-wrap: wrap;
+}
+
+.st-alert {
+    margin: 0 0 16px;
+    font-size: 1rem;
+}
+
+@media (max-width: 1000px) {
+    .st-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 576px) {
+    .st-page {
+        padding: 12px 6px 24px;
+    }
+
+    .st-title {
+        font-size: 1.8rem;
+    }
+
+    .st-card {
+        padding: 14px;
+    }
+
+    .st-mascot {
+        display: none;
+    }
+
+    .st-buttons {
+        width: 100%;
+    }
+}

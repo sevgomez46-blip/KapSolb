@@ -1172,3 +1172,175 @@ body.ks-shell-body {
         display: none; /* no room for stickers on small screens */
     }
 }
+
+/* ===== FINAL COMPACT HEALTH TRACKER ===== */
+
+:root {
+    --ks-cream: #FFF8E7;
+    --ks-cream-inner: #FDF0CE;
+    --ks-yellow: #F2B632;
+    --ks-pink-sidebar: #FDF0CE;
+    --ks-pink-blob: #F4A7B9;
+    --ks-pink-card: #F7B9C4;
+    --ks-coral: #F4A7B9;
+    --ks-red: #D8393B;
+    --ks-gray: #E5E5E5;
+    --ks-dark: #3A1F12;
+    --ks-shadow-soft: 0 3px 0 #3A1F12;
+}
+
+body.ks-shell-body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background-color: #FDF0CE;
+    background-image: none;
+}
+
+.ks-main-area {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    padding: 16px 24px;
+}
+
+.ht-workspace {
+    gap: 14px;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.ht-card {
+    border: 2px solid var(--ks-dark);
+    border-radius: 16px;
+    padding: 16px 20px;
+}
+
+.ht-card-heading {
+    font-size: 1.5rem;
+    margin-bottom: 12px;
+}
+
+.ht-bmi-inputs {
+    padding-left: 0;
+    gap: 10px;
+}
+
+.ht-inline-row,
+.ht-cal-row {
+    gap: 12px 24px;
+}
+
+.ht-btn {
+    padding: 8px 22px;
+    font-size: 1rem;
+    font-weight: 700;
+    min-width: 120px;
+    border: 2px solid var(--ks-dark);
+    box-shadow: 0 3px 0 var(--ks-dark);
+}
+
+.ht-mid-grid,
+.ht-stats-layout,
+.ht-cal-result-grid {
+    gap: 16px;
+}
+
+.ht-scale-img,
+.ht-summary-box .ht-scale-img {
+    width: 48px;
+    height: 48px;
+}
+
+.ht-sil-img {
+    width: 48px;
+    height: 76px;
+}
+
+.ht-ref-range,
+.ht-ref-label {
+    font-size: .8rem;
+}
+
+.ht-chart-area {
+    height: 200px;
+}
+
+.ht-summary-box {
+    padding: 14px 100px 14px 16px;
+}
+
+.ht-summary-mascot-wrap {
+    width: 125px;
+    right: -35px;
+}
+
+.ht-cal-top {
+    gap: 12px;
+}
+
+.ht-cal-result-title {
+    font-size: 1.5rem;
+    margin-bottom: 14px;
+}
+
+.ht-cal-big-num {
+    font-size: 2.5rem;
+}
+
+.ht-pink-select {
+    padding-top: 8px;
+    padding-bottom: 8px;
+    background-color: #FFF8E7;
+    font-size: 1rem;
+}
+
+    .ht-pink-select:disabled {
+        opacity: .55;
+        cursor: not-allowed;
+    }
+
+.ht-doodle--tr,
+.ht-doodle--tl,
+.ht-doodle--edge-tl,
+.ht-doodle--bl,
+.ht-cal-pill {
+    display: none;
+}
+
+@media (max-width: 960px) {
+    .ks-main-area {
+        padding: 12px;
+    }
+
+    .ht-card {
+        padding: 14px;
+    }
+
+    .ht-bmi-inputs,
+    .ht-underline-field {
+        min-width: 0;
+    }
+
+    .ht-line-input-box--measure {
+        width: min(225px, 50vw);
+    }
+
+    .ht-summary-box {
+        padding: 16px;
+    }
+
+    .ht-summary-mascot-wrap {
+        display: none;
+    }
+}
+
+@media (max-width: 576px) {
+    .ht-ref-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ht-bmi-actions,
+    .ht-cal-actions {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+}
+

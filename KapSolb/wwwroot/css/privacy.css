@@ -275,3 +275,89 @@
         font-size: 14px;
     }
 }
+
+/* ===== FINAL LEGAL PAGE THEME ===== */
+
+:root {
+    --pp-gray: #FDF0CE;
+    --pp-pink: #F4A7B9;
+    --pp-black: #3A1F12;
+}
+
+.pp-body,
+.pp-body.pp-terms {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #FDF0CE;
+    color: #3A1F12;
+}
+
+.pp-header {
+    max-width: 1200px;
+    padding: 20px 24px;
+}
+
+.pp-logo {
+    max-width: 200px;
+}
+
+.pp-title,
+.pp-terms .pp-title {
+    font-size: 2.2rem;
+    font-weight: 700;
+}
+
+.pp-main {
+    max-width: 1200px;
+    padding: 24px 32px 70px;
+    background: #FFF8E7;
+    border: 2px solid #3A1F12;
+    border-radius: 16px;
+    font-size: 1rem;
+    line-height: 1.7;
+    margin-bottom: 24px;
+}
+
+    .pp-main .pp-effective {
+        margin-bottom: 18px;
+    }
+
+.pp-section {
+    margin-top: 20px;
+}
+
+    .pp-section h2 {
+        font-size: 1.2rem;
+        margin-bottom: 8px;
+    }
+
+.pp-back {
+    background: #F4A7B9;
+    padding: 8px 22px;
+    font-weight: 700;
+    box-shadow: 0 3px 0 #3A1F12;
+}
+
+.legal-back-to-top {
+    background: #F2B632;
+    color: #3A1F12;
+    border: 2px solid #3A1F12;
+    border-radius: 12px;
+    font-weight: 700;
+    box-shadow: 0 3px 0 #3A1F12;
+}
+
+@media (max-width: 600px) {
+    .pp-header {
+        padding: 16px;
+    }
+
+    .pp-title,
+    .pp-terms .pp-title {
+        font-size: 1.8rem;
+    }
+
+    .pp-main {
+        width: calc(100% - 24px);
+        padding: 20px 16px 60px;
+    }
+}

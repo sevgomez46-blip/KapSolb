@@ -212,3 +212,142 @@
         align-self: center;
     }
 }
+
+
+/* ===== FINAL COMPACT RESIDENT PROFILE ===== */
+
+.pf-page {
+    width: 100%;
+    max-width: none;
+    padding: 16px 20px 24px;
+}
+
+.pf-title {
+    font-size: 2.2rem;
+    text-align: left;
+    margin-bottom: 18px;
+}
+
+.pf-card {
+    min-width: 0;
+    padding: 20px;
+    border: 2px solid #3A1F12;
+    border-radius: 16px;
+    box-shadow: 0 3px 0 #3A1F12;
+}
+
+.pf-card--main {
+    background: #FFF8E7;
+    padding: 20px 24px;
+    margin-bottom: 18px;
+    gap: 24px;
+}
+
+.pf-avatar {
+    width: 120px;
+    height: 120px;
+    border-width: 2px;
+}
+
+.pf-main-info {
+    min-width: 0;
+    gap: 8px;
+}
+
+.pf-name {
+    font-size: 1.9rem;
+    overflow-wrap: anywhere;
+}
+
+.pf-id {
+    font-size: 1rem;
+    padding: 5px 14px;
+    background: #F2B632;
+    box-shadow: 0 2px 0 #3A1F12;
+}
+
+.pf-address {
+    font-size: 1rem;
+}
+
+.pf-btn {
+    padding: 8px 20px;
+    font-size: 1rem;
+    font-weight: 700;
+    box-shadow: 0 3px 0 #3A1F12;
+}
+
+.pf-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.pf-card--cream {
+    background: #FFF8E7;
+}
+
+.pf-card--coral {
+    background: #F7B9C4;
+}
+
+.pf-card-title {
+    font-size: 1.3rem;
+    text-align: left;
+    margin-bottom: 16px;
+}
+
+.pf-list {
+    font-size: 1rem;
+}
+
+    .pf-list div {
+        padding: 7px 0;
+        margin: 0;
+        border-bottom: 1px dashed #3A1F1240;
+    }
+
+    .pf-list dd {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+.pf-sub {
+    font-size: 1.1rem;
+}
+
+.pf-card--coral p {
+    font-size: 1rem;
+}
+
+.pf-alert {
+    margin: 0 0 16px;
+    font-size: 1rem;
+}
+
+@media (max-width: 900px) {
+    .pf-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .pf-title {
+        text-align: center;
+    }
+}
+
+@media (max-width: 576px) {
+    .pf-page {
+        padding: 12px 6px 24px;
+    }
+
+    .pf-card {
+        padding: 14px;
+    }
+
+    .pf-name {
+        font-size: 1.5rem;
+    }
+
+    .pf-title {
+        font-size: 1.8rem;
+    }
+}

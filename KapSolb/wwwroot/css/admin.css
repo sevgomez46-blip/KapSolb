@@ -160,3 +160,217 @@
     outline: 3px solid #3B1F12;
     border-radius: 50%;
 }
+
+/* ===== FINAL UNIFIED ADMIN TYPOGRAPHY ===== */
+
+:root {
+    --font-main: "Segoe UI", Arial, sans-serif;
+}
+
+body.admin-body {
+    font-family: var(--font-main);
+    font-size: 16px;
+}
+
+.admin-body h1,
+.admin-body h2,
+.admin-body h3 {
+    font-family: var(--font-main);
+    font-weight: 700;
+}
+
+.admin-body button,
+.admin-body input,
+.admin-body select,
+.admin-body textarea {
+    font-family: var(--font-main);
+}
+
+.admin-body button,
+.admin-body .btn,
+.admin-body .k-btn,
+.admin-body .k-btn-sm,
+.admin-body .btn-logout {
+    font-weight: 700;
+}
+
+.admin-nav-link {
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.admin-main {
+    min-width: 0;
+    padding: 20px 24px;
+}
+
+.k-page-header {
+    margin-bottom: 16px;
+}
+
+    .k-page-header h1 {
+        font-size: 2.2rem;
+    }
+
+.k-card {
+    padding: 16px;
+}
+
+.k-card-title {
+    font-size: 1.25rem;
+}
+
+.stat-card {
+    min-height: 110px;
+    padding: 14px 16px;
+}
+
+/* ===== FINAL ADMIN UI POLISH ===== */
+
+.admin-body {
+    --font-main: 'Segoe UI', Arial, sans-serif;
+    font-family: var(--font-main);
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+/* Main layout */
+.admin-main {
+    padding: 24px;
+    min-width: 0;
+    border-radius: 24px;
+}
+
+/* Navigation */
+.admin-nav {
+    gap: 4px;
+}
+
+.admin-nav-link {
+    font-size: 1.05rem;
+    font-weight: 600;
+    padding: 12px 16px;
+}
+
+    .admin-nav-link img,
+    .admin-nav-link svg {
+        width: 20px;
+        height: 20px;
+        flex-shrink: 0;
+    }
+
+/* Headings */
+.admin-body .k-page-header h1 {
+    font-size: 2.2rem;
+    font-weight: 700;
+}
+
+.admin-body .k-card-title {
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+/* Cards */
+.admin-body .k-card {
+    padding: 18px 20px;
+    border-radius: 16px;
+}
+
+.admin-body .stat-card {
+    padding: 16px 20px;
+}
+
+    .admin-body .stat-card .stat-label {
+        font-size: 1.05rem;
+        font-weight: 600;
+    }
+
+    .admin-body .stat-card .stat-number {
+        font-size: 2.8rem;
+    }
+
+    .admin-body .stat-card .stat-note {
+        font-size: .9rem;
+    }
+
+/* Bold clickable buttons */
+.admin-body button,
+.admin-body .k-btn,
+.admin-body .k-btn-sm,
+.admin-body a[class*="btn"] {
+    font-family: inherit;
+    font-weight: 700;
+}
+
+.admin-body .k-btn-sm {
+    font-size: .85rem;
+}
+
+/* Form readability */
+.admin-body .k-input,
+.admin-body .k-select,
+.admin-body .k-textarea {
+    font-size: 1rem;
+}
+
+.admin-body .k-label {
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+/* Table readability */
+.admin-body table {
+    font-size: 1rem;
+}
+
+.admin-body th {
+    font-weight: 700;
+}
+
+/* Keyboard accessibility */
+.admin-body button:focus-visible,
+.admin-body a:focus-visible {
+    outline: 3px solid var(--yellow);
+    outline-offset: 3px;
+}
+
+/* ===== ADMIN SIDEBAR PROFILE ===== */
+
+.admin-sidebar-tools {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 14px 0;
+}
+
+    .admin-sidebar-tools a {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 60px;
+        height: 60px;
+        border: 2px solid #FFF8E7;
+        border-radius: 50%;
+        background: #FFFFFF;
+        overflow: hidden;
+        transition: transform .2s ease;
+    }
+
+    .admin-sidebar-tools .admin-avatar {
+        display: block;
+        width: 100% !important;
+        height: 100% !important;
+        border: none !important;
+        border-radius: 50%;
+        object-fit: contain;
+    }
+
+    .admin-sidebar-tools a:hover {
+        transform: scale(1.06);
+        outline: 2px solid #F4A7B9;
+    }
+
+    .admin-sidebar-tools a:focus-visible {
+        outline: 3px solid #F4A7B9;
+        outline-offset: 3px;
+    }
