@@ -1,0 +1,566 @@
+﻿@model KapSolb.ViewModels.AdminAppointmentsViewModel
+@{
+    ViewData["Title"] = "Appointments";
+    Layout = "_AdminLayout";
+    var showNew = ViewData["ShowNewModal"] as bool? ?? false;
+    var todayIso = DateTime.Today.ToString("yyyy-MM-dd");
+
+    // The cards and pop-ups send this back so the page returns to the same filter
+    ViewData["ReturnStatus"] = Model.Status;
+
+    // Status cards = filters (click again to clear)
+    var cards = new[]
+    {
+        (Key: "Today",       Title: "Today's Appointments", Count: Model.TodayCount,       Note: "scheduled for today",   Css: "ap-stat-yellow"),
+        (Key: "Pending",     Title: "Pending",              Count: Model.PendingCount,     Note: "waiting for approval",  Css: "ap-stat-pink"),
+        (Key: "Confirmed",   Title: "Confirmed",            Count: Model.ConfirmedCount,   Note: "approved visits",       Css: "ap-stat-green"),
+        (Key: "Rescheduled", Title: "Rescheduled",          Count: Model.RescheduledCount, Note: "moved to a new time",   Css: "ap-stat-orange"),
+        (Key: "Cancelled",   Title: "Cancelled",            Count: Model.CancelledCount,   Note: "by patient or clinic",  Css: "ap-stat-gray")
+    };
+
+    var listTitle = Model.Status switch
+    {
+        null => "Upcoming appointments",
+        "Today" => "Today's appointments",
+        _ => Model.Status + " appointments"
+    };
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/appointments.css" asp-append-version="true" />
+    <style>
+        #apNewModal .modal-dialog {
+            max-width: 720px;
+        }
+
+        .ap-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0 14px;
+        }
+
+        .ap-form-error {
+            color: #C62121;
+            font-weight: 700;
+        }
+
+            .ap-form-error ul {
+                margin: 0;
+                padding-left: 18px;
+            }
+
+        .ap-hint {
+            display: block;
+            font-size: .8rem;
+            color: #7A5A4A;
+            margin-top: 4px;
+        }
+
+        .ap-optional {
+            font-weight: 400;
+            color: #7A5A4A;
+        }
+
+        @@media (max-width: 700px) {
+            .ap-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+}
+
+<div class="ap-page">
+
+    <!-- Header -->
+    <div class="ap-header">
+        <div>
+            <h1>Appointments</h1>
+            <p>Manage bookings, patient visits, and schedules</p>
+        </div>
+        <button type="button" class="ap-btn ap-btn-green" id="apNewBtn">+ New Appointment</button>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="ap-alert ap-alert-success">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="ap-alert ap-alert-error">@TempData["Error"]</div>
+    }
+
+    <!-- Search -->
+    <form class="ap-toolbar" method="get" asp-action="Index">
+        <input type="hidden" name="status" value="@Model.Status" />
+        <div class="ap-search">
+            <svg class="ap-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <circle cx="11" cy="11" r="7" />
+                <line x1="16.5" y1="16.5" x2="21" y2="21" />
+            </svg>
+            <input type="text" name="search" value="@Model.Search" placeholder="Search name or code..." />
+        </div>
+        @if (!string.IsNullOrWhiteSpace(Model.Search))
+        {
+            <a class="ap-link" asp-action="Index" asp-route-status="@Model.Status">Clear search</a>
+        }
+    </form>
+
+    <!-- 5 status cards (click to filter) -->
+    <div class="ap-stats">
+        @foreach (var c in cards)
+        {
+            var active = Model.Status == c.Key;
+            <a class="ap-stat @c.Css @(active ? "active" : "")"
+               asp-action="Index"
+               asp-route-status="@(active ? null : c.Key)"
+               asp-route-search="@Model.Search">
+                <h3>@c.Title</h3>
+                <div class="num">@c.Count</div>
+                <small>@c.Note</small>
+                <span class="ap-stat-hint">@(active ? "Showing ✓" : "View ›")</span>
+            </a>
+        }
+    </div>
+
+    <!-- Appointment cards -->
+    <div class="ap-list-head">
+        <h2 class="ap-section-title">@listTitle</h2>
+        @if (Model.Status != null)
+        {
+            <a class="ap-link" asp-action="Index" asp-route-search="@Model.Search">Show all upcoming</a>
+        }
+    </div>
+
+    @if (!Model.Appointments.Any())
+    {
+        <p class="ap-empty">No appointments found.</p>
+    }
+    else
+    {
+        <div class="ap-cards">
+            @foreach (var a in Model.Appointments)
+            {
+                <partial name="~/Views/Shared/Partials/_AppointmentCard.cshtml" model="a" />
+            }
+        </div>
+    }
+
+    <!-- Bottom waves + mascot -->
+    <div class="ap-deco">
+        <img src="~/images/appointments/bottom-deco.png" alt="" />
+    </div>
+</div>
+
+<!-- ===== Appointment Details pop-up ===== -->
+<div class="modal fade ap-modal" id="apDetailsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="ap-details-head">
+                <h2>Appointment Details</h2>
+                <span id="apdStatus" class="ap-status"></span>
+            </div>
+
+            <dl class="ap-dgrid">
+                <dt>Appointment ID</dt>
+                <dd>#<span id="apdCode"></span></dd>
+                <dt>Patient</dt>
+                <dd id="apdPatient"></dd>
+                <dt>Barangay Health ID</dt>
+                <dd id="apdHealthId"></dd>
+                <dt>Contact No.</dt>
+                <dd id="apdContact"></dd>
+                <dt>Category</dt>
+                <dd id="apdCategory"></dd>
+                <dt>Service</dt>
+                <dd id="apdService"></dd>
+                <dt>Doctor</dt>
+                <dd id="apdDoctor"></dd>
+                <dt>Room</dt>
+                <dd id="apdRoom"></dd>
+                <dt>Date</dt>
+                <dd id="apdDate"></dd>
+                <dt>Time Slot</dt>
+                <dd id="apdTime"></dd>
+                <dt>Patient's notes</dt>
+                <dd id="apdNotes"></dd>
+                <dt>Booked on</dt>
+                <dd id="apdBooked"></dd>
+            </dl>
+
+            <div class="ap-reason" id="apdReasonBox">
+                <b id="apdReasonLabel">Reason</b>
+                <p id="apdReason"></p>
+            </div>
+
+            <div class="ap-modal-actions">
+                <form id="apdApproveForm" method="post" asp-action="Approve">
+                    <input type="hidden" name="id" id="apdApproveId" />
+                    <input type="hidden" name="returnStatus" value="@Model.Status" />
+                    <button type="submit" class="ap-btn ap-btn-green">Approve</button>
+                </form>
+                <button type="button" class="ap-btn ap-btn-yellow" id="apdReschedule">Reschedule</button>
+                <button type="button" class="ap-btn ap-btn-red" id="apdCancel">Cancel Appointment</button>
+                <form id="apdCompleteForm" method="post" asp-action="Complete">
+                    <input type="hidden" name="id" id="apdCompleteId" />
+                    <input type="hidden" name="returnStatus" value="@Model.Status" />
+                    <button type="submit" class="ap-btn ap-btn-brown">Mark Completed</button>
+                </form>
+                <button type="button" class="ap-btn ap-btn-pink" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== Reschedule pop-up ===== -->
+<div class="modal fade ap-modal" id="apRescheduleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <h2>Reschedule</h2>
+            <p class="ap-detail"><b>Patient:</b> <span id="aprPatient"></span></p>
+
+            <form method="post" asp-action="Reschedule">
+                <input type="hidden" name="id" id="aprId" />
+                <input type="hidden" name="returnStatus" value="@Model.Status" />
+
+                <div class="ap-row">
+                    <div>
+                        <label for="aprDate">New Date</label>
+                        <input type="date" class="ap-input" name="NewDate" id="aprDate" min="@todayIso" required />
+                    </div>
+                    <div>
+                        <label for="aprSlot">Time Slot</label>
+                        <select class="ap-input" name="TimeSlot" id="aprSlot" required>
+                            <option value="">Choose a time slot</option>
+                            @foreach (var slot in Model.TimeSlots)
+                            {
+                                <option value="@slot" data-end="@((int)KapSolb.Models.ClinicSlots.EndOf(slot).TotalMinutes)">@slot</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <small class="ap-hint" id="aprHint">Slots that already passed today are disabled.</small>
+
+                <label for="aprReason">Reason (sent to the patient)</label>
+                <textarea class="ap-input" name="Reason" id="aprReason" maxlength="300" required
+                          placeholder="e.g., The doctor is not available at that time."></textarea>
+
+                <div class="ap-modal-actions">
+                    <button type="submit" class="ap-btn ap-btn-green">Save</button>
+                    <button type="button" class="ap-btn ap-btn-red" data-bs-dismiss="modal">Back</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ===== Cancel pop-up ===== -->
+<div class="modal fade ap-modal" id="apCancelModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <h2>Cancel Appointment?</h2>
+            <p class="ap-detail"><b>Patient:</b> <span id="apcPatient"></span></p>
+
+            <form method="post" asp-action="Cancel">
+                <input type="hidden" name="id" id="apcId" />
+                <input type="hidden" name="returnStatus" value="@Model.Status" />
+
+                <label for="apcReason">Reason (sent to the patient)</label>
+                <textarea class="ap-input" name="reason" id="apcReason" maxlength="300" required
+                          placeholder="e.g., The clinic is closed on that day."></textarea>
+
+                <div class="ap-modal-actions">
+                    <button type="submit" class="ap-btn ap-btn-red">Cancel Appointment</button>
+                    <button type="button" class="ap-btn ap-btn-pink" data-bs-dismiss="modal">Keep it</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ===== New Appointment pop-up (same fields as the resident booking) ===== -->
+<div class="modal fade ap-modal" id="apNewModal" tabindex="-1" aria-hidden="true" data-show="@(showNew ? "true" : "false")">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <h2>Book an Appointment</h2>
+
+            <form method="post" asp-action="Create">
+                <div asp-validation-summary="ModelOnly" class="ap-form-error"></div>
+
+                <!-- Service Category -->
+                <label asp-for="NewAppointment.Category">Service Category</label>
+                <select asp-for="NewAppointment.Category" class="ap-input">
+                    <option value="">Choose a category</option>
+                    @foreach (var cat in Model.Categories)
+                    {
+                        <option value="@cat">@cat</option>
+                    }
+                </select>
+                <span asp-validation-for="NewAppointment.Category"></span>
+
+                <!-- Specific Service (filtered by category) -->
+                <label asp-for="NewAppointment.ServiceId">Specific Service</label>
+                <select asp-for="NewAppointment.ServiceId" class="ap-input">
+                    <option value="">Choose a category first</option>
+                    @foreach (var svc in Model.ServiceOptions)
+                    {
+                        <option value="@svc.ServiceId" data-category="@svc.Category">@svc.ServiceName</option>
+                    }
+                </select>
+                <span asp-validation-for="NewAppointment.ServiceId"></span>
+
+                <!-- Date and Time Slot -->
+                <div class="ap-row">
+                    <div>
+                        <label asp-for="NewAppointment.Date">Preferred Date</label>
+                        <input asp-for="NewAppointment.Date" type="date" class="ap-input" min="@todayIso" />
+                        <span asp-validation-for="NewAppointment.Date"></span>
+                    </div>
+                    <div>
+                        <label asp-for="NewAppointment.TimeSlot">Preferred Time Slot</label>
+                        <select asp-for="NewAppointment.TimeSlot" class="ap-input">
+                            <option value="">Choose a time slot</option>
+                            @foreach (var slot in Model.TimeSlots)
+                            {
+                                <option value="@slot" data-end="@((int)KapSolb.Models.ClinicSlots.EndOf(slot).TotalMinutes)">@slot</option>
+                            }
+                        </select>
+                        <span asp-validation-for="NewAppointment.TimeSlot"></span>
+                    </div>
+                </div>
+                <small class="ap-hint" id="apnHint">Slots that already passed today are disabled.</small>
+
+                <!-- Patient -->
+                <div class="ap-row">
+                    <div>
+                        <label asp-for="NewAppointment.PatientName">Patient Name</label>
+                        <input asp-for="NewAppointment.PatientName" class="ap-input" placeholder="Full Name" maxlength="100" />
+                        <span asp-validation-for="NewAppointment.PatientName"></span>
+                    </div>
+                    <div>
+                        <label asp-for="NewAppointment.BarangayHealthId">Barangay Health ID</label>
+                        <input asp-for="NewAppointment.BarangayHealthId" class="ap-input" placeholder="01-1234" maxlength="10" />
+                        <span asp-validation-for="NewAppointment.BarangayHealthId"></span>
+                    </div>
+                </div>
+                <small class="ap-hint">The Health ID must belong to a registered resident. The appointment and email go to that account.</small>
+
+                <!-- Doctor (optional) -->
+                <label asp-for="NewAppointment.DoctorId">Doctor <span class="ap-optional">(optional)</span></label>
+                <select asp-for="NewAppointment.DoctorId" class="ap-input">
+                    <option value="">No specific doctor</option>
+                    @foreach (var d in Model.Doctors)
+                    {
+                        <option value="@d.Id">@d.Name@(string.IsNullOrWhiteSpace(d.Room) ? "" : " — " + d.Room)</option>
+                    }
+                </select>
+
+                <!-- Notes -->
+                <label asp-for="NewAppointment.Notes">Notes / Symptoms <span class="ap-optional">(optional)</span></label>
+                <textarea asp-for="NewAppointment.Notes" class="ap-input" maxlength="300" placeholder="Optional"></textarea>
+
+                <label class="ap-check">
+                    <input asp-for="NewAppointment.SendEmail" />
+                    <span>Send email to patient</span>
+                </label>
+
+                <div class="ap-modal-actions">
+                    <button type="submit" class="ap-btn ap-btn-green">Confirm Appointment</button>
+                    <button type="button" class="ap-btn ap-btn-red" data-bs-dismiss="modal">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const todayStr = '@todayIso';
+
+            // ----- Time slots: disable the ones that already ended today -----
+            function updateSlots(dateInput, slotSelect, hint) {
+                const isToday = dateInput.value === todayStr;
+                const now = new Date();
+                const nowMins = now.getHours() * 60 + now.getMinutes();
+                let anyOpen = false;
+
+                Array.from(slotSelect.options).forEach(function (o) {
+                    if (!o.value) return;
+                    o.disabled = isToday && nowMins >= parseInt(o.dataset.end, 10);
+                    if (!o.disabled) anyOpen = true;
+                });
+
+                const chosen = slotSelect.options[slotSelect.selectedIndex];
+                if (!chosen || chosen.disabled) {
+                    const first = Array.from(slotSelect.options).find(function (o) { return o.value && !o.disabled; });
+                    slotSelect.value = first ? first.value : '';
+                }
+
+                if (hint) {
+                    hint.textContent = anyOpen
+                        ? 'Slots that already passed today are disabled.'
+                        : 'No more slots today. Choose another day.';
+                }
+            }
+
+            // ----- New Appointment: category -> specific service -----
+            const newEl = document.getElementById('apNewModal');
+            const newModal = new bootstrap.Modal(newEl);
+            const catSel = document.getElementById('NewAppointment_Category');
+            const svcSel = document.getElementById('NewAppointment_ServiceId');
+            const newDate = document.getElementById('NewAppointment_Date');
+            const newSlot = document.getElementById('NewAppointment_TimeSlot');
+            const newHint = document.getElementById('apnHint');
+            const allServices = Array.from(svcSel.options).filter(function (o) { return o.value; });
+
+            function filterServices() {
+                const cat = catSel.value;
+                const current = svcSel.value;
+
+                svcSel.innerHTML = '';
+                svcSel.add(new Option(cat ? 'Choose a service' : 'Choose a category first', ''));
+
+                allServices
+                    .filter(function (o) { return o.dataset.category === cat; })
+                    .forEach(function (o) {
+                        const copy = o.cloneNode(true);
+                        copy.selected = false;
+                        svcSel.add(copy);
+                    });
+
+                const stillThere = Array.from(svcSel.options).some(function (o) { return o.value === current; });
+                svcSel.value = stillThere ? current : '';
+            }
+
+            catSel.addEventListener('change', filterServices);
+            newDate.addEventListener('change', function () {
+                if (newDate.value && newDate.value < todayStr) newDate.value = '';
+                updateSlots(newDate, newSlot, newHint);
+            });
+
+            filterServices();
+            if (!newDate.value) newDate.value = todayStr;
+            updateSlots(newDate, newSlot, newHint);
+
+            document.getElementById('apNewBtn').addEventListener('click', function () {
+                newModal.show();
+            });
+
+            // Re-open the New Appointment pop-up if the form had errors
+            if (newEl.dataset.show === 'true') newModal.show();
+
+            // ----- Details / Reschedule / Cancel pop-ups -----
+            const detailsEl = document.getElementById('apDetailsModal');
+            const detailsModal = new bootstrap.Modal(detailsEl);
+            const rescheduleModal = new bootstrap.Modal(document.getElementById('apRescheduleModal'));
+            const cancelModal = new bootstrap.Modal(document.getElementById('apCancelModal'));
+            const aprDate = document.getElementById('aprDate');
+            const aprSlot = document.getElementById('aprSlot');
+            const aprHint = document.getElementById('aprHint');
+            let currentCard = null;
+
+            aprDate.addEventListener('change', function () {
+                if (aprDate.value && aprDate.value < todayStr) aprDate.value = '';
+                updateSlots(aprDate, aprSlot, aprHint);
+            });
+
+            const setText = (id, value) => { document.getElementById(id).textContent = value; };
+            const show = (id, visible) => { document.getElementById(id).style.display = visible ? '' : 'none'; };
+
+            // If the Details pop-up is open, close it first, then open the next one
+            function switchTo(modal) {
+                if (detailsEl.classList.contains('show')) {
+                    detailsEl.addEventListener('hidden.bs.modal', function () { modal.show(); }, { once: true });
+                    detailsModal.hide();
+                } else {
+                    modal.show();
+                }
+            }
+
+            function openDetails(card) {
+                currentCard = card;
+                const d = card.dataset;
+
+                const status = document.getElementById('apdStatus');
+                status.textContent = d.status;
+                status.className = 'ap-status ap-status-' + d.status.toLowerCase();
+
+                setText('apdCode', d.code);
+                setText('apdPatient', d.patient);
+                setText('apdHealthId', d.healthid || '—');
+                setText('apdContact', d.contact || '—');
+                setText('apdCategory', d.category || '—');
+                setText('apdService', d.service || '—');
+                setText('apdDoctor', d.doctor || '—');
+                setText('apdRoom', d.room || '—');
+                setText('apdDate', d.date);
+                setText('apdTime', d.slot || '—');
+                setText('apdNotes', d.notes || 'None');
+                setText('apdBooked', d.booked);
+
+                // Reason for reschedule/cancel
+                show('apdReasonBox', !!d.reason);
+                setText('apdReasonLabel', d.status === 'Cancelled' ? 'Reason for cancelling' : 'Reason for rescheduling');
+                setText('apdReason', d.reason || '');
+
+                // Buttons depend on the status
+                const active = ['Pending', 'Confirmed', 'Rescheduled'].includes(d.status);
+                document.getElementById('apdApproveId').value = d.id;
+                document.getElementById('apdCompleteId').value = d.id;
+                show('apdApproveForm', d.status === 'Pending');
+                show('apdReschedule', active);
+                show('apdCancel', active);
+                show('apdCompleteForm', d.status === 'Confirmed');
+
+                detailsModal.show();
+            }
+
+            function openReschedule(card) {
+                currentCard = card;
+                const d = card.dataset;
+                document.getElementById('aprId').value = d.id;
+                document.getElementById('aprPatient').textContent = d.patient;
+                document.getElementById('aprReason').value = '';
+
+                aprDate.value = d.dateiso < todayStr ? todayStr : d.dateiso;
+                aprSlot.value = (d.slot || '').toLowerCase().includes('afternoon')
+                    ? '@KapSolb.Models.ClinicSlots.Afternoon'
+                    : '@KapSolb.Models.ClinicSlots.Morning';
+                updateSlots(aprDate, aprSlot, aprHint);
+
+                switchTo(rescheduleModal);
+            }
+
+            function openCancel(card) {
+                currentCard = card;
+                document.getElementById('apcId').value = card.dataset.id;
+                document.getElementById('apcPatient').textContent = card.dataset.patient;
+                document.getElementById('apcReason').value = '';
+                switchTo(cancelModal);
+            }
+
+            const cards = document.querySelectorAll('.ap-card');
+            cards.forEach(function (card) {
+                card.addEventListener('click', function (e) {
+                    if (e.target.closest('form')) return;   // Approve button submits
+                    openDetails(card);                       // View Details or card click
+                });
+            });
+
+            document.getElementById('apdReschedule').addEventListener('click', function () {
+                if (currentCard) openReschedule(currentCard);
+            });
+            document.getElementById('apdCancel').addEventListener('click', function () {
+                if (currentCard) openCancel(currentCard);
+            });
+
+            // Opened from the Dashboard "View Details": ?open=APT-2026-001
+            const openCode = new URLSearchParams(window.location.search).get('open');
+            if (openCode) {
+                const target = Array.from(cards).find(c => c.dataset.code === openCode);
+                if (target) openDetails(target);
+            }
+        })();
+    </script>
+}

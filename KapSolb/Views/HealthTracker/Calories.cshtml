@@ -1,0 +1,837 @@
+﻿
+@{
+    ViewData["Title"] = "Calories Intake Goal Calculator";
+    Layout = "_UserLayout";
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/health-tracker.css"
+          asp-append-version="true" />
+
+    <style>
+        /* ==========================================
+           WEIGHT GOAL ASSESSMENT
+           ========================================== */
+
+        .ht-bmi-assessment {
+            width: 100%;
+            box-sizing: border-box;
+            margin-bottom: 1.5rem;
+        }
+
+        .ht-bmi-assessment-title {
+            text-align: center;
+            color: #4B2E1E;
+            font-size: 1.6rem;
+            margin: 0 0 1rem;
+        }
+
+        .ht-bmi-assessment-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1rem;
+        }
+
+        .ht-bmi-assessment-card {
+            background: #FFF9EE;
+            border: 1px solid #4B2E1E;
+            border-radius: 15px;
+            padding: 1.25rem 0.75rem;
+            text-align: center;
+            box-shadow: 2px 3px 4px rgba(55, 28, 14, 0.15);
+        }
+
+        .ht-bmi-assessment-label {
+            display: block;
+            color: #4B2E1E;
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .ht-bmi-assessment-value {
+            display: block;
+            color: #4B2E1E;
+            font-size: clamp(1.8rem, 5vw, 2.8rem);
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .ht-bmi-assessment-weight {
+            display: block;
+            font-size: 1rem;
+            color: #4B2E1E;
+            margin-top: 0.4rem;
+        }
+
+        .ht-bmi-assessment-status {
+            display: inline-block;
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            margin-top: 0.75rem;
+            background: #E5E5E5;
+            color: #4B2E1E;
+            font-size: 0.95rem;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        /* BMI category colors */
+
+        .ht-bmi-normal {
+            background: #DCEED5;
+            color: #356B32;
+        }
+
+        .ht-bmi-underweight {
+            background: #DCECF6;
+            color: #235D85;
+        }
+
+        .ht-bmi-preobesity {
+            background: #FCE4B8;
+            color: #875100;
+        }
+
+        .ht-bmi-obesity {
+            background: #FCE0DF;
+            color: #B81D1D;
+        }
+
+        .ht-bmi-severe {
+            background: #ECDDF5;
+            color: #703A8C;
+        }
+
+        .ht-bmi-assessment-note {
+            color: #4B2E1E;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            text-align: center;
+            margin: 0.8rem 0 0;
+        }
+
+        /* ==========================================
+           RED HEALTH WARNING
+           Blocked calorie plans
+           ========================================== */
+
+        .ht-cal-warning {
+            width: 100%;
+            box-sizing: border-box;
+            margin: 1rem 0 1.5rem;
+            padding: 1rem 1.2rem;
+            background: #FCE0DF;
+            border: 2px solid #B81D1D;
+            border-radius: 14px;
+            color: #921717;
+            text-align: left;
+            box-shadow: 2px 3px 4px rgba(55, 28, 14, 0.18);
+        }
+
+        .ht-cal-warning-heading {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            margin: 0 0 0.5rem;
+            color: #B81D1D;
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .ht-cal-warning-icon {
+            width: 26px;
+            height: 26px;
+            flex-shrink: 0;
+        }
+
+        .ht-cal-warning-message {
+            margin: 0;
+            color: #921717;
+            font-size: 1.05rem;
+            font-weight: 700;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        /* ==========================================
+           YELLOW HEALTH ADVISORY
+           Calorie plan remains available
+           ========================================== */
+
+        .ht-cal-result:has(> #calPlanGrid:not([hidden]))
+        .ht-cal-warning {
+            background: #FFF1BE;
+            border-color: #C18A00;
+            color: #795000;
+        }
+
+        .ht-cal-result:has(> #calPlanGrid:not([hidden]))
+        .ht-cal-warning-heading {
+            color: #875100;
+        }
+
+        .ht-cal-result:has(> #calPlanGrid:not([hidden]))
+        .ht-cal-warning-message {
+            color: #795000;
+        }
+
+        /* ==========================================
+           BLOCKED CALORIE PLAN
+           ========================================== */
+
+        .ht-cal-plan-unavailable {
+            text-align: center;
+            padding: 1.5rem 1rem;
+            color: #4B2E1E;
+        }
+
+        .ht-cal-unavailable-value {
+            font-size: 3rem;
+            font-weight: 700;
+            display: block;
+        }
+
+        .ht-cal-unavailable-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin: 0.5rem 0;
+        }
+
+        .ht-cal-unavailable-description {
+            font-size: 1rem;
+            line-height: 1.5;
+            margin: 0;
+        }
+
+        /* Saved assessment label */
+
+        .ht-cal-result-source {
+            text-align: center;
+            color: #4B2E1E;
+            font-size: 0.9rem;
+            margin: 0 0 1rem;
+        }
+
+        /* General disclaimer */
+
+        .ht-cal-disclaimer {
+            margin: 1.25rem 0 0;
+            color: #4B2E1E;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        /* Hidden elements */
+
+        .ht-bmi-assessment[hidden],
+        .ht-cal-warning[hidden],
+        .ht-cal-result-grid[hidden],
+        .ht-cal-plan-unavailable[hidden],
+        .ht-cal-result-source[hidden],
+        .ht-cal-caption[hidden] {
+            display: none !important;
+        }
+
+        /* Responsive layout */
+
+        @@media (max-width: 480px) {
+
+            .ht-bmi-assessment-grid {
+                gap: 0.6rem;
+            }
+
+            .ht-bmi-assessment-card {
+                padding: 1rem 0.5rem;
+            }
+
+            .ht-bmi-assessment-label {
+                font-size: 1rem;
+            }
+
+            .ht-bmi-assessment-status {
+                font-size: 0.8rem;
+                padding: 0.3rem 0.6rem;
+            }
+
+            .ht-cal-warning {
+                padding: 0.85rem;
+            }
+
+            .ht-cal-warning-message {
+                font-size: 0.95rem;
+            }
+        }
+    </style>
+}
+
+<div class="ht-workspace">
+
+    @Html.AntiForgeryToken()
+
+    <!-- CALORIES CALCULATOR -->
+
+    <section class="ht-card ht-card--yellow ht-cal-top"
+             aria-labelledby="calCalcHeading">
+
+        <h1 id="calCalcHeading" class="ht-card-heading">
+            Calories Intake Goal Calculator
+        </h1>
+
+        <div class="ht-cal-row ht-cal-row--top">
+
+            <!-- Age -->
+
+            <label class="ht-underline-field" for="calAge">
+                <span>Age:</span>
+
+                <input type="number"
+                       id="calAge"
+                       min="15"
+                       max="100"
+                       placeholder="" />
+            </label>
+
+            <!-- Gender -->
+
+            <div class="ht-gender-group"
+                 role="radiogroup"
+                 aria-label="Gender">
+
+                <span class="ht-field-label">Gender:</span>
+
+                <label class="ht-radio">
+                    <input type="radio"
+                           name="calGender"
+                           value="Male" />
+
+                    <span class="ht-radio-dot"></span>
+                    <span>Male</span>
+                </label>
+
+                <label class="ht-radio">
+                    <input type="radio"
+                           name="calGender"
+                           value="Female" />
+
+                    <span class="ht-radio-dot"></span>
+                    <span>Female</span>
+                </label>
+
+            </div>
+
+            <!-- Units -->
+
+            <div class="ht-unit-dropdown"
+                 id="calUnitDropdown">
+
+                <button type="button"
+                        class="ht-unit-pill"
+                        id="calUnitBtn"
+                        aria-expanded="false">
+
+                    <span id="calUnitLabel">Units</span>
+                    <span class="ht-caret">▼</span>
+
+                </button>
+
+                <div class="ht-unit-menu"
+                     id="calUnitMenu"
+                     hidden>
+
+                    <button type="button"
+                            class="ht-unit-opt"
+                            data-unit="metric">
+                        Metric
+                    </button>
+
+                    <button type="button"
+                            class="ht-unit-opt"
+                            data-unit="imperial">
+                        Imperial
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Height and Weight -->
+
+        <div class="ht-cal-row ht-cal-row--weights">
+
+            <label class="ht-underline-field ht-underline-field--measure"
+                   for="calHeight">
+
+                <span>Height:</span>
+
+                <input type="text"
+                       id="calHeight"
+                       inputmode="decimal"
+                       placeholder="" />
+
+                <em class="ht-unit-tag"
+                    id="calHeightUnit">
+                    units
+                </em>
+
+            </label>
+
+            <label class="ht-underline-field ht-underline-field--stacked"
+                   for="calCurrentWeight">
+
+                <span class="ht-stacked-label">
+                    Current<br />Weight:
+                </span>
+
+                <input type="number"
+                       id="calCurrentWeight"
+                       step="0.1"
+                       min="1"
+                       placeholder="" />
+
+                <em class="ht-unit-tag"
+                    id="calWeightUnit">
+                    units
+                </em>
+
+            </label>
+
+            <label class="ht-underline-field ht-underline-field--stacked"
+                   for="calGoalWeight">
+
+                <span class="ht-stacked-label">
+                    Weight<br />Goal:
+                </span>
+
+                <input type="number"
+                       id="calGoalWeight"
+                       step="0.1"
+                       min="1"
+                       placeholder="" />
+
+                <em class="ht-unit-tag"
+                    id="calGoalUnit">
+                    units
+                </em>
+
+            </label>
+
+        </div>
+
+        <!-- Activity Level -->
+
+        <div class="ht-cal-select-group">
+
+            <label class="ht-select-label"
+                   for="calActivity">
+                Activity Level
+            </label>
+
+            <div class="ht-pink-select-wrap">
+
+                <select id="calActivity"
+                        class="ht-pink-select">
+
+                    <option value="">
+                        Activity Level
+                    </option>
+
+                    <option value="Sedentary">
+                        Sedentary (little or no exercise)
+                    </option>
+
+                    <option value="LightlyActive">
+                        Lightly active (light exercise 1-3 days a week)
+                    </option>
+
+                    <option value="ModeratelyActive">
+                        Moderately active (exercise 3-5 days a week)
+                    </option>
+
+                    <option value="VeryActive">
+                        Very active (hard exercise 6-7 days a week)
+                    </option>
+
+                    <option value="ExtraActive">
+                        Extra active (very hard exercise or a physical job)
+                    </option>
+
+                </select>
+
+            </div>
+
+        </div>
+
+        <!-- Frequency -->
+
+        <div class="ht-cal-select-group">
+
+            <label class="ht-select-label"
+                   for="calFrequency">
+                How fast do you want to achieve it?
+            </label>
+
+            <div class="ht-pink-select-wrap">
+
+                <select id="calFrequency"
+                        class="ht-pink-select">
+
+                    <option value="">Frequency</option>
+                    <option value="1">0.25 kg a week</option>
+                    <option value="2">0.5 kg a week</option>
+                    <option value="3">0.75 kg a week</option>
+                    <option value="4">1 kg a week</option>
+
+                </select>
+
+            </div>
+
+        </div>
+
+        <!-- Buttons -->
+
+        <div class="ht-cal-actions">
+
+            <button type="button"
+                    class="ht-btn ht-btn--red"
+                    id="calCalcBtn">
+                Calculate
+            </button>
+
+            <button type="button"
+                    class="ht-btn ht-btn--gray"
+                    id="calClearBtn">
+                Clear
+            </button>
+
+        </div>
+
+    </section>
+
+    <!-- CALORIE AND BMI ASSESSMENT -->
+
+    <section class="ht-card ht-card--cream ht-cal-result"
+             aria-labelledby="dailyCalHeading">
+
+        <img class="ht-cal-pill ht-cal-pill--tl"
+             src="~/images/health tracker/pill 3.png"
+             alt="" />
+
+        <img class="ht-cal-pill ht-cal-pill--bl"
+             src="~/images/health tracker/pill 4.png"
+             alt="" />
+
+        <!-- Assessment source -->
+
+        <p class="ht-cal-result-source"
+           id="calResultSource"
+           hidden>
+        </p>
+
+        <!-- Weight Goal Assessment -->
+
+        <div class="ht-bmi-assessment"
+             id="calAssessment"
+             aria-labelledby="calAssessmentHeading"
+             hidden>
+
+            <h2 class="ht-bmi-assessment-title"
+                id="calAssessmentHeading">
+                Weight Goal Assessment
+            </h2>
+
+            <div class="ht-bmi-assessment-grid">
+
+                <!-- Current BMI -->
+
+                <div class="ht-bmi-assessment-card">
+
+                    <span class="ht-bmi-assessment-label">
+                        Current BMI
+                    </span>
+
+                    <strong class="ht-bmi-assessment-value"
+                            id="calCurrentBmi">
+                        —
+                    </strong>
+
+                    <span class="ht-bmi-assessment-weight"
+                          id="calCurrentBmiWeight">
+                        —
+                    </span>
+
+                    <span class="ht-bmi-assessment-status"
+                          id="calCurrentBmiStatus">
+                        —
+                    </span>
+
+                </div>
+
+                <!-- Target BMI -->
+
+                <div class="ht-bmi-assessment-card">
+
+                    <span class="ht-bmi-assessment-label">
+                        Target BMI
+                    </span>
+
+                    <strong class="ht-bmi-assessment-value"
+                            id="calTargetBmi">
+                        —
+                    </strong>
+
+                    <span class="ht-bmi-assessment-weight"
+                          id="calTargetBmiWeight">
+                        —
+                    </span>
+
+                    <span class="ht-bmi-assessment-status"
+                          id="calTargetBmiStatus">
+                        —
+                    </span>
+
+                </div>
+
+            </div>
+
+            <p class="ht-bmi-assessment-note">
+                BMI is a screening measure based on adult
+                reference categories. It does not determine
+                overall health or guarantee that a weight goal
+                is appropriate for an individual.
+            </p>
+
+        </div>
+
+        <!-- Health Warning or Health Advisory -->
+
+        <div role="status"
+             aria-live="polite"
+             aria-atomic="true">
+
+            <div class="ht-cal-warning"
+                 id="calWarning"
+                 hidden>
+
+                <h3 class="ht-cal-warning-heading">
+
+                    <svg class="ht-cal-warning-icon"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+
+                        <path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
+
+                        <line x1="12"
+                              y1="9"
+                              x2="12"
+                              y2="13" />
+
+                        <line x1="12"
+                              y1="17"
+                              x2="12.01"
+                              y2="17" />
+
+                    </svg>
+
+                    <span id="calWarningTitle">
+                        Health Warning
+                    </span>
+
+                </h3>
+
+                <p class="ht-cal-warning-message"
+                   id="calWarningMessage">
+                </p>
+
+            </div>
+
+        </div>
+
+        <!-- Daily Calorie Goal -->
+
+        <h2 id="dailyCalHeading"
+            class="ht-cal-result-title">
+            Your Daily Calorie Goal
+        </h2>
+
+        <!-- Blocked Calorie Plan -->
+
+        <div class="ht-cal-plan-unavailable"
+             id="calPlanUnavailable"
+             hidden>
+
+            <span class="ht-cal-unavailable-value">
+                —
+            </span>
+
+            <p class="ht-cal-unavailable-title">
+                Automatic Calorie Plan Unavailable
+            </p>
+
+            <p class="ht-cal-unavailable-description">
+                Please review the health warning above
+                and consult your barangay health center
+                for individualized guidance.
+            </p>
+
+        </div>
+
+        <!-- Available Calorie Plan -->
+
+        <div class="ht-cal-result-grid"
+             id="calPlanGrid">
+
+            <div class="ht-cal-hero">
+
+                <div class="ht-cal-big-row">
+
+                    <span class="ht-cal-big-num"
+                          id="calBigTarget">
+                    </span>
+
+                    <span class="ht-cal-big-unit">
+                        calories<br />/ day
+                    </span>
+
+                </div>
+
+                <p class="ht-cal-caption"
+                   id="calCaption">
+                    Estimated daily calorie goal based on
+                    your information and selected weight goal.
+                </p>
+
+            </div>
+
+            <!-- Calorie Breakdown -->
+
+            <div class="ht-cal-breakdown">
+
+                <div class="ht-break-row">
+
+                    <button type="button"
+                            class="ht-info"
+                            aria-label="What is daily burn?"
+                            data-tip="Estimated calories your body uses in a day, based on your age, height, weight and activity level.">
+                        i
+                    </button>
+
+                    <span class="ht-break-label">
+                        Your daily burn:
+                    </span>
+
+                    <span class="ht-break-line">
+                        <strong id="calDailyBurn"></strong>
+                    </span>
+
+                    <span class="ht-break-unit">cal</span>
+
+                </div>
+
+                <div class="ht-break-row">
+
+                    <button type="button"
+                            class="ht-info"
+                            aria-label="What is basal metabolic rate?"
+                            data-tip="Your estimated basal metabolic rate (BMR), or the energy your body uses at rest. It is not a recommended daily food intake.">
+                        i
+                    </button>
+
+                    <span class="ht-break-label">
+                        Energy at rest (BMR):
+                    </span>
+
+                    <span class="ht-break-line">
+                        <strong id="calEnergyIntake"></strong>
+                    </span>
+
+                    <span class="ht-break-unit">cal</span>
+
+                </div>
+
+                <div class="ht-break-row">
+
+                    <button type="button"
+                            class="ht-info"
+                            aria-label="What is daily food goal?"
+                            data-tip="Estimated daily calorie goal based on your selected weight goal and activity level.">
+                        i
+                    </button>
+
+                    <span class="ht-break-label">
+                        Daily food goal:
+                    </span>
+
+                    <span class="ht-break-line">
+                        <strong id="calFoodGoal"></strong>
+                    </span>
+
+                    <span class="ht-break-unit">cal</span>
+
+                </div>
+
+                <div class="ht-break-row">
+
+                    <span class="ht-break-label">
+                        Change per week:
+                    </span>
+
+                    <span class="ht-break-line">
+                        <strong id="calWeeklyChange"></strong>
+                    </span>
+
+                    <span class="ht-break-unit"
+                          id="calChangeUnit">
+                        units a week
+                    </span>
+
+                </div>
+
+                <div class="ht-break-row">
+
+                    <span class="ht-break-label">
+                        Estimated time to goal:
+                    </span>
+
+                    <span class="ht-break-line">
+                        <strong id="calWeeksToGoal"></strong>
+                    </span>
+
+                    <span class="ht-break-unit">
+                        weeks
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- General Health Disclaimer -->
+
+        <p class="ht-cal-disclaimer">
+            This calculator provides estimates for general
+            wellness awareness only. Results are not medical
+            diagnoses or personalized nutrition prescriptions.
+            Consult your barangay health center for guidance,
+            particularly if you are under 20, pregnant,
+            breastfeeding, or have a medical condition.
+        </p>
+
+    </section>
+
+</div>
+
+@section Scripts {
+    <script src="~/js/health-tracker.js"
+            asp-append-version="true"></script>
+}

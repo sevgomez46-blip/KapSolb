@@ -1,0 +1,363 @@
+﻿/* ===== Admin Log In / Sign Up / Forgot / Reset (new Figma design) =====
+   Uses user-auth.css (same layout as the resident pages) + these brown-side changes.
+   The old card design (blobs, pills, auth-card) is no longer used. */
+
+.ua-admin .ua-right {
+    background: #6B3F22;
+    color: #F5EDE4;
+}
+
+.ua-admin .ua-label {
+    color: #F5EDE4;
+}
+
+.ua-admin .ua-input {
+    border: 2px solid #111;
+    box-shadow: 4px 4px 0 #111;
+}
+
+.ua-admin .ua-btn {
+    border: 2px solid #111;
+    box-shadow: 5px 5px 0 #111;
+}
+
+.ua-admin .ua-btn-pink {
+    background: #F7C6D3;
+    color: #1E1E1E;
+}
+
+.ua-admin .ua-title {
+    color: #F7C6D3;
+}
+
+.ua-admin .ua-lead,
+.ua-admin .ua-links,
+.ua-admin .ua-small {
+    color: #F5EDE4;
+}
+
+.ua-admin .ua-link,
+.ua-admin .ua-link:hover {
+    color: #FFD452;
+}
+
+.ua-admin .ua-pill {
+    color: #1E1E1E;
+    border-color: #111;
+}
+
+.ua-admin .ua-right .field-validation-error {
+    color: #FFB4B4;
+}
+
+/* Brown behind the see-through strip of auth-left.png, so there's no white gap next to the mascot */
+.ua-admin .ua-left {
+    background-color: #6B3F22;
+}
+
+/* ===== FINAL ADMIN AUTHENTICATION POLISH ===== */
+
+.auth-body {
+    font-family: "Segoe UI", Arial, sans-serif !important;
+    background: #3A1F12 !important;
+}
+
+.auth-shell {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+}
+
+.auth-left {
+    background-color: #FDF0CE !important;
+    background-size: cover !important;
+}
+
+.auth-right {
+    background: #3A1F12 !important;
+    padding: 24px 28px !important;
+    min-width: 0;
+}
+
+.auth-form {
+    width: 100% !important;
+    max-width: 740px !important;
+    padding: 24px 28px !important;
+    background: #FFF8E7 !important;
+    color: #3A1F12 !important;
+    border: 2px solid #3A1F12 !important;
+    border-radius: 16px !important;
+    box-shadow: 0 4px 0 #211008 !important;
+    box-sizing: border-box;
+}
+
+.auth-logo {
+    width: min(360px, 75%) !important;
+    margin-bottom: 18px !important;
+}
+
+.auth-form :is(h1, h2, h3, p, label, small) {
+    color: #3A1F12 !important;
+}
+
+.auth-title {
+    font-size: 1.8rem !important;
+    font-weight: 700 !important;
+}
+
+.auth-label,
+.auth-form label {
+    font-size: 1.1rem !important;
+    font-weight: 600 !important;
+    margin-bottom: 6px !important;
+}
+
+.auth-input {
+    font-size: 1.05rem !important;
+    min-height: 48px;
+    padding: 12px 16px !important;
+    background: #FFFFFF;
+    color: #3A1F12 !important;
+    border: 1.5px solid #3A1F12 !important;
+    border-radius: 10px !important;
+    box-shadow: none !important;
+    margin-bottom: 14px !important;
+}
+
+.auth-form input[type="password"] {
+    padding-right: 50px !important;
+}
+
+.auth-btn {
+    min-height: 48px;
+    font-size: 1.15rem !important;
+    font-weight: 700 !important;
+    padding: 13px 20px !important;
+    border-radius: 10px !important;
+    box-shadow: 0 3px 0 #3A1F12 !important;
+    cursor: pointer;
+}
+
+.auth-form a {
+    color: #3A1F12 !important;
+    font-weight: 700 !important;
+}
+
+    .auth-form a:hover {
+        text-decoration: underline;
+    }
+
+.auth-links,
+.auth-small,
+.auth-lead {
+    font-size: 1.05rem !important;
+    line-height: 1.5 !important;
+}
+
+.auth-links {
+    margin-top: 16px !important;
+}
+
+.auth-form .field-validation-error,
+.auth-form .text-danger {
+    color: #B00020 !important;
+}
+
+/* ===== RESPONSIVE ===== */
+
+@media (max-width: 1100px) {
+    .auth-shell {
+        grid-template-columns: 1fr !important;
+    }
+
+    .auth-left {
+        display: block !important;
+        min-height: 64px;
+        background: #FDF0CE !important;
+    }
+
+    .auth-left-text {
+        display: none !important;
+    }
+
+    .auth-right {
+        padding: 20px 24px 32px !important;
+    }
+}
+
+@media (max-width: 576px) {
+    .auth-right {
+        padding: 16px !important;
+    }
+
+    .auth-form {
+        padding: 18px 16px !important;
+    }
+
+    .auth-logo {
+        max-width: 250px !important;
+    }
+}
+
+/* ===== BALANCED ADMIN AUTHENTICATION ===== */
+
+:is(.auth-left-text, .ua-left-text, .a-left-text) {
+    left: 5% !important;
+    top: 50% !important;
+    transform: translateY(-50%);
+    width: 46% !important;
+    max-width: 46% !important;
+}
+
+    :is(.auth-left-text, .ua-left-text, .a-left-text) h1 {
+        font-size: clamp(2.8rem, 4.8vw, 5.2rem) !important;
+        font-weight: 800 !important;
+        line-height: 1.06 !important;
+        margin-bottom: 20px !important;
+        overflow-wrap: break-word;
+    }
+
+    :is(.auth-left-text, .ua-left-text, .a-left-text) p {
+        font-size: clamp(1.15rem, 1.65vw, 1.7rem) !important;
+        font-weight: 500 !important;
+        line-height: 1.45 !important;
+    }
+
+@media (max-width: 1100px) {
+    :is(.auth-left-text, .ua-left-text, .a-left-text) h1 {
+        font-size: 2.8rem !important;
+    }
+
+    :is(.auth-left-text, .ua-left-text, .a-left-text) p {
+        font-size: 1.1rem !important;
+    }
+}
+
+/* ===== READABLE AUTHENTICATION TYPOGRAPHY ===== */
+
+:is(.ua-body, .auth-body) {
+    font-family: "Segoe UI", Arial, sans-serif !important;
+    font-size: 16px !important;
+    line-height: 1.5;
+}
+
+/* Left-side welcome text */
+
+:is(.ua-left-text, .auth-left-text, .a-left-text) {
+    width: 48% !important;
+    max-width: 48% !important;
+}
+
+    :is(.ua-left-text, .auth-left-text, .a-left-text) h1 {
+        font-size: clamp(26px, 2.7vw, 46px) !important;
+        font-weight: 800 !important;
+        line-height: 1.15 !important;
+        margin-bottom: 16px !important;
+        color: #3A1F12 !important;
+        word-break: normal !important;
+        overflow-wrap: normal !important;
+        hyphens: none !important;
+    }
+
+    :is(.ua-left-text, .auth-left-text, .a-left-text) p {
+        font-size: clamp(15px, 1.15vw, 18px) !important;
+        font-weight: 500 !important;
+        line-height: 1.6 !important;
+        color: #3A1F12 !important;
+    }
+
+/* Form headings */
+
+:is(.ua-body, .auth-body) :is(.ua-title, .auth-title, .a-title, form h1, form h2) {
+    font-size: 26px !important;
+    font-weight: 700 !important;
+    line-height: 1.3 !important;
+    color: #3A1F12 !important;
+}
+
+/* Form labels */
+
+:is(.ua-body, .auth-body) :is(.ua-label, .auth-label, .a-label, form label) {
+    font-size: 16px !important;
+    font-weight: 600 !important;
+    color: #3A1F12 !important;
+}
+
+/* Input fields */
+
+:is(.ua-body, .auth-body) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]), select, textarea) {
+    font-size: 16px !important;
+    font-family: inherit !important;
+    color: #3A1F12 !important;
+}
+
+/* Readable placeholders */
+
+:is(.ua-body, .auth-body) input::placeholder,
+:is(.ua-body, .auth-body) textarea::placeholder {
+    color: #70635B !important;
+    opacity: 1 !important;
+    font-size: 15px !important;
+}
+
+/* Action buttons */
+
+:is(.ua-body, .auth-body) :is(.ua-btn, .auth-btn, .a-btn, button[type="submit"], input[type="submit"]) {
+    font-size: 16px !important;
+    font-weight: 700 !important;
+}
+
+/* Instructions and supporting text */
+
+:is(.ua-body, .auth-body) :is( .ua-small, .ua-lead, .ua-links, .ua-legal, .auth-small, .auth-lead, .auth-links, .a-small, .a-links, form p ) {
+    font-size: 15px !important;
+    line-height: 1.6 !important;
+    color: #3A1F12 !important;
+}
+
+/* Clickable links */
+
+:is(.ua-body, .auth-body) :is(.ua-link, .auth-link, .a-link) {
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    color: #3A1F12 !important;
+}
+
+.ua-link:hover,
+.auth-link:hover {
+    text-decoration: underline !important;
+}
+
+/* Back button */
+
+.ua-back,
+.auth-back,
+.a-back {
+    font-size: 14px !important;
+    font-weight: 700 !important;
+}
+
+/* Compact registration fields */
+
+.ua-body .ua-form-compact .ua-label,
+.ua-body .ua-form-compact .ua-input {
+    font-size: 15px !important;
+}
+
+/* Validation messages */
+
+:is(.ua-body, .auth-body) :is(.field-validation-error, .text-danger) {
+    font-size: 14px !important;
+    color: #B42318 !important;
+    font-weight: 500 !important;
+}
+
+/* Responsive typography */
+
+@media (max-width: 576px) {
+    :is(.ua-body, .auth-body) :is(.ua-title, .auth-title, .a-title) {
+        font-size: 23px !important;
+    }
+
+    :is(.ua-body, .auth-body) :is(.ua-small, .ua-links, .ua-lead, .ua-legal) {
+        font-size: 14px !important;
+    }
+}

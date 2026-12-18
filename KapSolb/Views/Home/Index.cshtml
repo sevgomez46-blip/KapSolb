@@ -1,8 +1,766 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@model List<KapSolb.Models.Announcement>
+@inject KapSolb.Services.Interfaces.IClinicInfoService ClinicInfo
+
+@{
+    ViewData["Title"] = "KapSolb";
+    Layout = null;
+
+    var services = new[]
+{
+    (
+        Title: "Calculate BMI",
+        Image: "bmi.png",
+        Css: "lp-pink",
+        Description: "Quickly check your Body Mass Index using your height and weight to see your current health category and get practical wellness tips."
+    ),
+    (
+        Title: "Calories Intake",
+        Image: "calories.png",
+        Css: "lp-cream",
+        Description: "Track your daily food and drink calories so you can keep tabs on balanced meals and everyday nutrition goals."
+    ),
+    (
+        Title: "BarangayCare Trivia",
+        Image: "trivia.png",
+        Css: "lp-orange",
+        Description: "Play bite-sized health quizzes and learn fun barangay wellness facts."
+    ),
+    (
+        Title: "Doctor Availability",
+        Image: "doctor.png",
+        Css: "lp-coral",
+        Description: "View up-to-date barangay health center schedules and see when doctors or nurses are available for consultations."
+    )
+};
+
+    var values = new[]
+    {
+        (
+            Title: "Accessibility & Simplicity",
+            Image: "value-accessibility.png",
+            Css: "lp-cream",
+            Description: "Presenting health tools and clinic information in clear, jargon-free language that any resident can easily navigate."
+        ),
+        (
+            Title: "Engaging Wellness",
+            Image: "value-wellness.png",
+            Css: "lp-pink",
+            Description: "Encouraging healthy daily habits through friendly, interactive learning like BarangayCare Trivia."
+        ),
+        (
+            Title: "Reliability & Transparency",
+            Image: "value-reliability.png",
+            Css: "lp-gray",
+            Description: "Keeping doctor availability schedules and barangay healthcare updates accurate and easy to check before visiting."
+        )
+    };
+
+    var team = new[]
+{
+    (
+        Name: "Gomez J.",
+        Role: "Backend<br />(User)",
+        Image: "gomez.png",
+        Css: "lp-cream"
+    ),
+    (
+        Name: "Lucernas J.",
+        Role: "Backend<br />(Admin)",
+        Image: "lucernas.png",
+        Css: "lp-peach"
+    ),
+    (
+        Name: "Reodique M.",
+        Role: "UI/UX & Frontend<br />(User)",
+        Image: "reodique.png",
+        Css: "lp-pink"
+    ),
+    (
+        Name: "Trayfalgar J.",
+        Role: "UI/UX & Frontend<br />(Admin)",
+        Image: "trayfalgar.png",
+        Css: "lp-gray"
+    )
+};
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0" />
+
+    <title>KapSolb | Barangay Healthcare</title>
+
+    <link rel="stylesheet"
+          href="~/css/landing.css"
+          asp-append-version="true" />
+</head>
+
+<body class="lp-body">
+
+    <!-- NAVIGATION -->
+
+    <header class="lp-header">
+
+        <a href="#home" class="lp-brand">
+            <img src="~/images/user-auth/kapsolb-logo-big.png"
+                 alt="KapSolb" />
+        </a>
+
+        <nav class="lp-nav" aria-label="Main navigation">
+
+            <a href="#home" class="lp-nav-link is-active">
+                Home
+            </a>
+
+            <a href="#services" class="lp-nav-link">
+                Services
+            </a>
+
+            <a href="#updates" class="lp-nav-link">
+                HealthCare Updates
+            </a>
+
+            <a href="#about" class="lp-nav-link">
+                About Us
+            </a>
+
+            <a asp-controller="Account"
+               asp-action="Choose"
+               class="lp-login">
+                Log In / Sign Up
+            </a>
+
+        </nav>
+
+    </header>
+
+    <main class="lp-main">
+
+        <!-- HERO -->
+
+        <section id="home" class="lp-hero">
+
+            <span class="lp-pill lp-pill-red lp-hero-pill-1"
+                  aria-hidden="true"></span>
+
+            <span class="lp-pill lp-pill-pink lp-hero-pill-2"
+                  aria-hidden="true"></span>
+
+            <div class="lp-hero-text">
+
+                <h1>
+                    Got a health question?
+                    <span>KapSolb</span>
+                    has the solution!
+                </h1>
+
+                <p>
+                    Check doctors' schedules and health care
+                    updates, calculate your BMI and daily
+                    calories, and play BarangayCare trivia
+                    games — All in one place.
+                </p>
+
+            </div>
+
+            <div class="lp-hero-art">
+
+                <img src="~/images/landing/mascot.png"
+                     alt="KapSolb superhero mascot"
+                     class="lp-hero-mascot" />
+
+                <div class="lp-mascot-badge">
+                    Barangay<br />
+                    Care!
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- SERVICES -->
+
+        <section id="services" class="lp-section lp-services">
+
+            <h2 class="lp-heading lp-pink">
+                Our Services
+            </h2>
+
+            <div class="lp-services-grid">
+
+                @foreach (var service in services)
+                {
+                    <button type="button"
+                            class="lp-flip-card @service.Css"
+                            aria-label="@service.Title: @service.Description"
+                            aria-expanded="false">
+
+                        <span class="lp-flip-inner">
+
+                            <!-- FRONT FACE -->
+
+                            <span class="lp-flip-front"
+                                  aria-hidden="true">
+
+                                <img src="~/images/landing/@service.Image"
+                                     alt="" />
+
+                                <span class="lp-flip-title">
+                                    @service.Title
+                                </span>
+
+                            </span>
+
+                            <!-- BACK FACE -->
+
+                            <span class="lp-flip-back"
+                                  aria-hidden="true">
+
+                                <span class="lp-flip-back-header">
+
+                                    <img src="~/images/landing/@service.Image"
+                                         alt="" />
+
+                                    <span class="lp-flip-back-title">
+                                        @service.Title
+                                    </span>
+
+                                </span>
+
+                                <span class="lp-flip-description">
+                                    @service.Description
+                                </span>
+
+                            </span>
+
+                        </span>
+
+                    </button>
+                }
+
+            </div>
+
+        </section>
+
+        <!-- HEALTHCARE UPDATES -->
+
+        <section id="updates" class="lp-section lp-updates">
+
+            <h2 class="lp-heading lp-pink">
+                HealthCare Updates
+            </h2>
+
+            <p class="lp-section-lead">
+                Latest barangay health advisories, schedules,
+                and community wellness news.
+            </p>
+
+            @if (Model.Count == 0)
+            {
+                <p class="lp-empty">
+                    No healthcare announcements yet.
+                    Please check again soon.
+                </p>
+            }
+            else
+            {
+                <div class="lp-updates-grid">
+
+                    @for (int i = 0; i < Model.Count; i++)
+                    {
+                        var announcement = Model[i];
+                        var type = announcement.Type?.Trim() ?? "";
+
+                        bool isVaccination = type.Contains(
+                            "vaccin",
+                            StringComparison.OrdinalIgnoreCase);
+
+                        bool isCheckup = type.Contains(
+                            "check",
+                            StringComparison.OrdinalIgnoreCase);
+
+                        bool isAdvisory =
+                            string.IsNullOrWhiteSpace(type) ||
+                            type.Contains(
+                                "advisory",
+                                StringComparison.OrdinalIgnoreCase);
+
+                        var displayType = isAdvisory
+                            ? "Health Advisory"
+                            : type;
+
+                        var cardCss = isAdvisory
+                            ? "lp-yellow"
+                            : isVaccination
+                                ? "lp-cream"
+                                : isCheckup
+                                    ? "lp-pink"
+                                    : "lp-gray";
+
+                        var dialogTitleId = $"lp-announcement-title-{i}";
+
+                        <article class="lp-update-card @cardCss">
+
+                            <div class="lp-update-type">
+                                @displayType
+                            </div>
+
+                            <h3>@announcement.Title</h3>
+
+                            <p class="lp-update-message">
+                                @announcement.Message
+                            </p>
+
+                            <button type="button"
+                                    class="lp-read-more"
+                                    aria-haspopup="dialog"
+                                    aria-label="Read more about @announcement.Title"
+                                    onclick="this.nextElementSibling.showModal()">
+                                Read More
+                                <span aria-hidden="true">→</span>
+                            </button>
+
+                            <dialog class="lp-update-modal"
+                                    aria-labelledby="@dialogTitleId">
+
+                                <div class="lp-update-modal-header">
+
+                                    <span class="lp-update-modal-type">
+                                        @displayType
+                                    </span>
+
+                                    <form method="dialog">
+                                        <button type="submit"
+                                                class="lp-update-close"
+                                                aria-label="Close announcement">
+                                            ×
+                                        </button>
+                                    </form>
+
+                                </div>
+
+                                <div class="lp-update-modal-body">
+
+                                    <h3 id="@dialogTitleId">
+                                        @announcement.Title
+                                    </h3>
+
+                                    <p class="lp-update-full-message">
+                                        @announcement.Message
+                                    </p>
+
+                                    @if (!isAdvisory)
+                                    {
+                                        @if (!string.IsNullOrWhiteSpace(
+                                            announcement.Schedule))
+                                        {
+                                            <p class="lp-update-modal-detail">
+                                                <strong>When:</strong>
+                                                @announcement.Schedule
+                                            </p>
+                                        }
+
+                                        @if (!string.IsNullOrWhiteSpace(
+                                            announcement.Location))
+                                        {
+                                            <p class="lp-update-modal-detail">
+                                                <strong>Where:</strong>
+                                                @announcement.Location
+                                            </p>
+                                        }
+                                    }
+
+                                </div>
+
+                                <div class="lp-update-modal-footer">
+                                    <form method="dialog">
+                                        <button type="submit"
+                                                class="lp-update-done">
+                                            Close
+                                        </button>
+                                    </form>
+                                </div>
+
+                            </dialog>
+
+                        </article>
+                    }
+
+                </div>
+            }
+
+        </section>
+
+        <!-- ABOUT US -->
+
+        <section id="about" class="lp-section lp-about">
+
+            <h2 class="lp-heading lp-pink">
+                About Us
+            </h2>
+
+            <div class="lp-about-grid">
+
+                <div class="lp-about-art">
+
+                    <span class="lp-pill lp-pill-red"
+                          aria-hidden="true"></span>
+
+                    <img src="~/images/landing/mascot.png"
+                         alt="KapSolb mascot" />
+
+                    <span class="lp-pill lp-pill-pink"
+                          aria-hidden="true"></span>
+
+                </div>
+
+                <div class="lp-about-copy">
+
+                    <h3>
+                        <u>KapSolb:</u> Your Friendly Barangay
+                        Health Companion
+                    </h3>
+
+                    <p>
+                        Derived from the Filipino words
+                        <u><i>Kapsula</i> (capsule)</u> and
+                        <u><i>Solusyon</i> (solution)</u>,
+                        <strong>KapSolb</strong> is a
+                        Barangay Healthcare Web Application
+                        built to bring friendly, accessible
+                        health guidance closer to local
+                        residents.
+                    </p>
+
+                    <h3>Our Goal</h3>
+
+                    <p>
+                        Simplify everyday wellness in one
+                        place—allowing residents to check
+                        doctor availability, stay informed
+                        on barangay healthcare updates,
+                        calculate their BMI and daily calorie
+                        intake, and learn healthy habits
+                        through interactive BarangayCare
+                        trivia games.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <!-- CORE VALUES -->
+
+            <h2 class="lp-subheading">CORE VALUES</h2>
+
+            <div class="lp-values-grid">
+
+                @foreach (var value in values)
+                {
+                    <article class="lp-value-card @value.Css">
+
+                        <img src="~/images/landing/@value.Image"
+                             alt="" />
+
+                        <h3>@value.Title</h3>
+
+                        <p>@value.Description</p>
+
+                    </article>
+                }
+
+            </div>
+
+            <!-- TEAM -->
+
+            <h2 class="lp-subheading">MEET THE TEAM</h2>
+
+            <div class="lp-team-grid">
+
+                @foreach (var member in team)
+                {
+                    <article class="lp-team-card @member.Css">
+
+                        <img src="~/images/landing/@member.Image"
+                             alt="@member.Name" />
+
+                        <h3>@member.Name</h3>
+
+                        <p>@Html.Raw(member.Role)</p>
+
+                    </article>
+                }
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+
+    <footer class="lp-footer">
+
+        <div class="lp-footer-card">
+
+            <!-- Decorations -->
+
+            <span class="lp-pill lp-pill-red lp-footer-pill-1"
+                  aria-hidden="true"></span>
+
+            <span class="lp-pill lp-pill-pink lp-footer-pill-2"
+                  aria-hidden="true"></span>
+
+            <span class="lp-pill lp-pill-red lp-footer-pill-3"
+                  aria-hidden="true"></span>
+
+            <!-- Logo -->
+
+            <div class="lp-footer-logo">
+
+                <img src="~/images/landing/logo.png"
+                     alt="KapSolb" />
+
+            </div>
+
+            <!-- Quick Links -->
+
+            <div class="lp-footer-column">
+
+                <h3>Quick Links</h3>
+
+                <a href="#home">Home</a>
+                <a href="#services">Services</a>
+                <a href="#updates">Healthcare Updates</a>
+                <a href="#about">About Us</a>
+
+                <a asp-controller="Account"
+                   asp-action="Choose">
+                    Log In / Sign Up
+                </a>
+
+            </div>
+
+            <!-- Barangay Health Center -->
+
+            <div class="lp-footer-column">
+
+                @{
+                    var footerContact = await ClinicInfo.GetFooterAsync();
+                    var clinic = ViewBag.ClinicSettings as KapSolb.Models.ClinicSetting;
+
+                    var clinicName = clinic?.ClinicName ?? "";
+                    var clinicHours = footerContact.OperatingHours;
+                    var clinicHotline = footerContact.EmergencyNumber;
+                    var clinicMobile = footerContact.ContactNumber;
+                    var clinicEmail = clinic?.ContactEmail ?? "";
+                    var clinicAddress = clinic?.Address ?? "";
+
+                    bool hasClinicInfo =
+                        !string.IsNullOrWhiteSpace(clinicAddress) ||
+                        !string.IsNullOrWhiteSpace(clinicHours) ||
+                        !string.IsNullOrWhiteSpace(clinicMobile) ||
+                        !string.IsNullOrWhiteSpace(clinicEmail) ||
+                        !string.IsNullOrWhiteSpace(clinicHotline);
+
+                }
+
+                <h3>
+                    @(string.IsNullOrWhiteSpace(clinicName)
+                        ? "Barangay Health Center"
+                        : clinicName)
+                </h3>
+
+                @if (hasClinicInfo)
+                {
+                    if (!string.IsNullOrWhiteSpace(clinicAddress))
+                    {
+                        <p>
+                            <strong>Address:</strong><br />
+                            @clinicAddress
+                        </p>
+                    }
+
+                    if (!string.IsNullOrWhiteSpace(clinicHours))
+                    {
+                        <p>
+                            <strong>Operating Hours:</strong><br />
+                            @clinicHours
+                        </p>
+                    }
+
+                    if (!string.IsNullOrWhiteSpace(clinicMobile))
+                    {
+                        <p>
+                            <strong>Contact Number:</strong><br />
+                            @clinicMobile
+                        </p>
+                    }
+
+                    if (!string.IsNullOrWhiteSpace(clinicEmail))
+                    {
+                        <p>
+                            <strong>Email:</strong><br />
+                            <a href="mailto:@clinicEmail">
+                                @clinicEmail
+                            </a>
+                        </p>
+                    }
+
+                    if (!string.IsNullOrWhiteSpace(clinicHotline))
+                    {
+                        <p class="lp-footer-hotline">
+                            <strong>Emergency Hotline:</strong><br />
+                            @clinicHotline
+                        </p>
+                    }
+                }
+                else
+                {
+                    <p>
+                        Contact your barangay health center
+                        for assistance.
+                    </p>
+                }
+
+            </div>
+
+            <!-- Legal and Agreements -->
+
+            <div class="lp-footer-column">
+
+                <h3>Legal &amp; Agreements</h3>
+
+                <a asp-controller="Home"
+                   asp-action="Privacy">
+                    Privacy Policy
+                </a>
+
+                <a asp-controller="Home"
+                   asp-action="Terms">
+                    Terms of Agreement
+                </a>
+
+            </div>
+
+        </div>
+
+        <!-- Copyright -->
+
+        <div class="lp-copyright">
+            &copy; 2026 KapSolb — PUP BSCS 2-5
+        </div>
+
+    </footer>
+
+    <script>
+            (function () {
+                const links = document.querySelectorAll(
+                    ".lp-nav-link"
+                );
+
+                function updateActiveLink() {
+                    let active = "#home";
+
+                    links.forEach(function (link) {
+                        const href = link.getAttribute("href");
+
+                        if (!href) return;
+
+                        const section =
+                            document.querySelector(href);
+
+                        if (section &&
+                            section.getBoundingClientRect().top <= 160) {
+                            active = href;
+                        }
+                    });
+
+                    links.forEach(function (link) {
+                        link.classList.toggle(
+                            "is-active",
+                            link.getAttribute("href") === active
+                        );
+                    });
+                }
+
+                window.addEventListener(
+                    "scroll",
+                    updateActiveLink,
+                    { passive: true }
+                );
+
+                window.addEventListener(
+                    "resize",
+                    updateActiveLink
+                );
+
+                updateActiveLink();
+            })();
+    </script>
+
+    <script>
+            (function () {
+
+                var canHover = window.matchMedia(
+                    "(hover: hover) and (pointer: fine)"
+                );
+
+                document.querySelectorAll(".lp-flip-card")
+                    .forEach(function (card) {
+
+                        var hovered = false;
+                        var tapped = false;
+
+                        function render() {
+                            var flipped = hovered || tapped;
+
+                            card.classList.toggle(
+                                "is-flipped", flipped
+                            );
+
+                            card.setAttribute(
+                                "aria-expanded",
+                                flipped ? "true" : "false"
+                            );
+                        }
+
+                        card.addEventListener("mouseenter", function () {
+                            if (!canHover.matches) return;
+
+                            hovered = true;
+                            render();
+                        });
+
+                        card.addEventListener("mouseleave", function () {
+                            if (!canHover.matches) return;
+
+                            hovered = false;
+                            tapped = false;
+                            render();
+                        });
+
+                        card.addEventListener("click", function () {
+                            if (hovered) return;
+
+                            tapped = !tapped;
+                            render();
+                        });
+
+                        card.addEventListener("blur", function () {
+                            if (!hovered) {
+                                tapped = false;
+                                render();
+                            }
+                        });
+
+                    });
+
+            })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,268 @@
+﻿@model KapSolb.ViewModels.AppointmentDetailsViewModel
+
+@{
+    var statusClass = Model.Status switch
+    {
+        "Pending" => "mine-status--pending",
+        "Confirmed" => "mine-status--confirmed",
+        "Rescheduled" => "mine-status--rescheduled",
+        "Approved" => "mine-status--approved",
+        "Ready for Pickup" => "mine-status--ready",
+        "Completed" => "mine-status--completed",
+        "Cancelled" => "mine-status--cancelled",
+        _ => "mine-status--pending"
+    };
+
+    var patientType = ViewData["PatientType"] as string;
+    var relationship = ViewData["Relationship"] as string;
+    var statusReason = ViewData["StatusReason"] as string;
+    var requestNotes = ViewData["RequestNotes"] as string;
+
+    bool isRequest = ViewData["IsAssistanceRequest"] is true;
+
+    bool hasPatientType =
+        patientType == "Self" || patientType == "Other";
+
+    bool isOther = patientType == "Other";
+}
+
+<style>
+    .details-status-reason {
+        margin-top: 16px;
+        padding: 12px 16px;
+        border: 2px solid #B81D1D;
+        border-radius: 12px;
+        background: #FCE0DF;
+        color: #921717;
+        overflow-wrap: anywhere;
+    }
+
+    .details-status-reason--rescheduled {
+        background: #FFF1BE;
+        border-color: #C18A00;
+        color: #795000;
+    }
+
+    .details-status-reason strong {
+        display: block;
+        margin-bottom: 6px;
+    }
+
+    .details-status-reason p {
+        margin: 0;
+        line-height: 1.5;
+    }
+
+    .details-notes-box {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    .details-notes + .details-notes {
+        margin-top: 14px;
+    }
+
+    .details-value {
+        overflow-wrap: anywhere;
+    }
+</style>
+
+<div class="details-card">
+
+    <div class="details-top">
+
+        <span class="mine-code">
+            #@Model.Code
+        </span>
+
+        <span class="mine-status @statusClass">
+            @Model.Status
+        </span>
+
+    </div>
+
+    <div class="details-grid">
+
+        <!-- Category -->
+
+        <div class="details-row">
+
+            <span class="details-label">
+                Category
+            </span>
+
+            <span class="details-value">
+                @Model.ServiceCategory
+            </span>
+
+        </div>
+
+        <!-- Specific Service -->
+        @if (!string.IsNullOrWhiteSpace(Model.SpecificService))
+        {
+            <div class="details-row">
+
+                <span class="details-label">
+                    @(isRequest ? "Assistance Type" : "Service")
+                </span>
+
+                <span class="details-value">
+                    @Model.SpecificService
+                </span>
+
+            </div>
+        }
+
+        <!-- Date -->
+
+        <div class="details-row">
+
+            <span class="details-label">
+                @(isRequest ? "Preferred Claim Date" : "Appointment Date")
+            </span>
+
+            <span class="details-value">
+                @Model.Date.ToString("MMMM dd, yyyy")
+            </span>
+
+        </div>
+
+        <!-- Time Slot / Pickup Time -->
+
+        <div class="details-row">
+
+            <span class="details-label">
+                @(isRequest ? "Preferred Pickup Time / Method" : "Time Slot")
+            </span>
+
+            <span class="details-value">
+                @(string.IsNullOrWhiteSpace(Model.TimeSlot)
+                    ? "Not specified"
+                    : Model.TimeSlot)
+            </span>
+
+        </div>
+
+        <!-- Self or Other -->
+        @if (hasPatientType)
+        {
+            <div class="details-row">
+
+                <span class="details-label">
+                    @(isRequest ? "Request For" : "Appointment For")
+                </span>
+
+                <span class="details-value">
+                    @(isOther ? "Other Person" : "Self")
+                </span>
+
+            </div>
+        }
+
+        <!-- Patient Name -->
+
+        <div class="details-row">
+
+            <span class="details-label">
+                @(hasPatientType ? "Patient Name" : "Resident Name")
+            </span>
+
+            <span class="details-value">
+                @(string.IsNullOrWhiteSpace(Model.Name)
+                    ? "—"
+                    : Model.Name)
+            </span>
+
+        </div>
+
+        <!-- Relationship -->
+        @if (isOther && !string.IsNullOrWhiteSpace(relationship))
+        {
+            <div class="details-row">
+
+                <span class="details-label">
+                    Relationship to Account Owner
+                </span>
+
+                <span class="details-value">
+                    @relationship
+                </span>
+
+            </div>
+        }
+
+        <!-- Barangay Health ID -->
+
+        <div class="details-row">
+
+            <span class="details-label">
+                @(hasPatientType
+                    ? "Account Owner's Barangay Health ID"
+                    : "Barangay Health ID")
+            </span>
+
+            <span class="details-value">
+                @(string.IsNullOrWhiteSpace(Model.BarangayHealthId)
+                    ? "—"
+                    : Model.BarangayHealthId)
+            </span>
+
+        </div>
+
+    </div>
+
+    <!-- Request Details or Appointment Notes -->
+
+    <div class="details-notes">
+
+        <span class="details-label">
+            @(isRequest
+                ? "Specific Medicine / Request Details"
+                : "Notes / Symptoms")
+        </span>
+
+        <p class="details-notes-box">
+            @(string.IsNullOrWhiteSpace(Model.Details)
+                ? "No additional details provided."
+                : Model.Details)
+        </p>
+
+    </div>
+
+    <!-- FE-25: Additional Notes / Prescription Reference -->
+    @if (isRequest)
+    {
+        <div class="details-notes">
+
+            <span class="details-label">
+                Additional Notes / Prescription Reference
+            </span>
+
+            <p class="details-notes-box">
+                @(string.IsNullOrWhiteSpace(requestNotes)
+                        ? "No additional notes provided."
+                        : requestNotes)
+            </p>
+
+        </div>
+    }
+
+    <!-- Cancellation or Rescheduling Reason -->
+    @if (!string.IsNullOrWhiteSpace(statusReason))
+    {
+        <div class="details-status-reason @(Model.Status == "Rescheduled" ? "details-status-reason--rescheduled" : "")">
+
+            <strong>
+                @(Model.Status == "Cancelled"
+                    ? "Cancellation Reason"
+                    : Model.Status == "Rescheduled"
+                        ? "Rescheduling Reason"
+                        : "Status Reason")
+            </strong>
+
+            <p>@statusReason</p>
+
+        </div>
+    }
+
+</div>

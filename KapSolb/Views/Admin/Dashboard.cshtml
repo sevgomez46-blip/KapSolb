@@ -1,0 +1,281 @@
+﻿@model KapSolb.ViewModels.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    Layout = "_AdminLayout";
+    var todayIso = DateTime.Today.ToString("yyyy-MM-dd");
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
+}
+
+<div class="db-page">
+    <div class="db-deco db-blob-top"></div>
+
+    <!-- Header -->
+    <div class="db-header">
+        <h1>Welcome, @Model.AdminName!</h1>
+        <span class="db-date">@Model.TodayText</span>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="db-alert db-alert-success">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="db-alert db-alert-error">@TempData["Error"]</div>
+    }
+
+    <!-- 4 stat cards -->
+    <div class="db-stats">
+        <!-- Pending Requests / Appointments -->
+        <div class="db-stat db-stat-pink">
+            <span class="db-stat-title">Pending Requests / Appointments</span>
+            <span class="num">@Model.PendingTotal</span>
+            <div class="db-stat-links">
+                <a class="db-chip" asp-controller="AdminAppointment" asp-action="Index" asp-route-status="Pending">
+                    @Model.PendingAppointments @(Model.PendingAppointments == 1 ? "appointment" : "appointments") ›
+                </a>
+                <a class="db-chip" asp-controller="AdminRequest" asp-action="Index" asp-route-status="Pending">
+                    @Model.PendingRequests @(Model.PendingRequests == 1 ? "request" : "requests") ›
+                </a>
+            </div>
+        </div>
+
+        <!-- Active Advisories -->
+        <div class="db-stat db-stat-yellow">
+            <span class="db-stat-title">Active Advisories</span>
+            <span class="num">@Model.ActiveAdvisories</span>
+            <div class="db-stat-links">
+                <a class="db-chip" asp-controller="Announcement" asp-action="Index" asp-route-create="true">+ Create new</a>
+            </div>
+        </div>
+
+        <!-- Stocks Running Low (opens pop-up) -->
+        <button type="button" class="db-stat db-stat-green db-stat-click"
+                data-bs-toggle="modal" data-bs-target="#dbLowStockModal">
+            <span class="db-stat-title">Stocks Running Low</span>
+            <span class="num">@Model.RunningLow</span>
+            <span class="db-chip">@Model.CriticalLow critical · View list ›</span>
+        </button>
+
+        <!-- Doctors On Duty -->
+        <div class="db-stat db-stat-orange">
+            <span class="db-stat-title">Doctors On Duty</span>
+            <span class="num">@Model.DoctorsOnDuty</span>
+            <small>of @Model.StaffTotal staff today</small>
+        </div>
+    </div>
+
+    <div class="db-main">
+        <!-- Today's Appointments -->
+        <section class="db-panel db-panel-tall">
+            <div class="db-blob-bottom"></div>
+            <div class="db-panel-head">
+                <h2>Today's Appointments <span class="db-count">@Model.TodayCount</span></h2>
+                <a class="db-btn db-btn-pink" asp-controller="AdminAppointment" asp-action="Index" asp-route-status="Today">View all</a>
+            </div>
+
+            @if (!Model.TodayAppointments.Any())
+            {
+                <p class="db-empty">No appointments today.</p>
+            }
+
+            @foreach (var a in Model.TodayAppointments)
+            {
+                <div class="db-appt">
+                    <div>
+                        <div class="code">#@a.Code</div>
+                        <h3>@a.PatientName</h3>
+                        <div class="service">@a.ServiceName • @a.Room</div>
+                        <div class="when">@a.TimeSlot</div>
+                    </div>
+                    <div class="db-appt-right">
+                        <span class="db-status db-status-@a.Status.ToLower()">@a.Status</span>
+                        <div class="db-appt-actions">
+                            <a class="db-btn db-btn-pink" asp-controller="AdminAppointment" asp-action="Index"
+                               asp-route-status="Today" asp-route-open="@a.Code">View Details</a>
+
+                            @if (a.Status == "Pending")
+                            {
+                                <form method="post" asp-action="Approve">
+                                    <input type="hidden" name="id" value="@a.Id" />
+                                    <button type="submit" class="db-btn db-btn-green">Approve</button>
+                                </form>
+                            }
+
+                            @if (a.Status == "Pending" || a.Status == "Confirmed" || a.Status == "Rescheduled")
+                            {
+                                <button type="button" class="db-btn db-btn-yellow" data-reschedule
+                                        data-id="@a.Id"
+                                        data-patient="@a.PatientName"
+                                        data-code="@a.Code"
+                                        data-date="@a.Start.ToString("yyyy-MM-dd")"
+                                        data-slot="@a.TimeSlot">
+                                    Reschedule
+                                </button>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </section>
+
+        <div class="db-side">
+            <!-- Doctors on Duty -->
+            <section class="db-panel">
+                <h2>Doctors on Duty</h2>
+
+                @if (!Model.OnDuty.Any())
+                {
+                    <p class="db-empty">No one is on duty today.</p>
+                }
+
+                @foreach (var d in Model.OnDuty)
+                {
+                    <div class="db-duty-row">
+                        <div>
+                            <b>@d.Name</b>
+                            <small>@d.Position • @d.Room</small>
+                        </div>
+                        <span class="db-duty-hours">@d.HoursText</span>
+                    </div>
+                }
+
+                <a class="db-btn db-btn-dark db-btn-lg db-mt" asp-controller="Doctor" asp-action="Index">Doctor Schedule</a>
+            </section>
+
+            <!-- Clinic Activity -->
+            <section class="db-panel db-activity">
+                <h2>Clinic Activity</h2>
+                <div class="big">@Model.ServedThisYear</div>
+                <p>patients served in @Model.Year</p>
+                <p class="db-activity-sub">@Model.AppointmentsThisYear appointments booked this year</p>
+                <p class="db-activity-sub">@Model.ResidentsTotal registered residents</p>
+                <img class="db-mascot" src="~/images/dashboard/mascot-dashboard.png" alt="" />
+            </section>
+        </div>
+    </div>
+</div>
+
+<!-- ===== Stocks Running Low pop-up ===== -->
+<div class="modal fade db-modal" id="dbLowStockModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <h2>Stocks Running Low</h2>
+            <p class="db-sub">@Model.RunningLow medicine(s) need restocking</p>
+
+            <div class="db-modal-list">
+                @if (!Model.LowStock.Any())
+                {
+                    <p class="db-empty">All medicines are well stocked.</p>
+                }
+                @foreach (var s in Model.LowStock)
+                {
+                    <div class="db-stock-row">
+                        <span>@s.Name</span>
+                        <span class="db-qty @(s.IsCritical ? "db-qty-critical" : "db-qty-low")">@s.Quantity @s.Unit</span>
+                    </div>
+                }
+            </div>
+
+            <div class="db-modal-actions">
+                <a class="db-btn db-btn-dark" asp-controller="Stock" asp-action="Index">View all stocks</a>
+                <button type="button" class="db-btn db-btn-pink" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== Reschedule pop-up ===== -->
+<div class="modal fade db-modal" id="dbRescheduleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <h2>Reschedule Appointment</h2>
+            <p class="db-sub" id="dbRsWho"></p>
+
+            <form method="post" asp-action="Reschedule">
+                <input type="hidden" name="id" id="dbRsId" />
+
+                <label for="dbRsDate">New Date</label>
+                <input type="date" class="db-input" name="newDate" id="dbRsDate" min="@todayIso" required />
+
+                <label for="dbRsSlot">Time Slot</label>
+                <select class="db-input" name="timeSlot" id="dbRsSlot" required>
+                    <option value="">Choose a time slot</option>
+                    @foreach (var slot in Model.TimeSlots)
+                    {
+                        <option value="@slot" data-end="@((int)KapSolb.Models.ClinicSlots.EndOf(slot).TotalMinutes)">@slot</option>
+                    }
+                </select>
+                <small class="db-hint" id="dbRsHint">Slots that already passed today are disabled.</small>
+
+                <label for="dbRsReason">Reason (sent to the patient)</label>
+                <textarea class="db-input" name="reason" id="dbRsReason" maxlength="300" required
+                          placeholder="e.g., The doctor is not available at that time."></textarea>
+
+                <div class="db-modal-actions">
+                    <button type="submit" class="db-btn db-btn-green">Confirm</button>
+                    <button type="button" class="db-btn db-btn-red" data-bs-dismiss="modal">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const todayStr = '@todayIso';
+            const modal = new bootstrap.Modal(document.getElementById('dbRescheduleModal'));
+            const dateInput = document.getElementById('dbRsDate');
+            const slotSelect = document.getElementById('dbRsSlot');
+            const hint = document.getElementById('dbRsHint');
+
+            // Disable slots that already ended today (Morning after 11:00 AM, Afternoon after 4:00 PM)
+            function updateSlots() {
+                const isToday = dateInput.value === todayStr;
+                const now = new Date();
+                const nowMins = now.getHours() * 60 + now.getMinutes();
+                let anyOpen = false;
+
+                Array.from(slotSelect.options).forEach(function (o) {
+                    if (!o.value) return;
+                    o.disabled = isToday && nowMins >= parseInt(o.dataset.end, 10);
+                    if (!o.disabled) anyOpen = true;
+                });
+
+                const chosen = slotSelect.options[slotSelect.selectedIndex];
+                if (!chosen || chosen.disabled) {
+                    const first = Array.from(slotSelect.options).find(function (o) { return o.value && !o.disabled; });
+                    slotSelect.value = first ? first.value : '';
+                }
+
+                hint.textContent = anyOpen
+                    ? 'Slots that already passed today are disabled.'
+                    : 'No more slots today. Choose another day.';
+            }
+
+            dateInput.addEventListener('change', function () {
+                if (dateInput.value && dateInput.value < todayStr) dateInput.value = '';
+                updateSlots();
+            });
+
+            document.querySelectorAll('[data-reschedule]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    const d = btn.dataset;
+                    document.getElementById('dbRsId').value = d.id;
+                    document.getElementById('dbRsWho').textContent = d.patient + ' • #' + d.code;
+                    document.getElementById('dbRsReason').value = '';
+                    dateInput.value = d.date < todayStr ? todayStr : d.date;
+                    slotSelect.value = (d.slot || '').toLowerCase().includes('afternoon')
+                        ? '@KapSolb.Models.ClinicSlots.Afternoon'
+                        : '@KapSolb.Models.ClinicSlots.Morning';
+                    updateSlots();
+                    modal.show();
+                });
+            });
+        })();
+    </script>
+}

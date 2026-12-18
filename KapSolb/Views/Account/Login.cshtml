@@ -1,0 +1,164 @@
+﻿@model KapSolb.ViewModels.LoginViewModel
+
+@{
+    ViewData["Title"] = "Log In";
+    Layout = "_UserAuthLayout";
+    ViewData["AuthHeading"] = "HELLO!";
+    ViewData["AuthText"] = "Welcome to KapSolb: Barangay Healthcare Web Application";
+    ViewData["BackUrl"] = Url.Action("Choose", "Account");
+}
+
+<img class="ua-logo"
+     src="~/images/user-auth/kapsolb-logo-big.png"
+     alt="KapSolb!" />
+
+<form class="ua-form"
+      asp-action="Login"
+      method="post">
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="ua-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    <div asp-validation-summary="ModelOnly"
+         class="ua-error">
+    </div>
+
+    <!-- Email -->
+    <label asp-for="Username" class="ua-label">
+        E-mail
+    </label>
+
+    <input asp-for="Username"
+           type="email"
+           class="ua-input"
+           placeholder="Enter your e-mail"
+           autocomplete="username"
+           required />
+
+    <span asp-validation-for="Username"></span>
+
+    <!-- Password -->
+    <label asp-for="Password" class="ua-label">
+        Password
+    </label>
+
+    <div class="ua-password-field">
+
+        <input asp-for="Password"
+               type="password"
+               class="ua-input"
+               placeholder="Password"
+               autocomplete="current-password" />
+
+        <button type="button"
+                class="ua-password-toggle"
+                aria-controls="Password"
+                aria-label="Show password"
+                title="Show password">
+
+            <svg viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2"
+                 stroke-linecap="round"
+                 stroke-linejoin="round"
+                 aria-hidden="true">
+
+                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
+
+                <circle cx="12" cy="12" r="3" />
+
+                <path class="ua-eye-slash"
+                      d="M3 3L21 21" />
+
+            </svg>
+
+        </button>
+
+    </div>
+
+    <span asp-validation-for="Password"></span>
+
+    <button type="submit"
+            class="ua-btn ua-btn-brown">
+        Log In
+    </button>
+
+    <div class="ua-links">
+
+        <a class="ua-link ua-link-plain"
+           asp-action="ForgotPassword">
+            Forgot password?
+        </a>
+
+        <br />
+
+        Don't have an account?
+
+        <a class="ua-link"
+           asp-action="Register">
+            Sign Up
+        </a>
+
+    </div>
+
+</form>
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        (function () {
+
+            document.querySelectorAll(".ua-password-toggle")
+                .forEach(function (button) {
+
+                    if (!(button instanceof HTMLButtonElement)) {
+                        return;
+                    }
+
+                    button.addEventListener("click", function () {
+
+                        const inputId =
+                            button.getAttribute("aria-controls");
+
+                        if (!inputId) return;
+
+                        const input =
+                            document.getElementById(inputId);
+
+                        if (!(input instanceof HTMLInputElement)) {
+                            return;
+                        }
+
+                        const show =
+                            input.type === "password";
+
+                        input.type = show
+                            ? "text"
+                            : "password";
+
+                        button.classList.toggle(
+                            "is-visible", show
+                        );
+
+                        const label = show
+                            ? "Hide password"
+                            : "Show password";
+
+                        button.setAttribute(
+                            "aria-label", label
+                        );
+
+                        button.title = label;
+                    });
+                });
+
+        })();
+    </script>
+}

@@ -1,0 +1,527 @@
+﻿@model KapSolb.ViewModels.UserDashboardViewModel
+
+@{
+    ViewData["Title"] = "Dashboard";
+    Layout = "_UserLayout";
+    ViewData["HasUnreadNotifications"] = Model.UnreadNotifications > 0;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/user-dashboard.css" asp-append-version="true" />
+
+    <style>
+        .db-detail-modal .modal-content {
+            background: #FFF0CA;
+            border: 3px solid var(--u-brown);
+            border-radius: 20px;
+            color: var(--u-brown);
+            overflow: hidden;
+        }
+
+        .db-detail-modal .modal-header {
+            background: var(--u-pink);
+            border-bottom: 3px solid var(--u-brown);
+        }
+
+        .db-detail-modal .modal-title {
+            font-weight: 700;
+            font-size: 1.7rem;
+        }
+
+        .db-detail-modal .modal-body {
+            padding: 24px;
+            overflow-wrap: anywhere;
+        }
+
+        .db-detail-modal .modal-footer {
+            border-top: 1px solid var(--u-brown);
+        }
+
+        .db-detail-modal .db-card-btn {
+            min-width: 0;
+            max-width: 100%;
+        }
+
+        .db-advisory-message {
+            white-space: pre-line;
+            font-size: 1.1rem;
+            text-align: left;
+            line-height: 1.5;
+        }
+
+        #dbAnnouncementDetails .modal-body > p {
+            margin: 0 0 16px;
+            line-height: 1.5;
+        }
+
+            #dbAnnouncementDetails .modal-body > p:last-child {
+                margin-bottom: 0;
+            }
+    </style>
+}
+
+<div class="db-page">
+
+    <!-- Welcome and notification banners -->
+    <div class="db-top">
+
+        <div class="db-welcome">
+
+            <h1 class="db-title">Welcome, @Model.FirstName!</h1>
+
+            <p class="db-health-id">
+                Barangay Health Id:
+                <span class="db-nowrap">#@Model.BarangayHealthId</span>
+            </p>
+
+            <div class="db-banners">
+
+                <!-- Latest announcement -->
+                @if (Model.LatestAnnouncement != null)
+                {
+                    <a class="db-banner"
+                       href="#dbAnnouncementDetails"
+                       data-bs-toggle="modal"
+                       data-bs-target="#dbAnnouncementDetails"
+                       aria-haspopup="dialog">
+
+                        <span>@Model.LatestAnnouncement.Title</span>
+
+                        <svg class="db-bell" viewBox="0 0 24 24" aria-hidden="true">
+                            <path fill="currentColor" d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22Zm7-6v-5a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2Z" />
+                        </svg>
+
+                    </a>
+                }
+
+                <!-- Upcoming confirmed appointment -->
+                @if (Model.NextAppointment != null)
+                {
+                    <a class="db-banner"
+                       href="#dbAppointmentDetails"
+                       data-bs-toggle="modal"
+                       data-bs-target="#dbAppointmentDetails"
+                       aria-haspopup="dialog">
+
+                        <span>
+                            Confirmed: @Model.NextAppointment.Service
+                            &middot;
+                            @Model.NextAppointment.Date.ToString("MMM d")
+                        </span>
+
+                        <svg class="db-bell" viewBox="0 0 24 24" aria-hidden="true">
+                            <path fill="currentColor" d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22Zm7-6v-5a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2Z" />
+                        </svg>
+
+                    </a>
+                }
+
+                <!-- Empty notification banner -->
+                @if (Model.LatestAnnouncement == null &&
+                     Model.NextAppointment == null &&
+                     (ViewData["ShowDashboardNotificationBanners"] is true))
+                {
+                    <p class="db-banner db-banner--empty">
+                        No announcements or confirmed upcoming appointments yet.
+                    </p>
+                }
+
+            </div>
+
+        </div>
+
+        <img class="db-mascot-card"
+             src="~/images/dashboard/mascot-card.png"
+             alt="KapSolb mascot" />
+
+    </div>
+
+    <!-- Dashboard cards -->
+    <div class="db-cards">
+
+        <!-- Calculate BMI -->
+        <section class="db-card db-card--pink">
+
+            <h2 class="db-card-title">Calculate BMI</h2>
+
+            <div class="db-card-body">
+
+                <img class="db-sticker db-sticker--bmi"
+                     src="~/images/dashboard/bmi-sticker.png"
+                     alt="" />
+
+                <div class="db-lines">
+
+                    @if (Model.LastBmi != null)
+                    {
+                        <p>
+                            <span class="db-label">Last BMI</span>:
+                            @Model.LastBmi.Bmi.ToString("0.0")
+                        </p>
+
+                        <p>
+                            <span class="db-label">Status</span>:
+                            @Model.LastBmi.Status
+                        </p>
+
+                        <p>
+                            <span class="db-label">Date</span>:
+                            @Model.LastBmi.Date
+                        </p>
+                    }
+                    else
+                    {
+                        <p>No BMI record yet.</p>
+                    }
+
+                </div>
+
+            </div>
+
+            <a class="db-card-btn"
+               asp-controller="HealthTracker"
+               asp-action="Bmi">
+                Update BMI
+            </a>
+
+        </section>
+
+        <!-- Calories Intake -->
+        <section class="db-card db-card--cream">
+
+            <div class="db-card-head">
+
+                <img class="db-sticker db-sticker--ring"
+                     src="~/images/dashboard/calorie-ring.png"
+                     alt="" />
+
+                <h2 class="db-card-title">Calories Intake</h2>
+
+                <img class="db-sticker db-sticker--calorie"
+                     src="~/images/dashboard/calorie-sticker.png"
+                     alt="" />
+
+            </div>
+
+            <div class="db-lines">
+
+                @if (Model.LatestCalories != null)
+                {
+                    <p>
+                        <span class="db-label">Your daily burn</span>:
+                        @Model.LatestCalories.DailyBurn.ToString("N0") kcal
+                    </p>
+
+                    <p>
+                        <span class="db-label">Daily food goal</span>:
+                        @Model.LatestCalories.DailyFoodGoal.ToString("N0") kcal
+                    </p>
+
+                    <p>
+                        <span class="db-label">Time to your goal</span>:
+                        @Model.LatestCalories.WeeksToGoal weeks
+                    </p>
+                }
+                else
+                {
+                    <p>No calorie record yet.</p>
+                }
+
+            </div>
+
+            <a class="db-card-btn"
+               asp-controller="HealthTracker"
+               asp-action="Calories">
+                Update Calories Intake
+            </a>
+
+        </section>
+
+        <!-- Trivia -->
+        <section class="db-card db-card--orange">
+
+            <h2 class="db-card-title">BarangayCare Trivia</h2>
+
+            <div class="db-card-body">
+
+                <img class="db-sticker db-sticker--trivia"
+                     src="~/images/dashboard/trivia-mascot.png"
+                     alt="" />
+
+                <div class="db-lines db-lines--big">
+
+                    <p>
+                        <span class="db-label">Streak</span>:
+                        @Model.TriviaStreak
+                        @(Model.TriviaStreak == 1 ? "day" : "days")
+                    </p>
+
+                    <p>
+                        <span class="db-label">Highest Score</span>:<br />
+                        @Model.TriviaHighestScore points
+                    </p>
+
+                </div>
+
+            </div>
+
+            <a class="db-card-btn"
+               asp-controller="Trivia"
+               asp-action="Index">
+                Play today's Trivia
+            </a>
+
+        </section>
+
+        <!-- Doctor Availability -->
+        <section class="db-card db-card--gray">
+
+            <div class="db-card-head db-card-head--left">
+
+                <img class="db-sticker db-sticker--doctor"
+                     src="~/images/dashboard/doctor-sticker.png"
+                     alt="" />
+
+                <h2 class="db-card-title">Doctor Availability</h2>
+
+            </div>
+
+            <div class="db-doctors">
+
+                @if (Model.DoctorsOnDuty.Count > 0)
+                {
+                    @foreach (var d in Model.DoctorsOnDuty)
+                    {
+                        <div class="db-doctor">
+
+                            <p class="db-doctor-name">
+                                @d.Name (ON DUTY)
+                            </p>
+
+                            <p class="db-doctor-role">
+                                &bull;
+                                @(string.IsNullOrEmpty(d.Position)
+                                    ? d.Department
+                                    : d.Position)
+                            </p>
+
+                        </div>
+                    }
+                }
+                else
+                {
+                    <p>No doctors on duty today.</p>
+                }
+
+            </div>
+
+        </section>
+
+    </div>
+
+</div>
+
+<!-- ===================================================== -->
+<!-- ANNOUNCEMENT DETAILS MODAL -->
+<!-- ===================================================== -->
+@if (Model.LatestAnnouncement != null)
+{
+    <div class="modal fade db-detail-modal"
+         id="dbAnnouncementDetails"
+         tabindex="-1"
+         aria-labelledby="dbAnnouncementTitle"
+         aria-hidden="true">
+
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+
+            <div class="modal-content">
+
+                <div class="modal-header">
+
+                    <h2 class="modal-title" id="dbAnnouncementTitle">
+                        @Model.LatestAnnouncement.Title
+                    </h2>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Close">
+                    </button>
+
+                </div>
+
+                <div class="modal-body">
+
+                    <p>
+                        <strong>Type:</strong>
+                        @Model.LatestAnnouncement.Type
+                    </p>
+
+                    <p class="db-advisory-message">@(Model.LatestAnnouncement.Message?.Trim())</p>
+
+                    <!-- Only show schedule and location for non-advisories -->
+                    @if (!string.Equals(
+                        Convert.ToString(Model.LatestAnnouncement.Type),
+                        "Health Advisory",
+                        StringComparison.OrdinalIgnoreCase))
+                    {
+                        @if (!string.IsNullOrWhiteSpace(
+                            Convert.ToString(Model.LatestAnnouncement.Schedule)))
+                        {
+                            <p>
+                                <strong>Schedule:</strong>
+                                @Model.LatestAnnouncement.Schedule
+                            </p>
+                        }
+
+                        @if (!string.IsNullOrWhiteSpace(
+                            Convert.ToString(Model.LatestAnnouncement.Location)))
+                        {
+                            <p>
+                                <strong>Location:</strong>
+                                @Model.LatestAnnouncement.Location
+                            </p>
+                        }
+                    }
+
+                    <p>
+                        <strong>Posted:</strong>
+                        @Model.LatestAnnouncement.PostedAt
+                    </p>
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <a class="db-card-btn"
+                       asp-controller="Notifications"
+                       asp-action="Index">
+                        View All Notifications
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+}
+
+<!-- ===================================================== -->
+<!-- CONFIRMED APPOINTMENT DETAILS MODAL -->
+<!-- ===================================================== -->
+@if (Model.NextAppointment != null)
+{
+    <div class="modal fade db-detail-modal"
+         id="dbAppointmentDetails"
+         tabindex="-1"
+         aria-labelledby="dbAppointmentTitle"
+         aria-hidden="true"
+         data-details-url="@Url.Action("Details", "Appointments", new { id = Model.NextAppointment.Id })">
+
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+
+            <div class="modal-content">
+
+                <div class="modal-header">
+
+                    <h2 class="modal-title" id="dbAppointmentTitle">
+                        Appointment Details
+                    </h2>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Close">
+                    </button>
+
+                </div>
+
+                <div class="modal-body" id="dbAppointmentDetailsBody">
+                    <p>Loading appointment details...</p>
+                </div>
+
+                <div class="modal-footer">
+
+                    <a class="db-card-btn"
+                       asp-controller="Appointments"
+                       asp-action="Mine">
+                        My Appointments
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+}
+
+@section Scripts {
+    <script>
+        (function () {
+
+            const announcementModal = document.getElementById(
+                "dbAnnouncementDetails"
+            );
+
+            if (announcementModal) {
+                document.body.appendChild(announcementModal);
+            }
+
+            const appointmentModal = document.getElementById(
+                "dbAppointmentDetails"
+            );
+
+            if (!appointmentModal) return;
+
+            document.body.appendChild(appointmentModal);
+
+            appointmentModal.addEventListener(
+                "show.bs.modal",
+                async function () {
+
+                    const detailsBody = document.getElementById(
+                        "dbAppointmentDetailsBody"
+                    );
+
+                    // Prevent null errors.
+                    if (!detailsBody) return;
+
+                    const url = appointmentModal.dataset.detailsUrl;
+
+                    // Prevent undefined URL errors.
+                    if (!url) {
+                        detailsBody.textContent =
+                            "Appointment details are unavailable.";
+                        return;
+                    }
+
+                    detailsBody.textContent =
+                        "Loading appointment details...";
+
+                    try {
+                        const response = await fetch(url, {
+                            headers: {
+                                "X-Requested-With": "XMLHttpRequest"
+                            }
+                        });
+
+                        if (!response.ok || response.redirected) {
+                            throw new Error("Unable to load appointment.");
+                        }
+
+                        detailsBody.innerHTML = await response.text();
+
+                    } catch (error) {
+                        detailsBody.textContent =
+                            "Unable to load appointment details. Please open My Appointments.";
+                    }
+                }
+            );
+
+        })();
+    </script>
+}

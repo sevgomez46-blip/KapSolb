@@ -1,0 +1,194 @@
+﻿@model KapSolb.ViewModels.StatisticsViewModel
+@{
+    ViewData["Title"] = "Statistics & Reports";
+    Layout = "_AdminLayout";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/statistics.css" asp-append-version="true" />
+    <style>
+        .sx-range {
+            margin: 2px 0 0;
+            font-size: .9rem;
+            opacity: .8;
+        }
+
+        .sx-dept-duty {
+            border: 2px solid #3b1e12;
+            border-radius: 999px;
+            padding: 1px 12px;
+            font-size: .85rem;
+            font-weight: 700;
+            background: #f8e3a6;
+            white-space: nowrap;
+        }
+
+        .sx-dept {
+            flex-wrap: wrap;
+            gap: 8px 14px;
+        }
+    </style>
+}
+
+<div class="sx-page">
+    <div class="sx-deco sx-blob-left"></div>
+    <div class="sx-deco sx-blob-right"></div>
+
+    <!-- Header -->
+    <div class="sx-header">
+        <div>
+            <h1>Statistics &amp; Reports</h1>
+            <p>Monitor clinic performance and monthly activity</p>
+            <p class="sx-range">Showing: @Model.RangeText @(Model.Department == null ? "" : "• " + Model.Department)</p>
+        </div>
+        <a class="sx-btn sx-btn-green" id="sxExport"
+           asp-action="Export" asp-route-period="@Model.Period" asp-route-dept="@Model.Department">Export Report</a>
+    </div>
+
+    <!-- Filters -->
+    <form class="sx-toolbar" method="get" asp-action="Index" id="sxFilters">
+        <div class="sx-dd" data-dd>
+            <input type="hidden" name="period" value="@Model.Period" />
+            <button type="button" class="sx-dd-toggle">
+                <span>@Model.Period</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9" /></svg>
+            </button>
+            <ul class="sx-dd-menu">
+                @foreach (var p in Model.Periods)
+                {
+                    <li data-value="@p" class="@(Model.Period == p ? "active" : "")">@p</li>
+                }
+            </ul>
+        </div>
+
+        <div class="sx-dd" data-dd>
+            <input type="hidden" name="dept" value="@Model.Department" />
+            <button type="button" class="sx-dd-toggle">
+                <span>@(Model.Department ?? "All Departments")</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9" /></svg>
+            </button>
+            <ul class="sx-dd-menu">
+                <li data-value="" class="@(Model.Department == null ? "active" : "")">All Departments</li>
+                @foreach (var d in Model.Departments)
+                {
+                    <li data-value="@d" class="@(Model.Department == d ? "active" : "")">@d</li>
+                }
+            </ul>
+        </div>
+
+        <span class="sx-spacer"></span>
+        <button type="button" class="sx-btn sx-btn-pink" onclick="window.print()">Print</button>
+    </form>
+
+    <!-- 4 stat cards -->
+    <div class="sx-stats">
+        <div class="sx-stat">
+            <h3>Patients served</h3>
+            <div class="num">@Model.PatientsServed.ToString("N0")</div>
+            <small>@Model.ServedChangeText</small>
+        </div>
+        <div class="sx-stat">
+            <h3>Appointments</h3>
+            <div class="num">@Model.Appointments.ToString("N0")</div>
+            <small>@Model.AppointmentsChangeText</small>
+        </div>
+        <div class="sx-stat">
+            <h3>Medicine given out</h3>
+            <div class="num">@Model.MedicineGivenOut.ToString("N0")</div>
+            <small>pcs taken out of stock</small>
+        </div>
+        <div class="sx-stat">
+            <h3>Requests claimed</h3>
+            <div class="num">@Model.ClaimedRequests.ToString("N0")</div>
+            <small>@(Model.Department == null ? "medicine & assistance" : "all departments only")</small>
+        </div>
+    </div>
+
+    <!-- Activity chart -->
+    <section class="sx-panel">
+        <h2>@Model.ChartTitle</h2>
+        <div class="sx-activity">
+            <div class="sx-chart">
+                <div class="sx-bars">
+                    @foreach (var b in Model.Months)
+                    {
+                        <div class="sx-bar-col" title="@b.Label: @b.Value appointments">
+                            <div class="sx-bar @(b.IsTop ? "top" : "")" style="height:@(b.Percent)%"></div>
+                        </div>
+                    }
+                </div>
+                <div class="sx-months">
+                    @foreach (var b in Model.Months)
+                    {
+                        <span>@b.Label</span>
+                    }
+                </div>
+                <p class="sx-caption">@Model.ChartCaption</p>
+            </div>
+            <img class="sx-mascot" src="~/images/statistics/mascot-stats.png" alt="" />
+        </div>
+    </section>
+
+    <!-- Department summary -->
+    <section class="sx-panel">
+        <h2>Department summary</h2>
+        @if (!Model.Summary.Any())
+        {
+            <p class="sx-empty">No data for this department.</p>
+        }
+        @foreach (var s in Model.Summary)
+        {
+            <div class="sx-dept">
+                <span class="sx-dept-name">@s.Name</span>
+                <span class="sx-dept-duty">
+                    @s.DutyDays duty day@(s.DutyDays == 1 ? "" : "s")
+                    @(s.MonthsInPeriod > 1 ? $"(about {s.DutyDaysPerMonth} per month)" : "this month")
+                </span>
+                <span class="sx-dept-visits">@s.Visits visit@(s.Visits == 1 ? "" : "s")</span>
+            </div>
+        }
+    </section>
+</div>
+
+<!-- ===== Report Exported pop-up ===== -->
+<div class="modal fade sx-modal" id="sxExportModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <h2>Report Exported</h2>
+            <p>Your clinic report was downloaded as a CSV file. Open it in Excel from your Downloads folder.</p>
+            <div><button type="button" class="sx-btn sx-btn-green" data-bs-dismiss="modal">Done</button></div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            // Dropdowns (custom, like Figma)
+            const form = document.getElementById('sxFilters');
+            const dds = form.querySelectorAll('[data-dd]');
+            dds.forEach(function (dd) {
+                const input = dd.querySelector('input[type=hidden]');
+                dd.querySelector('.sx-dd-toggle').addEventListener('click', function () {
+                    dds.forEach(function (o) { if (o !== dd) o.classList.remove('open'); });
+                    dd.classList.toggle('open');
+                });
+                dd.querySelectorAll('.sx-dd-menu li').forEach(function (item) {
+                    item.addEventListener('click', function () {
+                        input.value = item.dataset.value;
+                        form.submit();
+                    });
+                });
+            });
+            document.addEventListener('click', function (e) {
+                dds.forEach(function (dd) { if (!dd.contains(e.target)) dd.classList.remove('open'); });
+            });
+
+            // Export: the CSV downloads, then the "Report Exported" pop-up shows
+            const exportModal = new bootstrap.Modal(document.getElementById('sxExportModal'));
+            document.getElementById('sxExport').addEventListener('click', function () {
+                setTimeout(function () { exportModal.show(); }, 600);
+            });
+        })();
+    </script>
+}

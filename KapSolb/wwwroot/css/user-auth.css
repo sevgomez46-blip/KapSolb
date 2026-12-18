@@ -1,0 +1,1891 @@
+﻿/* ===== Resident Log In / Sign Up / Forgot / Reset (Figma: Login User etc.) ===== */
+:root {
+    --ua-brown: #6B3A1E;
+    --ua-text: #1E1E1E;
+    --ua-muted: #9E9E9E;
+    --ua-pink: #F7C6D3;
+    --ua-yellow: #FFD452;
+    --ua-red: #C8202A;
+    --ua-shadow: #BDBDBD;
+}
+
+.ua-body {
+    margin: 0;
+    min-height: 100vh;
+    background: #fff;
+    color: var(--ua-text);
+    font-family: 'Comic Neue', 'Comic Sans MS', cursive;
+}
+
+.ua-shell {
+    display: grid;
+    grid-template-columns: 860fr 580fr;
+    min-height: 100vh;
+}
+
+/* left art */
+.ua-left {
+    position: relative;
+    background: #fff url('../images/user-auth/auth-left.png') right center / cover no-repeat;
+}
+
+.ua-back {
+    position: absolute;
+    top: 18px;
+    left: 16px;
+    background: #fff;
+    border: 2px solid var(--ua-text);
+    border-radius: 999px;
+    padding: 4px 24px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--ua-text);
+    text-decoration: none;
+}
+
+    .ua-back:hover {
+        background: #FFF3F5;
+        color: var(--ua-text);
+    }
+
+.ua-left-text {
+    position: absolute;
+    left: 5%;
+    top: 40%;
+    max-width: 42%;
+}
+
+    .ua-left-text h1 {
+        font-size: clamp(2.4rem, 5vw, 4.6rem);
+        font-weight: 700;
+        color: var(--ua-brown);
+        line-height: 1.1;
+        margin: 0 0 18px;
+    }
+
+    .ua-left-text p {
+        font-size: clamp(1rem, 1.6vw, 1.5rem);
+        line-height: 1.45;
+        margin: 0;
+    }
+
+/* right side */
+.ua-right {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 30px 40px;
+}
+
+.ua-logo {
+    width: min(500px, 85%);
+    margin-bottom: 28px;
+}
+
+.ua-logo-sm {
+    width: min(230px, 55%);
+    margin-bottom: 8px;
+}
+
+.ua-form {
+    width: 100%;
+    max-width: 480px;
+}
+
+.ua-title {
+    color: var(--ua-brown);
+    font-size: 1.7rem;
+    font-weight: 700;
+    text-align: center;
+    margin: 0 0 8px;
+}
+
+.ua-lead {
+    text-align: center;
+    font-size: 1.05rem;
+    margin: 0 0 18px;
+}
+
+.ua-small {
+    text-align: center;
+    font-size: 1rem;
+}
+
+.ua-label {
+    display: block;
+    font-size: 1.2rem;
+    margin: 0 0 6px;
+}
+
+.ua-input {
+    width: 100%;
+    background: #fff;
+    border: 1px solid #E0E0E0;
+    border-radius: 16px;
+    padding: 14px 26px;
+    font-family: inherit;
+    font-size: 1.05rem;
+    box-shadow: 4px 4px 0 var(--ua-shadow);
+    margin-bottom: 20px;
+}
+
+    .ua-input::placeholder {
+        color: var(--ua-muted);
+    }
+
+    .ua-input:focus {
+        outline: 2px solid var(--ua-yellow);
+    }
+
+.ua-btn {
+    display: block;
+    width: 100%;
+    border: none;
+    border-radius: 16px;
+    padding: 10px;
+    margin-top: 10px;
+    font-family: inherit;
+    font-size: 1.5rem;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 6px 6px 0 var(--ua-shadow);
+}
+
+    .ua-btn:hover {
+        filter: brightness(1.05);
+    }
+
+.ua-btn-brown {
+    background: var(--ua-brown);
+    color: #fff;
+}
+
+    .ua-btn-brown:hover {
+        color: #fff;
+    }
+
+.ua-btn-yellow {
+    background: var(--ua-yellow);
+    color: var(--ua-text);
+}
+
+.ua-btn-pink {
+    background: var(--ua-pink);
+    color: var(--ua-text);
+}
+
+.ua-btn-red {
+    background: var(--ua-red);
+    color: #fff;
+}
+
+    .ua-btn-red:hover {
+        color: #fff;
+    }
+
+.ua-links {
+    text-align: center;
+    margin-top: 30px;
+    line-height: 1.9;
+    font-size: 1.05rem;
+}
+
+.ua-link {
+    color: var(--ua-brown);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+    .ua-link:hover {
+        color: var(--ua-brown);
+        text-decoration: underline;
+    }
+
+.ua-link-plain {
+    font-weight: 400;
+}
+
+/* messages */
+.ua-error {
+    background: #FDE2E2;
+    color: #C62121;
+    border: 2px solid #C62121;
+    border-radius: 10px;
+    padding: 6px 12px;
+    margin-bottom: 14px;
+    font-weight: 700;
+}
+
+    .ua-error.validation-summary-valid {
+        display: none;
+    }
+
+    .ua-error ul {
+        margin: 0;
+        padding-left: 18px;
+    }
+
+.ua-success {
+    background: #E3F4DC;
+    color: #2E6B28;
+    border: 2px solid #2E6B28;
+    border-radius: 10px;
+    padding: 6px 12px;
+    margin-bottom: 14px;
+    font-weight: 700;
+}
+
+.ua-right .field-validation-error {
+    display: block;
+    color: #C62121;
+    font-size: .85rem;
+    margin: -14px 0 12px;
+}
+
+/* Login choices */
+.ua-choose .ua-small {
+    margin-bottom: 26px;
+}
+
+.ua-choose .ua-btn {
+    border: 1.5px solid var(--ua-text);
+    font-size: 1.3rem;
+    margin-bottom: 44px;
+}
+
+/* Sign Up (many fields, so smaller) */
+.ua-pill {
+    display: inline-block;
+    background: #FFF3C4;
+    border: 1.5px solid var(--ua-text);
+    border-radius: 999px;
+    padding: 3px 16px;
+    font-size: .95rem;
+    margin-bottom: 10px;
+}
+
+.ua-form-compact .ua-label {
+    font-size: .95rem;
+    margin-bottom: 2px;
+}
+
+.ua-form-compact .ua-input {
+    padding: 6px 22px;
+    margin-bottom: 8px;
+    border-radius: 14px;
+    font-size: .95rem;
+}
+
+.ua-form-compact .field-validation-error {
+    margin: -4px 0 6px;
+}
+
+.ua-form-compact .ua-links {
+    margin-top: 12px;
+}
+
+@media (max-width: 800px) {
+    .ua-shell {
+        grid-template-columns: 1fr;
+    }
+
+    .ua-left {
+        display: none;
+    }
+}
+
+/* ================== EDIT PROFILE ================== */
+.pf-input {
+    width: 100%;
+    padding: 4px 14px;
+    background: var(--u-white);
+    border: 2px solid var(--u-brown);
+    border-radius: 999px;
+    color: var(--u-brown);
+    font-family: inherit;
+    font-size: 1.05rem;
+}
+
+textarea.pf-input {
+    min-height: 90px;
+    border-radius: 14px;
+    resize: vertical;
+}
+
+.pf-input:focus {
+    outline: 3px solid var(--u-red);
+    outline-offset: 1px;
+}
+
+.pf-card--coral .pf-input {
+    background: var(--u-pink-blob);
+}
+
+.pf-name-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    width: 100%;
+}
+
+.pf-field {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: 100%;
+}
+
+    .pf-field label {
+        margin: 0;
+        font-size: 0.95rem;
+        font-weight: 700;
+    }
+
+/* label on the left, input on the right */
+.pf-row {
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+    .pf-row label {
+        margin: 0;
+        font-size: 1.15rem;
+        font-weight: 700;
+    }
+
+.pf-row--stack {
+    grid-template-columns: 1fr;
+}
+
+.pf-edit-actions {
+    align-self: flex-end;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* validation messages */
+.pf-error {
+    display: block;
+    color: #B00020;
+    font-size: 0.95rem;
+}
+
+    .pf-error:empty {
+        display: none;
+    }
+
+.pf-input.input-validation-error {
+    border-color: #B00020;
+    background: #FFF0F0;
+}
+
+@media (max-width: 900px) {
+    .pf-name-row,
+    .pf-row {
+        grid-template-columns: 1fr;
+    }
+
+    .pf-edit-actions {
+        flex-direction: row;
+        align-self: center;
+    }
+}
+
+/* ================== PASSWORD VISIBILITY ================== */
+
+.ua-password-field {
+    position: relative;
+    width: 100%;
+    margin-bottom: 20px;
+}
+
+    .ua-password-field .ua-input {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+        margin-bottom: 0;
+        padding-right: 58px;
+    }
+
+.ua-password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 14px;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--ua-brown);
+    cursor: pointer;
+    padding: 6px;
+}
+
+    .ua-password-toggle svg {
+        width: 24px;
+        height: 24px;
+        flex-shrink: 0;
+    }
+
+    .ua-password-toggle:hover {
+        background: #FFF3F5;
+    }
+
+    .ua-password-toggle:focus-visible {
+        outline: 2px solid var(--ua-brown);
+        outline-offset: 2px;
+    }
+
+/* Crossed-out eye appears when password is visible. */
+
+.ua-eye-slash {
+    display: none;
+}
+
+.ua-password-toggle.is-visible .ua-eye-slash {
+    display: block;
+}
+
+/* Compact Sign Up fields */
+
+.ua-form-compact .ua-password-field {
+    margin-bottom: 8px;
+}
+
+    .ua-form-compact .ua-password-field .ua-input {
+        padding-right: 48px;
+        margin-bottom: 0;
+    }
+
+.ua-form-compact .ua-password-toggle {
+    right: 10px;
+    width: 28px;
+    height: 28px;
+    padding: 4px;
+}
+
+    .ua-form-compact .ua-password-toggle svg {
+        width: 20px;
+        height: 20px;
+    }
+
+/* Avoid duplicate native password reveal buttons in Edge. */
+
+.ua-password-field input::-ms-reveal {
+    display: none;
+}
+
+/* ================== REGISTRATION LEGAL LINKS ================== */
+
+.ua-legal {
+    margin: 14px 0;
+    color: var(--ua-brown);
+    font-size: .95rem;
+    line-height: 1.5;
+    text-align: center;
+}
+
+    .ua-legal a {
+        color: var(--ua-brown);
+        font-weight: 700;
+        text-decoration: underline;
+    }
+
+        .ua-legal a:hover {
+            color: var(--ua-red);
+        }
+
+        .ua-legal a:focus-visible {
+            outline: 2px solid var(--ua-yellow);
+            outline-offset: 3px;
+        }
+
+
+
+/* ===== FINAL AUTHENTICATION UI REVISION ===== */
+
+:root {
+    --ua-brown: #3A1F12;
+    --ua-text: #3A1F12;
+    --ua-muted: #80736B;
+    --ua-pink: #F4A7B9;
+    --ua-yellow: #F2B632;
+    --ua-red: #D8393B;
+    --ua-shadow: #3A1F1225;
+}
+
+.ua-body {
+    background: #FDF0CE;
+    color: #3A1F12;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+    .ua-body :where(h1, h2, h3, p, a, span, label, input, button, select, textarea) {
+        font-family: 'Segoe UI', Arial, sans-serif !important;
+    }
+
+/* Balanced two-column layout */
+
+.ua-shell {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    min-height: 100vh;
+}
+
+.ua-left {
+    background-color: #F4A7B9;
+}
+
+.ua-left-text {
+    max-width: 43%;
+}
+
+    .ua-left-text h1 {
+        font-size: clamp(2rem, 3.8vw, 3.5rem);
+        margin-bottom: 14px;
+        font-weight: 700;
+    }
+
+    .ua-left-text p {
+        font-size: 1.05rem;
+        line-height: 1.6;
+    }
+
+.ua-back {
+    background: #FFF8E7;
+    border: 2px solid #3A1F12;
+    padding: 7px 20px;
+    font-size: .9rem;
+    font-weight: 700;
+}
+
+/* Right form panel */
+
+.ua-right {
+    background: #FDF0CE;
+    padding: 24px 32px;
+    min-width: 0;
+}
+
+.ua-logo {
+    display: block;
+    width: min(300px, 75%);
+    height: auto;
+    margin-bottom: 20px;
+}
+
+.ua-logo-sm {
+    width: min(180px, 55%);
+    margin-bottom: 10px;
+}
+
+.ua-form {
+    width: 100%;
+    max-width: 480px;
+}
+
+.ua-title {
+    font-size: 1.7rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.ua-lead,
+.ua-small {
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+/* Form inputs */
+
+.ua-label {
+    font-size: .95rem;
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+.ua-input {
+    box-sizing: border-box;
+    width: 100%;
+    background: #FFFFFF;
+    border: 1.5px solid #3A1F12;
+    border-radius: 10px;
+    padding: 11px 14px;
+    font-size: 1rem;
+    margin-bottom: 14px;
+    box-shadow: none;
+    color: #3A1F12;
+}
+
+    .ua-input:focus {
+        outline: 2px solid #F2B632;
+        outline-offset: 1px;
+    }
+
+/* Bold clickable buttons */
+
+.ua-btn {
+    width: 100%;
+    padding: 12px 18px;
+    margin-top: 8px;
+    border: 2px solid #3A1F12;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: 700 !important;
+    line-height: 1.5;
+    box-shadow: 0 3px 0 #3A1F12;
+    transition: filter .15s ease;
+    cursor: pointer;
+}
+
+    .ua-btn:hover {
+        filter: brightness(.95);
+    }
+
+.ua-btn-brown {
+    background: #3A1F12;
+    color: #FFF8E7;
+}
+
+.ua-btn-yellow {
+    background: #F2B632;
+    color: #3A1F12;
+}
+
+.ua-btn-pink {
+    background: #F4A7B9;
+    color: #3A1F12;
+}
+
+.ua-btn-red {
+    background: #D8393B;
+    color: #FFFFFF;
+}
+
+.ua-btn:disabled {
+    opacity: .65;
+    cursor: not-allowed;
+}
+
+/* Links and messages */
+
+.ua-links {
+    margin-top: 18px;
+    font-size: .95rem;
+    line-height: 1.7;
+}
+
+.ua-link {
+    color: #3A1F12;
+    font-weight: 700;
+}
+
+.ua-error,
+.ua-success {
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: .9rem;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.ua-right .field-validation-error {
+    margin: -8px 0 10px;
+    font-size: .85rem;
+}
+
+/* Patient and admin selection */
+
+.ua-choose .ua-small {
+    margin-bottom: 16px;
+}
+
+.ua-choose .ua-btn {
+    font-size: 1.1rem;
+    margin-bottom: 18px;
+}
+
+/* Compact registration */
+
+.ua-pill {
+    background: #F4A7B9;
+    border-color: #3A1F12;
+    font-size: .85rem;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.ua-form-compact .ua-label {
+    font-size: .9rem;
+    margin-bottom: 4px;
+}
+
+.ua-form-compact .ua-input {
+    padding: 8px 12px;
+    margin-bottom: 9px;
+    border-radius: 10px;
+    font-size: .95rem;
+}
+
+.ua-form-compact .field-validation-error {
+    margin: -5px 0 7px;
+}
+
+.ua-form-compact .ua-links {
+    margin-top: 10px;
+}
+
+/* Password visibility */
+
+.ua-password-field {
+    margin-bottom: 14px;
+}
+
+    .ua-password-field .ua-input {
+        padding-right: 48px;
+        margin-bottom: 0;
+    }
+
+.ua-password-toggle {
+    right: 8px;
+    color: #3A1F12;
+}
+
+    .ua-password-toggle:hover {
+        background: #F4A7B9;
+    }
+
+.ua-form-compact .ua-password-field {
+    margin-bottom: 9px;
+}
+
+    .ua-form-compact .ua-password-field .ua-input {
+        padding-right: 44px;
+    }
+
+.ua-legal {
+    margin: 10px 0;
+    font-size: .85rem;
+    line-height: 1.5;
+}
+
+/* Responsive authentication */
+
+@media (max-width: 1000px) {
+    .ua-right {
+        padding: 24px;
+    }
+
+    .ua-left-text h1 {
+        font-size: 2rem;
+    }
+
+    .ua-left-text p {
+        font-size: .95rem;
+    }
+}
+
+@media (max-width: 800px) {
+    .ua-shell {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ua-left {
+        display: none;
+    }
+
+    .ua-right {
+        min-height: 100vh;
+        padding: 24px 20px;
+    }
+
+    .ua-logo {
+        width: min(240px, 70%);
+    }
+
+    .ua-form {
+        max-width: 480px;
+    }
+}
+
+
+/* ===== FINAL AUTHENTICATION POLISH ===== */
+
+.ua-body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #FDF0CE;
+}
+
+.ua-shell {
+    grid-template-columns: 1fr 1fr;
+}
+
+.ua-left {
+    background-color: #FDF0CE;
+    background-size: cover;
+    background-position: right center;
+}
+
+.ua-right {
+    background: #FDF0CE;
+    padding: 24px 32px;
+}
+
+.ua-logo {
+    width: min(340px, 80%);
+    margin-bottom: 18px;
+}
+
+.ua-form {
+    max-width: 500px;
+}
+
+.ua-label {
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.ua-input {
+    padding: 12px 18px;
+    font-size: 1rem;
+    margin-bottom: 14px;
+}
+
+.ua-btn {
+    padding: 12px 20px;
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+.ua-links {
+    margin-top: 16px;
+    font-size: 1rem;
+}
+
+.ua-choose .ua-btn {
+    margin-bottom: 16px;
+}
+
+.ua-choose .ua-small {
+    margin-bottom: 16px;
+}
+
+.ua-form-compact .ua-input {
+    padding: 8px 16px;
+    margin-bottom: 8px;
+}
+
+@media (max-width: 800px) {
+    .ua-shell {
+        grid-template-columns: 1fr;
+    }
+
+    .ua-right {
+        padding: 24px 18px;
+    }
+}
+
+/* ==========================================
+   FINAL COMPACT AUTHENTICATION THEME
+   ========================================== */
+
+.ua-body {
+    font-family: 'Segoe UI', Arial, sans-serif !important;
+    background: #FDF0CE;
+    color: #3A1F12;
+}
+
+.ua-shell {
+    grid-template-columns: minmax(0, 46%) minmax(0, 54%);
+}
+
+.ua-body .ua-right {
+    min-width: 0;
+    padding: 24px 32px;
+    background: #FDF0CE;
+    justify-content: center;
+}
+
+.ua-body .ua-logo {
+    width: min(360px, 75%);
+    margin-bottom: 18px;
+}
+
+.ua-body .ua-logo-sm {
+    width: 175px;
+    margin-bottom: 8px;
+}
+
+/* Form container */
+
+.ua-body .ua-form {
+    width: 100%;
+    max-width: 580px;
+    padding: 24px 30px;
+    box-sizing: border-box;
+    background: #FFF8E7;
+    border: 2px solid #3A1F12;
+    border-radius: 18px;
+    box-shadow: 0 4px 0 #3A1F12;
+}
+
+.ua-body .ua-title {
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin-bottom: 14px;
+}
+
+.ua-body .ua-label {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+.ua-body .ua-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 16px;
+    font-size: 1rem;
+    border: 1.5px solid #3A1F12;
+    border-radius: 10px;
+    margin-bottom: 14px;
+    box-shadow: none;
+    background: #FFFFFF;
+}
+
+.ua-body .ua-password-field {
+    margin-bottom: 14px;
+}
+
+    .ua-body .ua-password-field .ua-input {
+        margin-bottom: 0;
+        padding-right: 48px;
+    }
+
+/* Buttons */
+
+.ua-body .ua-btn {
+    padding: 12px 18px;
+    font-size: 1.05rem;
+    font-weight: 700 !important;
+    border: 1.5px solid #3A1F12;
+    border-radius: 12px;
+    box-shadow: 0 3px 0 #3A1F12;
+    cursor: pointer;
+}
+
+.ua-body .ua-links {
+    margin-top: 16px;
+    font-size: 0.95rem;
+    line-height: 1.6;
+}
+
+.ua-body .ua-lead,
+.ua-body .ua-small {
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+.ua-body .ua-choose .ua-btn {
+    margin-bottom: 14px;
+}
+
+.ua-body .ua-choose .ua-small {
+    margin-bottom: 16px;
+}
+
+/* Compact registration form */
+
+.ua-body .ua-form-compact {
+    max-width: 620px;
+    padding: 14px 24px;
+}
+
+    .ua-body .ua-form-compact .ua-label {
+        font-size: 0.9rem;
+        margin-bottom: 3px;
+    }
+
+    .ua-body .ua-form-compact .ua-input {
+        padding: 7px 14px;
+        font-size: 0.95rem;
+        margin-bottom: 6px;
+    }
+
+    .ua-body .ua-form-compact .ua-password-field {
+        margin-bottom: 6px;
+    }
+
+        .ua-body .ua-form-compact .ua-password-field .ua-input {
+            padding-right: 44px;
+            margin-bottom: 0;
+        }
+
+    .ua-body .ua-form-compact .ua-btn {
+        margin-top: 6px;
+        padding: 9px 16px;
+    }
+
+    .ua-body .ua-form-compact .ua-links {
+        margin-top: 8px;
+    }
+
+.ua-body .ua-legal {
+    margin: 8px 0;
+    font-size: 0.85rem;
+    line-height: 1.4;
+}
+
+.ua-body .ua-pill {
+    margin-bottom: 8px;
+    background: #F4A7B9;
+}
+
+/* Validation messages */
+
+.ua-body .ua-right .field-validation-error {
+    margin: 0 0 6px;
+    font-size: 0.85rem;
+}
+
+/* Responsive layout */
+
+@media (max-width: 800px) {
+
+    .ua-shell {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ua-left {
+        display: none;
+    }
+
+    .ua-body .ua-right {
+        padding: 24px 16px;
+    }
+
+    .ua-body .ua-form {
+        padding: 20px;
+    }
+
+    .ua-body .ua-form-compact {
+        padding: 16px;
+    }
+
+    .ua-body .ua-logo {
+        max-width: 280px;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .ua-body .ua-right {
+        padding: 16px 12px;
+    }
+
+    .ua-body .ua-form {
+        padding: 16px;
+    }
+
+    .ua-body .ua-form-compact {
+        padding: 12px;
+    }
+}
+
+/* ==========================================
+   AUTHENTICATION FINAL LAYOUT FIX
+   Resident and Admin
+   ========================================== */
+
+.ua-body .ua-shell {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    min-height: 100vh;
+}
+
+.ua-body .ua-left {
+    background-position: right center;
+    background-size: cover;
+}
+
+.ua-body .ua-right {
+    color: #3A1F12 !important;
+    padding: 24px 28px;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Welcome text */
+
+.ua-body .ua-left-text {
+    left: 5%;
+    max-width: 43%;
+}
+
+    .ua-body .ua-left-text h1 {
+        font-size: clamp(2rem, 3.2vw, 3.5rem);
+        line-height: 1.15;
+        font-weight: 700;
+        color: #3A1F12;
+    }
+
+    .ua-body .ua-left-text p {
+        font-size: 1.05rem;
+        line-height: 1.5;
+    }
+
+/* Logo */
+
+.ua-body .ua-logo {
+    width: min(320px, 75%);
+    margin-bottom: 16px;
+}
+
+.ua-body .ua-logo-sm {
+    width: 160px;
+    margin-bottom: 8px;
+}
+
+/* Form cards */
+
+.ua-body .ua-form {
+    width: 100%;
+    max-width: 620px;
+    padding: 24px 28px;
+    background: #FFF8E7 !important;
+    color: #3A1F12 !important;
+    border: 2px solid #3A1F12;
+    border-radius: 16px;
+    box-shadow: 0 4px 0 #3A1F12;
+}
+
+/* Fix invisible admin text */
+
+.ua-body .ua-right .ua-title,
+.ua-body .ua-right .ua-label,
+.ua-body .ua-right .ua-lead,
+.ua-body .ua-right .ua-small,
+.ua-body .ua-right .ua-links,
+.ua-body .ua-right .ua-link,
+.ua-body .ua-right .ua-legal,
+.ua-body .ua-right .ua-legal a,
+.ua-body .ua-right label {
+    color: #3A1F12 !important;
+}
+
+.ua-body .ua-title {
+    font-size: 1.75rem;
+    font-weight: 700;
+}
+
+.ua-body .ua-label {
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+/* Consistent inputs */
+
+.ua-body .ua-right .ua-input {
+    background: #FFFFFF;
+    color: #3A1F12 !important;
+    border: 1.5px solid #3A1F12 !important;
+    border-radius: 10px;
+    box-shadow: none !important;
+    font-size: 1rem;
+    padding: 11px 16px;
+}
+
+.ua-body .ua-password-field .ua-input {
+    padding-right: 48px;
+}
+
+/* Consistent buttons */
+
+.ua-body .ua-right .ua-btn {
+    font-size: 1.05rem;
+    font-weight: 700 !important;
+    border: 1.5px solid #3A1F12;
+    border-radius: 10px;
+    box-shadow: 0 3px 0 #3A1F12 !important;
+    padding: 12px 16px;
+}
+
+.ua-body .ua-btn-brown {
+    background: #3A1F12 !important;
+    color: #FFFFFF !important;
+}
+
+.ua-body .ua-btn-yellow {
+    background: #F2B632 !important;
+    color: #3A1F12 !important;
+}
+
+.ua-body .ua-btn-pink {
+    background: #F4A7B9 !important;
+    color: #3A1F12 !important;
+}
+
+.ua-body .ua-btn-red {
+    background: #D8393B !important;
+    color: #FFFFFF !important;
+}
+
+.ua-body .ua-links {
+    margin-top: 16px;
+}
+
+.ua-body .ua-link:hover {
+    text-decoration: underline;
+}
+
+/* Compact registration */
+
+.ua-body .ua-form-compact {
+    max-width: 660px;
+    padding: 16px 24px;
+}
+
+    .ua-body .ua-form-compact .ua-label {
+        font-size: .9rem;
+        margin-bottom: 3px;
+    }
+
+    .ua-body .ua-form-compact .ua-input {
+        padding: 7px 12px;
+        margin-bottom: 6px;
+        font-size: .95rem;
+    }
+
+    .ua-body .ua-form-compact .ua-password-field {
+        margin-bottom: 6px;
+    }
+
+        .ua-body .ua-form-compact .ua-password-field .ua-input {
+            margin-bottom: 0;
+            padding-right: 44px;
+        }
+
+    .ua-body .ua-form-compact .ua-btn {
+        padding: 9px 16px;
+    }
+
+    .ua-body .ua-form-compact .ua-links {
+        margin-top: 8px;
+    }
+
+/* Preserve validation colors */
+
+.ua-body .ua-error,
+.ua-body .field-validation-error {
+    color: #B42318 !important;
+}
+
+.ua-body .ua-success {
+    color: #2E6B28 !important;
+}
+
+/* Smaller desktop and tablet windows */
+
+@media (max-width: 1100px) {
+
+    .ua-body .ua-shell {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ua-body .ua-left {
+        display: none;
+    }
+
+    .ua-body .ua-right {
+        min-height: 100vh;
+        padding: 24px;
+    }
+
+    .ua-body .ua-logo {
+        width: min(280px, 70%);
+    }
+}
+
+/* Mobile */
+
+@media (max-width: 576px) {
+
+    .ua-body .ua-right {
+        padding: 20px 14px;
+    }
+
+    .ua-body .ua-form {
+        padding: 20px 16px;
+    }
+
+    .ua-body .ua-form-compact {
+        padding: 14px;
+    }
+
+    .ua-body .ua-logo {
+        width: 220px;
+    }
+
+    .ua-body .ua-logo-sm {
+        width: 140px;
+    }
+}
+
+/* ==========================================
+   FINAL AUTH SPACING AND TYPOGRAPHY
+   ========================================== */
+
+.ua-body .ua-form {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 680px;
+    padding: 28px 32px;
+    background: #FFF8E7 !important;
+    color: #3A1F12 !important;
+    border: 2px solid #3A1F12;
+    border-radius: 16px;
+    box-shadow: 0 4px 0 #3A1F12;
+}
+
+.ua-body .ua-logo {
+    width: min(360px, 80%);
+    margin-bottom: 18px;
+}
+
+.ua-body .ua-title {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #3A1F12 !important;
+}
+
+.ua-body .ua-right .ua-label {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #3A1F12 !important;
+}
+
+.ua-body .ua-right .ua-input {
+    font-size: 1.05rem;
+    min-height: 48px;
+}
+
+.ua-body .ua-right .ua-btn {
+    font-size: 1.15rem;
+    font-weight: 700 !important;
+    min-height: 48px;
+}
+
+.ua-body .ua-small,
+.ua-body .ua-lead,
+.ua-body .ua-links {
+    font-size: 1.05rem;
+    line-height: 1.6;
+}
+
+/* Compact registration */
+
+.ua-body .ua-form-compact {
+    max-width: 720px;
+    padding: 16px 24px;
+}
+
+    .ua-body .ua-form-compact .ua-label {
+        font-size: .95rem;
+    }
+
+    .ua-body .ua-form-compact .ua-input {
+        min-height: 36px;
+        font-size: .95rem;
+        padding-top: 6px;
+        padding-bottom: 6px;
+    }
+
+    .ua-body .ua-form-compact .ua-btn {
+        min-height: 40px;
+        font-size: 1rem;
+    }
+
+.ua-body .ua-logo-sm {
+    width: 155px;
+    margin-bottom: 8px;
+}
+
+/* Responsive layout */
+
+@media (max-width: 1100px) {
+    .ua-body .ua-form {
+        max-width: 620px;
+    }
+}
+
+@media (max-width: 576px) {
+    .ua-body .ua-right {
+        padding: 20px 14px;
+    }
+
+    .ua-body .ua-form {
+        padding: 20px 16px;
+    }
+
+    .ua-body .ua-logo {
+        width: 220px;
+    }
+
+    .ua-body .ua-logo-sm {
+        width: 140px;
+    }
+}
+
+/* ===== FINAL AUTHENTICATION REFINEMENT ===== */
+
+.ua-right {
+    padding: 24px 30px !important;
+}
+
+.ua-form {
+    width: 100% !important;
+    max-width: 680px !important;
+    padding: 24px 28px !important;
+    border-radius: 16px !important;
+}
+
+.ua-logo {
+    width: min(380px, 85%) !important;
+    margin-bottom: 18px !important;
+}
+
+.ua-title {
+    font-size: 1.9rem !important;
+    font-weight: 700 !important;
+    margin-bottom: 16px !important;
+}
+
+.ua-label {
+    font-size: 1.15rem !important;
+    font-weight: 600 !important;
+}
+
+.ua-input {
+    font-size: 1.1rem !important;
+    padding: 12px 16px !important;
+}
+
+.ua-password-field .ua-input {
+    padding-right: 48px !important;
+}
+
+.ua-btn {
+    font-size: 1.15rem !important;
+    font-weight: 700 !important;
+    min-height: 48px;
+}
+
+.ua-lead,
+.ua-small,
+.ua-links,
+.ua-legal {
+    font-size: 1.05rem !important;
+    line-height: 1.6 !important;
+}
+
+.ua-links {
+    margin-top: 16px !important;
+}
+
+.ua-form-compact {
+    padding: 18px 24px !important;
+}
+
+    .ua-form-compact .ua-label {
+        font-size: 1rem !important;
+    }
+
+    .ua-form-compact .ua-input {
+        font-size: 1rem !important;
+        padding: 8px 14px !important;
+    }
+
+    .ua-form-compact .ua-password-field .ua-input {
+        padding-right: 48px !important;
+    }
+
+@media (max-width: 800px) {
+    .ua-right {
+        padding: 20px 16px !important;
+    }
+
+    .ua-form {
+        padding: 20px !important;
+    }
+}
+
+/* ===== FINAL RESIDENT AUTHENTICATION POLISH ===== */
+
+.ua-body {
+    font-family: "Segoe UI", Arial, sans-serif !important;
+    background: #FDF0CE !important;
+    color: #3A1F12;
+}
+
+.ua-right {
+    padding: 24px 28px !important;
+}
+
+.ua-form {
+    width: 100% !important;
+    max-width: 740px !important;
+    padding: 24px 28px !important;
+    background: #FFF8E7;
+    border: 2px solid #3A1F12;
+    border-radius: 16px;
+    box-shadow: 0 4px 0 #3A1F12;
+    box-sizing: border-box;
+}
+
+.ua-logo {
+    width: min(360px, 75%) !important;
+    margin-bottom: 18px !important;
+}
+
+.ua-title {
+    font-size: 1.8rem !important;
+    font-weight: 700 !important;
+    margin-bottom: 14px !important;
+}
+
+.ua-label {
+    font-size: 1.1rem !important;
+    font-weight: 600 !important;
+    margin-bottom: 6px !important;
+}
+
+.ua-input {
+    font-size: 1.05rem !important;
+    padding: 12px 16px !important;
+    min-height: 48px;
+    border: 1.5px solid #3A1F12 !important;
+    border-radius: 10px !important;
+    box-shadow: none !important;
+    margin-bottom: 14px !important;
+}
+
+.ua-password-field {
+    margin-bottom: 14px !important;
+}
+
+    .ua-password-field .ua-input {
+        margin-bottom: 0 !important;
+        padding-right: 50px !important;
+    }
+
+.ua-btn {
+    font-size: 1.15rem !important;
+    font-weight: 700 !important;
+    padding: 13px 20px !important;
+    min-height: 48px;
+    border-radius: 10px !important;
+    cursor: pointer;
+}
+
+.ua-links,
+.ua-small,
+.ua-lead,
+.ua-legal {
+    font-size: 1.05rem !important;
+    line-height: 1.5 !important;
+    color: #3A1F12 !important;
+}
+
+.ua-links {
+    margin-top: 16px !important;
+}
+
+.ua-choose .ua-btn {
+    margin-bottom: 12px !important;
+}
+
+.ua-choose .ua-small {
+    margin-bottom: 14px !important;
+}
+
+/* Compact registration */
+
+.ua-form-compact {
+    padding: 18px 24px !important;
+}
+
+    .ua-form-compact .ua-label {
+        font-size: 1rem !important;
+        margin-bottom: 4px !important;
+    }
+
+    .ua-form-compact .ua-input {
+        min-height: 40px;
+        padding: 8px 14px !important;
+        margin-bottom: 9px !important;
+        font-size: 1rem !important;
+    }
+
+    .ua-form-compact .ua-password-field {
+        margin-bottom: 9px !important;
+    }
+
+        .ua-form-compact .ua-password-field .ua-input {
+            margin-bottom: 0 !important;
+            padding-right: 44px !important;
+        }
+
+.ua-logo-sm {
+    max-width: 190px !important;
+    margin-bottom: 8px !important;
+}
+
+/* Prevent mascot and text overlap on smaller screens */
+
+@media (max-width: 1100px) {
+    .ua-shell {
+        grid-template-columns: 1fr !important;
+    }
+
+    .ua-left {
+        display: block !important;
+        min-height: 64px;
+        background: #FDF0CE !important;
+    }
+
+    .ua-left-text {
+        display: none !important;
+    }
+
+    .ua-right {
+        padding: 18px 24px 32px !important;
+        justify-content: flex-start !important;
+    }
+}
+
+@media (max-width: 576px) {
+    .ua-right {
+        padding: 14px 16px 24px !important;
+    }
+
+    .ua-form {
+        padding: 18px 16px !important;
+    }
+
+    .ua-logo {
+        max-width: 250px !important;
+    }
+}
+
+/* ===== BALANCED RESIDENT AUTHENTICATION ===== */
+
+.ua-left-text {
+    left: 5% !important;
+    top: 50% !important;
+    transform: translateY(-50%);
+    width: 46% !important;
+    max-width: 46% !important;
+}
+
+    .ua-left-text h1 {
+        font-size: clamp(2.8rem, 4.8vw, 5.2rem) !important;
+        font-weight: 800 !important;
+        line-height: 1.06 !important;
+        margin-bottom: 20px !important;
+        overflow-wrap: break-word;
+    }
+
+    .ua-left-text p {
+        font-size: clamp(1.15rem, 1.65vw, 1.7rem) !important;
+        font-weight: 500 !important;
+        line-height: 1.45 !important;
+    }
+
+.ua-form {
+    width: 100% !important;
+    max-width: 620px !important;
+    padding: 24px !important;
+    box-sizing: border-box;
+}
+
+.ua-logo {
+    width: min(360px, 75%) !important;
+    height: auto !important;
+    object-fit: contain;
+    margin-bottom: 20px !important;
+}
+
+.ua-label {
+    font-size: 1.1rem !important;
+    font-weight: 600 !important;
+}
+
+.ua-input {
+    font-size: 1.05rem !important;
+}
+
+.ua-btn {
+    font-size: 1.15rem !important;
+    font-weight: 700 !important;
+}
+
+.ua-form-compact {
+    padding: 16px 24px !important;
+}
+
+    .ua-form-compact .ua-label,
+    .ua-form-compact .ua-input {
+        font-size: 1rem !important;
+    }
+
+@media (max-width: 1100px) {
+    .ua-left-text h1 {
+        font-size: 2.8rem !important;
+    }
+
+    .ua-left-text p {
+        font-size: 1.1rem !important;
+    }
+}
+
+/* ===== READABLE AUTHENTICATION TYPOGRAPHY ===== */
+
+:is(.ua-body, .auth-body) {
+    font-family: "Segoe UI", Arial, sans-serif !important;
+    font-size: 16px !important;
+    line-height: 1.5;
+}
+
+/* Left-side welcome text */
+
+:is(.ua-left-text, .auth-left-text, .a-left-text) {
+    width: 48% !important;
+    max-width: 48% !important;
+}
+
+    :is(.ua-left-text, .auth-left-text, .a-left-text) h1 {
+        font-size: clamp(26px, 2.7vw, 46px) !important;
+        font-weight: 800 !important;
+        line-height: 1.15 !important;
+        margin-bottom: 16px !important;
+        color: #3A1F12 !important;
+        word-break: normal !important;
+        overflow-wrap: normal !important;
+        hyphens: none !important;
+    }
+
+    :is(.ua-left-text, .auth-left-text, .a-left-text) p {
+        font-size: clamp(15px, 1.15vw, 18px) !important;
+        font-weight: 500 !important;
+        line-height: 1.6 !important;
+        color: #3A1F12 !important;
+    }
+
+/* Form headings */
+
+:is(.ua-body, .auth-body) :is(.ua-title, .auth-title, .a-title, form h1, form h2) {
+    font-size: 26px !important;
+    font-weight: 700 !important;
+    line-height: 1.3 !important;
+    color: #3A1F12 !important;
+}
+
+/* Form labels */
+
+:is(.ua-body, .auth-body) :is(.ua-label, .auth-label, .a-label, form label) {
+    font-size: 16px !important;
+    font-weight: 600 !important;
+    color: #3A1F12 !important;
+}
+
+/* Input fields */
+
+:is(.ua-body, .auth-body) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]), select, textarea) {
+    font-size: 16px !important;
+    font-family: inherit !important;
+    color: #3A1F12 !important;
+}
+
+/* Readable placeholders */
+
+:is(.ua-body, .auth-body) input::placeholder,
+:is(.ua-body, .auth-body) textarea::placeholder {
+    color: #70635B !important;
+    opacity: 1 !important;
+    font-size: 15px !important;
+}
+
+/* Action buttons */
+
+:is(.ua-body, .auth-body) :is(.ua-btn, .auth-btn, .a-btn, button[type="submit"], input[type="submit"]) {
+    font-size: 16px !important;
+    font-weight: 700 !important;
+}
+
+/* Instructions and supporting text */
+
+:is(.ua-body, .auth-body) :is( .ua-small, .ua-lead, .ua-links, .ua-legal, .auth-small, .auth-lead, .auth-links, .a-small, .a-links, form p ) {
+    font-size: 15px !important;
+    line-height: 1.6 !important;
+    color: #3A1F12 !important;
+}
+
+/* Clickable links */
+
+:is(.ua-body, .auth-body) :is(.ua-link, .auth-link, .a-link) {
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    color: #3A1F12 !important;
+}
+
+.ua-link:hover,
+.auth-link:hover {
+    text-decoration: underline !important;
+}
+
+/* Back button */
+
+.ua-back,
+.auth-back,
+.a-back {
+    font-size: 14px !important;
+    font-weight: 700 !important;
+}
+
+/* Compact registration fields */
+
+.ua-body .ua-form-compact .ua-label,
+.ua-body .ua-form-compact .ua-input {
+    font-size: 15px !important;
+}
+
+/* Validation messages */
+
+:is(.ua-body, .auth-body) :is(.field-validation-error, .text-danger) {
+    font-size: 14px !important;
+    color: #B42318 !important;
+    font-weight: 500 !important;
+}
+
+/* Responsive typography */
+
+@media (max-width: 576px) {
+    :is(.ua-body, .auth-body) :is(.ua-title, .auth-title, .a-title) {
+        font-size: 23px !important;
+    }
+
+    :is(.ua-body, .auth-body) :is(.ua-small, .ua-links, .ua-lead, .ua-legal) {
+        font-size: 14px !important;
+    }
+}

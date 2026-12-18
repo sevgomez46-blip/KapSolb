@@ -1,6 +1,453 @@
 ﻿@{
     ViewData["Title"] = "Privacy Policy";
-}
-<h1>@ViewData["Title"]</h1>
+    Layout = null;
 
-<p>Use this page to detail your site's privacy policy.</p>
+    // Keep false until the official privacy information
+    // has been completed, reviewed, and approved.
+    var policyApproved = false;
+
+    var sourcePage = Context.Request.Query["from"].ToString();
+
+    var backUrl = (sourcePage switch
+    {
+        "register" => Url.Action("Register", "Account"),
+        "choose" => Url.Action("Choose", "Account"),
+        _ => Url.Action("Index", "Home")
+    }) ?? "/";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0" />
+
+    <title>Privacy Policy - KapSolb</title>
+
+    <link rel="stylesheet"
+          href="~/css/privacy.css"
+          asp-append-version="true" />
+</head>
+
+<body class="pp-body">
+
+    <!-- HEADER -->
+
+    <header class="pp-header">
+
+        <img src="~/images/landing/logo.png"
+             class="pp-logo"
+             alt="KapSolb!" />
+
+        <h1 class="pp-title">Privacy Policy</h1>
+
+        <a href="@backUrl"
+           class="pp-back"
+           id="legalBack">
+            BACK
+        </a>
+
+    </header>
+
+    <!-- PRIVACY POLICY CONTENT -->
+
+    <main class="pp-main">
+
+        @if (!policyApproved)
+        {
+            <p>
+                <strong>
+                    This Privacy Policy is pending final approval
+                    by the operating organization.
+                </strong>
+            </p>
+        }
+
+        <p class="pp-effective">
+            <strong>Effective Date:</strong> November 2026
+        </p>
+
+        <p>
+            KapSolb! is committed to protecting the personal
+            and medical information of every resident in
+            accordance with the
+            <strong>
+                Philippine Data Privacy Act of 2012
+                (Republic Act No. 10173).
+            </strong>
+            This Privacy Policy explains what information
+            we collect, how it is used, and how residents
+            may exercise their privacy rights.
+        </p>
+
+        <!-- SECTION 1 -->
+
+        <section class="pp-section">
+
+            <h2>1. Information We Collect</h2>
+
+            <p>
+                Depending on the services you use and
+                information you provide, KapSolb! may
+                process the following:
+            </p>
+
+            <ul>
+                <li>
+                    <strong>
+                        Personal &amp; Barangay Identification:
+                    </strong>
+                    Full name, Barangay Health ID,
+                    residential address, birthdate, age,
+                    sex, contact number, and email address.
+                </li>
+
+                <li>
+                    <strong>Medical Information:</strong>
+                    Blood type, allergies, maintenance
+                    medications, medical notes, appointment
+                    bookings, and medicine assistance requests.
+                </li>
+
+                <li>
+                    <strong>Emergency Contact Details:</strong>
+                    Name, relationship, and contact number
+                    of your designated emergency contact,
+                    when provided.
+                </li>
+
+                <li>
+                    <strong>Wellness &amp; Activity Data:</strong>
+                    BMI calculations, daily calorie records,
+                    and BarangayCare Trivia activity.
+                </li>
+
+                <li>
+                    <strong>Account Information:</strong>
+                    Account authentication information and
+                    notification preferences.
+                </li>
+
+                <li>
+                    <strong>Family Member Appointments:</strong>
+                    Patient name, Barangay Health ID, and
+                    appointment details when booking on
+                    behalf of another person.
+                </li>
+            </ul>
+
+            <p>
+                Residents must only provide another person's
+                information when they are authorized to do so.
+            </p>
+
+        </section>
+
+        <!-- SECTION 2 -->
+
+        <section class="pp-section">
+
+            <h2>2. How We Use Your Information</h2>
+
+            <p>
+                Personal information is processed for the
+                following purposes:
+            </p>
+
+            <ul>
+                <li>
+                    <strong>Account Management:</strong>
+                    Creating resident accounts, verifying
+                    account access, and recovering passwords.
+                </li>
+
+                <li>
+                    <strong>
+                        Appointment &amp; Clinic Management:
+                    </strong>
+                    Managing healthcare appointments,
+                    schedules, and appointment statuses.
+                </li>
+
+                <li>
+                    <strong>Medicine Assistance:</strong>
+                    Processing medicine and assistance
+                    requests and preparing pickup information.
+                </li>
+
+                <li>
+                    <strong>Health Monitoring:</strong>
+                    Calculating and displaying BMI and calorie
+                    information through the resident dashboard
+                    and health tracker.
+                </li>
+
+                <li>
+                    <strong>
+                        Health Advisories &amp; Reminders:
+                    </strong>
+                    Providing appointment notifications,
+                    medicine pickup alerts, barangay health
+                    advisories, and trivia reminders.
+                </li>
+
+                <li>
+                    <strong>Health Education:</strong>
+                    Recording participation in BarangayCare
+                    Trivia to support interactive health learning.
+                </li>
+            </ul>
+
+        </section>
+
+        <!-- SECTION 3 -->
+
+        <section class="pp-section">
+
+            <h2>3. Data Sharing &amp; Access Control</h2>
+
+            <p>
+                Personal information required for healthcare
+                appointments and assistance requests may be
+                accessed by authorized personnel responsible
+                for processing those services.
+            </p>
+
+            <p>
+                Access and disclosure of personal information
+                must be limited to authorized purposes and
+                comply with applicable data privacy requirements.
+            </p>
+
+        </section>
+
+        <!-- SECTION 4 -->
+
+        <section class="pp-section">
+
+            <h2>4. Data Security</h2>
+
+            <p>
+                Resident account features require account
+                authentication. Residents should protect
+                their passwords and verification codes
+                and avoid sharing their login credentials.
+            </p>
+
+            <p>
+                The operating organization is responsible
+                for maintaining appropriate safeguards against
+                unauthorized access, disclosure, alteration,
+                and loss of personal information.
+            </p>
+
+        </section>
+
+        <!-- SECTION 5 -->
+
+        <section class="pp-section">
+
+            <h2>5. Your Rights Under RA 10173</h2>
+
+            <p>
+                Under the Philippine Data Privacy Act of 2012,
+                residents have the following rights, subject
+                to applicable legal conditions:
+            </p>
+
+            <ul>
+                <li>
+                    <strong>Right to Be Informed:</strong>
+                    Understand how personal information
+                    is collected and processed.
+                </li>
+
+                <li>
+                    <strong>Right to Access:</strong>
+                    Request access to personal information.
+                </li>
+
+                <li>
+                    <strong>Right to Rectification:</strong>
+                    Request correction of inaccurate or
+                    incomplete personal information.
+                </li>
+
+                <li>
+                    <strong>Right to Object:</strong>
+                    Object to applicable processing
+                    of personal information.
+                </li>
+
+                <li>
+                    <strong>Right to Erasure or Blocking:</strong>
+                    Request deletion or restriction of
+                    personal information when permitted by law.
+                </li>
+
+                <li>
+                    <strong>Right to Data Portability:</strong>
+                    Request a copy of eligible personal
+                    information in an appropriate format.
+                </li>
+
+                <li>
+                    <strong>Right to Damages:</strong>
+                    Seek compensation where entitled under law.
+                </li>
+
+                <li>
+                    <strong>Right to File a Complaint:</strong>
+                    Raise privacy concerns with the
+                    National Privacy Commission.
+                </li>
+            </ul>
+
+            <p>
+                Residents may manage available profile
+                information and notification preferences
+                through their account.
+            </p>
+
+            <p>
+                For more information, visit the
+                <a href="https://privacy.gov.ph/data-subject-rights/"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    National Privacy Commission.
+                </a>
+            </p>
+
+        </section>
+
+        <!-- SECTION 6 -->
+
+        <section class="pp-section">
+
+            <h2>6. Legal Basis for Processing</h2>
+
+            <p>
+                Personal and sensitive personal information
+                must be processed according to an applicable
+                lawful basis under Republic Act No. 10173
+                and relevant regulations.
+            </p>
+
+            <p>
+                Information processing must be limited to
+                specified, legitimate, and necessary purposes
+                related to the delivery of barangay healthcare
+                services.
+            </p>
+
+        </section>
+
+        <!-- SECTION 7 -->
+
+        <section class="pp-section">
+
+            <h2>7. Data Retention and Account Deletion</h2>
+
+            <p>
+                Personal information must be retained only
+                for necessary and lawful purposes, subject
+                to applicable record retention requirements.
+            </p>
+
+            <p>
+                Residents may use the account deletion
+                feature in Settings. Requests involving
+                healthcare records remain subject to
+                applicable legal retention requirements.
+            </p>
+
+        </section>
+
+        <!-- SECTION 8 -->
+
+        <section class="pp-section">
+
+            <h2>8. Cookies and Account Sessions</h2>
+
+            <p>
+                KapSolb! uses authentication cookies to
+                maintain signed-in account sessions and
+                provide access to resident account features.
+            </p>
+
+            <p>
+                Disabling necessary authentication cookies
+                may prevent certain account features from
+                functioning properly.
+            </p>
+
+        </section>
+
+        <!-- SECTION 9 -->
+
+        <section class="pp-section">
+
+            <h2>9. Changes to This Privacy Policy</h2>
+
+            <p>
+                This Privacy Policy may be updated to reflect
+                changes to KapSolb's services, data processing
+                practices, or applicable legal requirements.
+            </p>
+
+            <p>
+                Residents should be informed of material
+                changes through appropriate notices.
+            </p>
+
+        </section>
+
+        <!-- SECTION 10 -->
+
+        <section class="pp-section">
+
+            <h2>10. Contact Information</h2>
+
+            <p>
+                For questions, concerns, or requests
+                regarding personal information and data
+                privacy, residents may contact the
+                Barangay Health Center desk for assistance.
+            </p>
+
+            <p>
+                Residents may also visit the official
+                <a href="https://privacy.gov.ph/"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    National Privacy Commission website
+                </a>
+                for additional information about their
+                data privacy rights.
+            </p>
+
+        </section>
+
+    </main>
+
+    <!-- BACK TO TOP BUTTON -->
+
+    <button type="button"
+            class="legal-back-to-top"
+            id="backToTop"
+            aria-label="Back to top"
+            hidden>
+        Back to Top ↑
+    </button>
+
+    <script src="~/js/legal-back.js"
+            asp-append-version="true">
+    </script>
+
+    <script src="~/js/back-to-top.js"
+            asp-append-version="true">
+    </script>
+</body>
+</html>

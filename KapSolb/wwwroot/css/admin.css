@@ -1,0 +1,376 @@
+﻿.admin-body {
+    background: var(--brown);
+}
+
+.admin-shell {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* ----- Sidebar ----- */
+.admin-sidebar {
+    width: 250px;
+    flex-shrink: 0;
+    background: var(--brown);
+    color: var(--card);
+    display: flex;
+    flex-direction: column;
+    padding: 20px 16px;
+}
+
+.admin-logo img {
+    width: 140px;
+    display: block;
+    margin: 0 auto 24px;
+}
+
+.admin-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.admin-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    border-radius: 999px;
+    color: var(--card);
+    font-size: 1rem;
+    border: 2px solid transparent;
+}
+
+    .admin-nav-link img {
+        width: 20px;
+        height: 20px;
+    }
+
+    .admin-nav-link:hover {
+        background: var(--brown-light);
+        color: var(--card);
+    }
+
+    .admin-nav-link.active {
+        background: var(--pink);
+        color: var(--brown);
+        border-color: var(--card);
+    }
+
+        .admin-nav-link.active img {
+            filter: brightness(0.2);
+        }
+/* dark icon on pink, like Figma */
+
+.admin-sidebar-bottom {
+    margin-top: auto;
+}
+
+    .admin-sidebar-bottom hr {
+        border: 0;
+        border-top: 1.5px solid var(--card);
+        opacity: .8;
+    }
+
+.admin-sidebar-tools {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 10px 4px 14px;
+}
+
+.theme-toggle {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+}
+
+    .theme-toggle img {
+        width: 24px;
+    }
+
+.admin-avatar {
+    width: 50px;
+}
+
+.btn-logout {
+    width: 100%;
+    background: transparent;
+    color: var(--card);
+    border: 2px solid var(--card);
+    border-radius: 999px;
+    padding: 9px;
+    font-family: var(--font-main);
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+    .btn-logout:hover {
+        background: var(--brown-light);
+    }
+
+/* ----- Main area (cream panel) ----- */
+.admin-main {
+    flex: 1;
+    margin: 12px 12px 12px 0;
+    background: var(--cream);
+    border-radius: 24px;
+    padding: 24px 28px;
+    position: relative;
+    overflow: hidden;
+}
+/* ===== Logout Confirm pop-up ===== */
+.k-modal-dialog {
+    max-width: 380px;
+}
+
+.k-modal {
+    background: var(--card);
+    border: 3px solid var(--yellow);
+    border-radius: 16px;
+    padding: 18px 22px;
+    color: var(--brown);
+}
+
+    .k-modal h2 {
+        font-size: 1.6rem;
+        font-weight: 700;
+        margin: 0 0 6px;
+        color: var(--brown);
+    }
+
+    .k-modal p {
+        font-size: 1rem;
+        margin: 0 0 16px;
+        color: var(--brown);
+    }
+
+.k-modal-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+    .k-modal-actions form {
+        margin: 0;
+    }
+
+.admin-sidebar-tools a.active .admin-avatar {
+    outline: 3px solid #3B1F12;
+    border-radius: 50%;
+}
+
+/* ===== FINAL UNIFIED ADMIN TYPOGRAPHY ===== */
+
+:root {
+    --font-main: "Segoe UI", Arial, sans-serif;
+}
+
+body.admin-body {
+    font-family: var(--font-main);
+    font-size: 16px;
+}
+
+.admin-body h1,
+.admin-body h2,
+.admin-body h3 {
+    font-family: var(--font-main);
+    font-weight: 700;
+}
+
+.admin-body button,
+.admin-body input,
+.admin-body select,
+.admin-body textarea {
+    font-family: var(--font-main);
+}
+
+.admin-body button,
+.admin-body .btn,
+.admin-body .k-btn,
+.admin-body .k-btn-sm,
+.admin-body .btn-logout {
+    font-weight: 700;
+}
+
+.admin-nav-link {
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.admin-main {
+    min-width: 0;
+    padding: 20px 24px;
+}
+
+.k-page-header {
+    margin-bottom: 16px;
+}
+
+    .k-page-header h1 {
+        font-size: 2.2rem;
+    }
+
+.k-card {
+    padding: 16px;
+}
+
+.k-card-title {
+    font-size: 1.25rem;
+}
+
+.stat-card {
+    min-height: 110px;
+    padding: 14px 16px;
+}
+
+/* ===== FINAL ADMIN UI POLISH ===== */
+
+.admin-body {
+    --font-main: 'Segoe UI', Arial, sans-serif;
+    font-family: var(--font-main);
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+/* Main layout */
+.admin-main {
+    padding: 24px;
+    min-width: 0;
+    border-radius: 24px;
+}
+
+/* Navigation */
+.admin-nav {
+    gap: 4px;
+}
+
+.admin-nav-link {
+    font-size: 1.05rem;
+    font-weight: 600;
+    padding: 12px 16px;
+}
+
+    .admin-nav-link img,
+    .admin-nav-link svg {
+        width: 20px;
+        height: 20px;
+        flex-shrink: 0;
+    }
+
+/* Headings */
+.admin-body .k-page-header h1 {
+    font-size: 2.2rem;
+    font-weight: 700;
+}
+
+.admin-body .k-card-title {
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+/* Cards */
+.admin-body .k-card {
+    padding: 18px 20px;
+    border-radius: 16px;
+}
+
+.admin-body .stat-card {
+    padding: 16px 20px;
+}
+
+    .admin-body .stat-card .stat-label {
+        font-size: 1.05rem;
+        font-weight: 600;
+    }
+
+    .admin-body .stat-card .stat-number {
+        font-size: 2.8rem;
+    }
+
+    .admin-body .stat-card .stat-note {
+        font-size: .9rem;
+    }
+
+/* Bold clickable buttons */
+.admin-body button,
+.admin-body .k-btn,
+.admin-body .k-btn-sm,
+.admin-body a[class*="btn"] {
+    font-family: inherit;
+    font-weight: 700;
+}
+
+.admin-body .k-btn-sm {
+    font-size: .85rem;
+}
+
+/* Form readability */
+.admin-body .k-input,
+.admin-body .k-select,
+.admin-body .k-textarea {
+    font-size: 1rem;
+}
+
+.admin-body .k-label {
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+/* Table readability */
+.admin-body table {
+    font-size: 1rem;
+}
+
+.admin-body th {
+    font-weight: 700;
+}
+
+/* Keyboard accessibility */
+.admin-body button:focus-visible,
+.admin-body a:focus-visible {
+    outline: 3px solid var(--yellow);
+    outline-offset: 3px;
+}
+
+/* ===== ADMIN SIDEBAR PROFILE ===== */
+
+.admin-sidebar-tools {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 14px 0;
+}
+
+    .admin-sidebar-tools a {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 60px;
+        height: 60px;
+        border: 2px solid #FFF8E7;
+        border-radius: 50%;
+        background: #FFFFFF;
+        overflow: hidden;
+        transition: transform .2s ease;
+    }
+
+    .admin-sidebar-tools .admin-avatar {
+        display: block;
+        width: 100% !important;
+        height: 100% !important;
+        border: none !important;
+        border-radius: 50%;
+        object-fit: contain;
+    }
+
+    .admin-sidebar-tools a:hover {
+        transform: scale(1.06);
+        outline: 2px solid #F4A7B9;
+    }
+
+    .admin-sidebar-tools a:focus-visible {
+        outline: 3px solid #F4A7B9;
+        outline-offset: 3px;
+    }

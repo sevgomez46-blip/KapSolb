@@ -1,0 +1,238 @@
+﻿@model KapSolb.ViewModels.DoctorsViewModel
+@{
+    ViewData["Title"] = "Doctors Availability";
+    Layout = "_AdminLayout";
+    var showModal = ViewData["ShowModal"] as string ?? "";
+    var week = KapSolb.Models.DoctorSchedule.WorkDays;
+
+    // New form: all days checked. After an error: keep what was picked.
+    var newDays = Model.NewDoctor.Days.Any() ? Model.NewDoctor.Days : week.ToList();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/doctors.css" asp-append-version="true" />
+}
+
+<div class="dr-page">
+    <img class="dr-deco dr-pill-top" src="~/images/doctors/pill-grey.png" alt="" />
+    <img class="dr-deco dr-pill-bottom" src="~/images/doctors/pill-red.png" alt="" />
+    <img class="dr-deco dr-mascot" src="~/images/doctors/mascot-doctor.png" alt="" />
+
+    <!-- Header -->
+    <div class="dr-header">
+        <h1>Doctors Availability</h1>
+        <span class="dr-duty">@Model.OnDutyCount On Duty Today</span>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="dr-alert dr-alert-success">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="dr-alert dr-alert-error">@TempData["Error"]</div>
+    }
+
+    <!-- Toolbar -->
+    <form class="dr-toolbar" method="get" asp-action="Index">
+        <div class="dr-dd" id="drDeptDd">
+            <input type="hidden" name="dept" value="@Model.Department" />
+            <button type="button" class="dr-dd-toggle">
+                <span>@(string.IsNullOrEmpty(Model.Department) ? "All Departments" : Model.Department)</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                    <polyline points="6 9 12 15 18 9" />
+                </svg>
+            </button>
+            <ul class="dr-dd-menu">
+                <li data-value="" class="@(string.IsNullOrEmpty(Model.Department) ? "active" : "")">All Departments</li>
+                @foreach (var d in Model.Departments)
+                {
+                    <li data-value="@d" class="@(Model.Department == d ? "active" : "")">@d</li>
+                }
+            </ul>
+        </div>
+
+        <span class="dr-date">@Model.TodayText</span>
+        <span class="dr-spacer"></span>
+        <button type="button" class="dr-btn dr-btn-dark" data-bs-toggle="modal" data-bs-target="#drNewModal">+ Add Doctor</button>
+    </form>
+
+    <!-- Doctor cards -->
+    @if (!Model.Doctors.Any())
+    {
+        <p>No doctors in this department.</p>
+    }
+    else
+    {
+        <div class="dr-grid">
+            @foreach (var doc in Model.Doctors)
+            {
+                <partial name="~/Views/Shared/Partials/_DoctorCard.cshtml" model="doc" />
+            }
+        </div>
+    }
+</div>
+
+<!-- ===== Add Doctor pop-up ===== -->
+<div class="modal fade dr-modal" id="drNewModal" tabindex="-1" aria-hidden="true" data-show="@(showModal == "new" ? "true" : "false")">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <h2>Add Doctor</h2>
+            <form method="post" asp-action="Create">
+                <label asp-for="NewDoctor.FullName" class="dr-flabel">Full Name</label>
+                <input asp-for="NewDoctor.FullName" class="dr-input" placeholder="Dr. Juan Dela Cruz" />
+                <span asp-validation-for="NewDoctor.FullName"></span>
+
+                <div class="dr-row">
+                    <div>
+                        <label asp-for="NewDoctor.Department" class="dr-flabel">Department</label>
+                        <select asp-for="NewDoctor.Department" class="dr-input" asp-items="@(new SelectList(Model.Departments))"></select>
+                        <span asp-validation-for="NewDoctor.Department"></span>
+                    </div>
+                    <div>
+                        <label asp-for="NewDoctor.Room" class="dr-flabel">Room</label>
+                        <input asp-for="NewDoctor.Room" class="dr-input" placeholder="e.g., Room 1" maxlength="30" />
+                        <span asp-validation-for="NewDoctor.Room"></span>
+                    </div>
+                </div>
+
+                <label class="dr-flabel">Working Days</label>
+                <div class="dr-days-pick">
+                    @foreach (var d in week)
+                    {
+                        <label class="dr-check">
+                            <input type="checkbox" name="NewDoctor.Days" value="@d" checked="@newDays.Contains(d)" />
+                            <span>@d</span>
+                        </label>
+                    }
+                </div>
+                <span asp-validation-for="NewDoctor.Days"></span>
+
+                <label asp-for="NewDoctor.Hours" class="dr-flabel">Schedule Hours</label>
+                <input asp-for="NewDoctor.Hours" class="dr-input" placeholder="8:00 AM - 5:00 PM" />
+                <span asp-validation-for="NewDoctor.Hours"></span>
+
+                <label class="dr-check">
+                    <input asp-for="NewDoctor.IsAvailable" />
+                    <span>Available for appointments</span>
+                </label>
+
+                <div class="dr-modal-actions">
+                    <button type="submit" class="dr-btn dr-btn-green">Save Doctor</button>
+                    <button type="button" class="dr-btn dr-btn-red" data-bs-dismiss="modal">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ===== Edit Schedule & Room pop-up ===== -->
+<div class="modal fade dr-modal" id="drEditModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <h2>Edit Schedule &amp; Room</h2>
+            <p class="dr-sub" id="drEditWho"></p>
+
+            <form method="post" asp-action="SaveSchedule">
+                <input type="hidden" name="Id" id="drEditId" />
+
+                <label class="dr-flabel">Working Days</label>
+                <div class="dr-days-pick">
+                    @foreach (var d in week)
+                    {
+                        <label class="dr-check"><input type="checkbox" name="Days" value="@d" class="dr-edit-day" /> <span>@d</span></label>
+                    }
+                </div>
+
+                <div class="dr-row">
+                    <div>
+                        <label class="dr-flabel" for="drEditHours">Hours</label>
+                        <input type="text" name="Hours" id="drEditHours" class="dr-input" placeholder="8:00 AM - 5:00 PM" required />
+                    </div>
+                    <div>
+                        <label class="dr-flabel" for="drEditRoom">Room</label>
+                        <input type="text" name="Room" id="drEditRoom" class="dr-input" placeholder="e.g., Room 1" maxlength="30" />
+                    </div>
+                </div>
+
+                <div class="dr-modal-actions">
+                    <button type="submit" class="dr-btn dr-btn-green">Save</button>
+                    <button type="button" class="dr-btn dr-btn-red" data-bs-dismiss="modal">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ===== Delete pop-up ===== -->
+<div class="modal fade dr-modal" id="drDeleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <h2>Delete Doctor?</h2>
+            <p class="dr-sub" id="drDeleteText"></p>
+            <p class="dr-sub">Their appointments will stay, but will show no assigned doctor. This can't be undone.</p>
+
+            <div class="dr-modal-actions">
+                <form method="post" asp-action="Delete">
+                    <input type="hidden" name="id" id="drDeleteId" />
+                    <button type="submit" class="dr-btn dr-btn-red">Delete</button>
+                </form>
+                <button type="button" class="dr-btn dr-btn-green" data-bs-dismiss="modal">Keep</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            // Department dropdown (custom, like Figma)
+            const dd = document.getElementById('drDeptDd');
+            const ddInput = dd.querySelector('input[name="dept"]');
+            dd.querySelector('.dr-dd-toggle').addEventListener('click', function () {
+                dd.classList.toggle('open');
+            });
+            dd.querySelectorAll('.dr-dd-menu li').forEach(function (item) {
+                item.addEventListener('click', function () {
+                    ddInput.value = item.dataset.value;
+                    dd.closest('form').submit();
+                });
+            });
+            document.addEventListener('click', function (e) {
+                if (!dd.contains(e.target)) dd.classList.remove('open');
+            });
+
+            // Edit Schedule & Room pop-up
+            const editModal = new bootstrap.Modal(document.getElementById('drEditModal'));
+            document.querySelectorAll('[data-edit]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    const d = btn.dataset;
+                    const days = d.days ? d.days.split(',') : [];
+                    document.getElementById('drEditId').value = d.id;
+                    document.getElementById('drEditWho').textContent = d.name + ' • ' + d.specialty;
+                    document.getElementById('drEditHours').value = d.hours;
+                    document.getElementById('drEditRoom').value = d.room || '';
+                    document.querySelectorAll('.dr-edit-day').forEach(function (cb) {
+                        cb.checked = days.indexOf(cb.value) !== -1;
+                    });
+                    editModal.show();
+                });
+            });
+
+            // Delete pop-up
+            const deleteModal = new bootstrap.Modal(document.getElementById('drDeleteModal'));
+            document.querySelectorAll('[data-delete]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    document.getElementById('drDeleteId').value = btn.dataset.id;
+                    document.getElementById('drDeleteText').textContent = 'Delete ' + btn.dataset.name + ' from the list?';
+                    deleteModal.show();
+                });
+            });
+
+            // Re-open Add Doctor if the form had errors
+            const newEl = document.getElementById('drNewModal');
+            if (newEl.dataset.show === 'true') new bootstrap.Modal(newEl).show();
+        })();
+    </script>
+}

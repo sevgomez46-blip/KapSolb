@@ -1,0 +1,41 @@
+﻿@model KapSolb.ViewModels.AnnouncementCardViewModel
+
+<div class="an-card">
+    <div class="an-card-top">
+        <span class="an-type an-type-@Model.TypeKey">@Model.Type</span>
+        <span class="an-date">@Model.DateText</span>
+    </div>
+
+    <h3>@Model.Title</h3>
+    <p>@Model.Message</p>
+
+    @if (!string.IsNullOrWhiteSpace(Model.Schedule) || !string.IsNullOrWhiteSpace(Model.Location))
+    {
+        <div class="an-when">
+            @if (!string.IsNullOrWhiteSpace(Model.Schedule))
+            {
+                <div><b>When:</b> @Model.Schedule</div>
+            }
+            @if (!string.IsNullOrWhiteSpace(Model.Location))
+            {
+                <div><b>Where:</b> @Model.Location</div>
+            }
+        </div>
+    }
+
+    <div class="an-card-actions">
+        <button type="button" class="an-btn an-btn-yellow an-btn-sm" data-edit
+                data-id="@Model.Id"
+                data-title="@Model.Title"
+                data-type="@Model.Type"
+                data-message="@Model.Message"
+                data-schedule="@Model.Schedule"
+                data-location="@Model.Location">
+            Edit
+        </button>
+        <button type="button" class="an-btn an-btn-red an-btn-sm" data-delete
+                data-id="@Model.Id">
+            Delete
+        </button>
+    </div>
+</div>

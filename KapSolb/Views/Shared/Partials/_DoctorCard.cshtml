@@ -1,0 +1,53 @@
+﻿@model KapSolb.ViewModels.DoctorCardViewModel
+@{
+    var week = KapSolb.Models.DoctorSchedule.WorkDays;
+}
+
+<div class="dr-card @(Model.IsAvailable ? "" : "off")">
+    <div class="dr-card-head">
+        <span class="dr-avatar">@Model.Initial</span>
+        <div class="dr-card-title">
+            <h3>@Model.Name</h3>
+            <p>@Model.Specialty • @Model.Room</p>
+        </div>
+        <span class="dr-today @(Model.IsOnDutyToday ? "on" : "")">@(Model.IsOnDutyToday ? "On duty today" : "Off today")</span>
+    </div>
+
+    <div class="dr-label">Schedule</div>
+    <div class="dr-days">
+        @foreach (var d in week)
+        {
+            <span class="dr-day @(Model.IsAvailable && Model.Days.Contains(d) ? "on" : "")">@d</span>
+        }
+    </div>
+
+    <div class="dr-status">@Model.StatusText</div>
+
+    <div class="dr-card-foot">
+        <form class="dr-toggle-form" method="post" asp-controller="Doctor" asp-action="Toggle">
+            <input type="hidden" name="id" value="@Model.Id" />
+            <label class="dr-switch">
+                <input type="checkbox" checked="@Model.IsAvailable" onchange="this.form.submit()" />
+                <span></span>
+            </label>
+            @(Model.IsAvailable ? "Available" : "Unavailable")
+        </form>
+
+        <div class="dr-card-actions">
+            <button type="button" class="dr-edit" data-edit
+                    data-id="@Model.Id"
+                    data-name="@Model.Name"
+                    data-specialty="@Model.Specialty"
+                    data-room="@Model.RoomValue"
+                    data-days="@string.Join(",", Model.Days)"
+                    data-hours="@Model.Hours">
+                Edit
+            </button>
+            <button type="button" class="dr-delete" data-delete
+                    data-id="@Model.Id"
+                    data-name="@Model.Name">
+                Delete
+            </button>
+        </div>
+    </div>
+</div>

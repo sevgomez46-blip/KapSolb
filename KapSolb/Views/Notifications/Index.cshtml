@@ -1,0 +1,630 @@
+﻿@model KapSolb.ViewModels.NotificationsPageViewModel
+
+@{
+    ViewData["Title"] = "Notifications";
+    Layout = "_UserLayout";
+    ViewData["HasUnreadNotifications"] = Model.UnreadCount > 0;
+
+    string? selected = Model.SelectedType;
+
+    var tabs = new[]
+    {
+        (Label: $"All({Model.TotalCount})",
+            Type: (string?)null,
+            Css: "nt-tab--yellow"),
+
+        (Label: "Appointments",
+            Type: (string?)"Appointment",
+            Css: "nt-tab--pink"),
+
+        (Label: "Health Advisories",
+            Type: (string?)"Advisory",
+            Css: "nt-tab--coral"),
+
+        (Label: "Trivia And Reminders",
+            Type: (string?)"Trivia",
+            Css: "nt-tab--orange")
+    };
+
+    (string Icon, string Css) Look(string type) => type switch
+    {
+        "Appointment" => ("calendar.png", "nt-card--pink"),
+        "Medicine" => ("bell.png", "nt-card--orange"),
+        "Advisory" => ("megaphone.png", "nt-card--coral"),
+        "Trivia" => ("fire.png", "nt-card--orange"),
+        _ => ("bell.png", "nt-card--pink")
+    };
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/user-notifications.css"
+          asp-append-version="true" />
+
+    <style>
+        .nt-event-status {
+            display: inline-block;
+            padding: 6px 16px;
+            margin-bottom: 14px;
+            border: 2px solid currentColor;
+            border-radius: 999px;
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .nt-event-pending {
+            background: #FFF1BE;
+            color: #875100;
+        }
+
+        .nt-event-confirmed,
+        .nt-event-approved,
+        .nt-event-ready,
+        .nt-event-completed,
+        .nt-event-claimed {
+            background: #DCEED5;
+            color: #356B32;
+        }
+
+        .nt-event-rescheduled {
+            background: #DCECF6;
+            color: #235D85;
+        }
+
+        .nt-event-cancelled,
+        .nt-event-rejected {
+            background: #FCE0DF;
+            color: #B81D1D;
+        }
+
+        .nt-detail-message {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            line-height: 1.6;
+        }
+
+        .nt-event-note {
+            margin: 16px 0;
+            padding: 12px;
+            background: #FFF9EE;
+            border: 1px solid #60330F;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .nt-related-link {
+            display: block;
+            width: fit-content;
+            max-width: 100%;
+            margin: 18px auto 8px;
+            padding: 8px 24px;
+            background: #B81D1D;
+            color: #FFFFFF;
+            border: 2px solid #60330F;
+            border-radius: 999px;
+            box-shadow: 3px 3px 0 #60330F;
+            font-weight: 700;
+            text-align: center;
+            text-decoration: none;
+        }
+
+            .nt-related-link:hover {
+                background: #921717;
+                color: #FFFFFF;
+            }
+
+        #ntMarkAllForm[hidden] {
+            display: none !important;
+        }
+    </style>
+}
+
+<div class="nt-page">
+
+    @Html.AntiForgeryToken()
+
+    <!-- Header -->
+
+    <div class="nt-head">
+
+        <h1 class="nt-title">Notifications</h1>
+
+        @if (Model.UnreadCount > 0)
+        {
+            <form asp-controller="Notifications"
+                  asp-action="MarkAllRead"
+                  method="post"
+                  id="ntMarkAllForm">
+
+                <input type="hidden"
+                       name="type"
+                       value="@selected" />
+
+                <button type="submit"
+                        class="nt-markall">
+                    Mark all as read
+                </button>
+
+            </form>
+        }
+
+    </div>
+
+    @if (TempData["Success"] is string ok)
+    {
+        <div class="nt-alert" role="status">
+            @ok
+        </div>
+    }
+
+    <!-- Notification filters -->
+
+    <nav class="nt-tabs"
+         aria-label="Filter notifications">
+
+        @foreach (var t in tabs)
+        {
+            bool isActive = t.Type == selected;
+
+            <a class="nt-tab @t.Css @(isActive ? "is-active" : "")"
+               asp-controller="Notifications"
+               asp-action="Index"
+               asp-route-type="@t.Type"
+               aria-current="@(isActive ? "page" : null)">
+
+                @t.Label
+
+            </a>
+        }
+
+    </nav>
+
+    <!-- Notification cards -->
+    @if (Model.Items.Count == 0)
+    {
+        <p class="nt-empty">
+            No notifications here yet.
+        </p>
+    }
+    else
+    {
+        <ul class="nt-list">
+
+            @foreach (var n in Model.Items)
+            {
+                var look = Look(n.Type);
+
+                <li>
+
+                    <button type="button"
+                            class="nt-card @look.Css @(n.IsRead ? "is-read" : "")"
+                            data-id="@n.Id"
+                            data-read="@(n.IsRead ? "1" : "0")"
+                            data-details-url="@Url.Action("OpenDetails", "Notifications", new { id = n.Id })"
+                            data-bs-toggle="modal"
+                            data-bs-target="#ntDetailsModal"
+                            aria-haspopup="dialog">
+
+                        <img class="nt-icon"
+                             src="~/images/notifications/@look.Icon"
+                             alt="" />
+
+                        <span class="nt-body">
+
+                            <span class="nt-top">
+
+                                <span class="nt-card-title">
+                                    @n.Title
+                                </span>
+
+                                <span class="nt-time">
+
+                                    @n.TimeAgo
+
+                                    @if (!n.IsRead)
+                                    {
+                                        <span class="nt-dot"
+                                              aria-hidden="true">
+                                        </span>
+
+                                        <span class="visually-hidden nt-unread-label">
+                                            (unread)
+                                        </span>
+                                    }
+
+                                </span>
+
+                            </span>
+
+                            <span class="nt-msg">
+                                @n.Message
+                            </span>
+
+                        </span>
+
+                    </button>
+
+                </li>
+            }
+
+        </ul>
+    }
+
+</div>
+
+<!-- Notification Details Modal -->
+
+<div class="modal fade nt-detail-modal"
+     id="ntDetailsModal"
+     tabindex="-1"
+     aria-labelledby="ntDetailsTitle"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <h2 class="modal-title"
+                    id="ntDetailsTitle">
+                    Notification Details
+                </h2>
+
+                <button type="button"
+                        class="nt-modal-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Close">
+                    &times;
+                </button>
+
+            </div>
+
+            <div class="modal-body nt-detail-body"
+                 id="ntDetailsBody"
+                 aria-live="polite">
+
+                <p>Loading notification details...</p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+
+    <script>
+        (function () {
+
+            const modalEl =
+                document.getElementById("ntDetailsModal");
+
+            const detailsTitle =
+                document.getElementById("ntDetailsTitle");
+
+            const detailsBody =
+                document.getElementById("ntDetailsBody");
+
+            if (!modalEl || !detailsTitle || !detailsBody) {
+                return;
+            }
+
+            document.body.appendChild(modalEl);
+
+            let activeRequest = 0;
+
+            // Default string parameters prevent TS7006 errors.
+
+            function detailRow(label = "", value = "") {
+
+                const row = document.createElement("p");
+
+                const strong = document.createElement("strong");
+
+                strong.textContent = label + ": ";
+
+                row.appendChild(strong);
+
+                row.appendChild(
+                    document.createTextNode(String(value))
+                );
+
+                return row;
+            }
+
+            // Historical notification status colors.
+
+            function statusClass(status = "") {
+
+                switch (status.trim().toLowerCase()) {
+
+                    case "pending":
+                        return "nt-event-pending";
+
+                    case "confirmed":
+                        return "nt-event-confirmed";
+
+                    case "approved":
+                        return "nt-event-approved";
+
+                    case "rescheduled":
+                        return "nt-event-rescheduled";
+
+                    case "cancelled":
+                        return "nt-event-cancelled";
+
+                    case "rejected":
+                        return "nt-event-rejected";
+
+                    case "ready for pickup":
+                        return "nt-event-ready";
+
+                    case "completed":
+                        return "nt-event-completed";
+
+                    case "claimed":
+                        return "nt-event-claimed";
+
+                    default:
+                        return "nt-event-pending";
+                }
+            }
+
+            // Update the sidebar unread indicator.
+
+            function updateUnreadIndicator(count = 0) {
+
+                if (count === 0) {
+
+                    const sidebarDot =
+                        document.getElementById(
+                            "residentNotificationDot"
+                        );
+
+                    if (sidebarDot) {
+                        sidebarDot.remove();
+                    }
+
+                    const markAllForm =
+                        document.getElementById(
+                            "ntMarkAllForm"
+                        );
+
+                    if (markAllForm) {
+                        markAllForm.hidden = true;
+                    }
+                }
+            }
+
+            // Invalidate outdated detail requests when closed.
+
+            modalEl.addEventListener(
+                "hidden.bs.modal",
+                function () {
+                    activeRequest++;
+                }
+            );
+
+            document.querySelectorAll(".nt-card")
+                .forEach(function (card) {
+
+                    if (!(card instanceof HTMLButtonElement)) {
+                        return;
+                    }
+
+                    card.addEventListener(
+                        "click",
+                        async function () {
+
+                            const requestId = ++activeRequest;
+
+                            detailsTitle.textContent =
+                                "Notification Details";
+
+                            detailsBody.textContent =
+                                "Loading notification details...";
+
+                            const tokenEl =
+                                document.querySelector(
+                                    '.nt-page input[name="__RequestVerificationToken"]'
+                                );
+
+                            const url = card.dataset.detailsUrl;
+
+                            if (!url ||
+                                !(tokenEl instanceof HTMLInputElement)) {
+
+                                detailsBody.textContent =
+                                    "Notification details are unavailable.";
+
+                                return;
+                            }
+
+                            const body = new URLSearchParams();
+
+                            body.append(
+                                "__RequestVerificationToken",
+                                tokenEl.value
+                            );
+
+                            try {
+
+                                const response = await fetch(url, {
+
+                                    method: "POST",
+
+                                    credentials: "same-origin",
+
+                                    headers: {
+
+                                        "X-Requested-With":
+                                            "XMLHttpRequest",
+
+                                        "Accept":
+                                            "application/json"
+                                    },
+
+                                    body: body
+                                });
+
+                                if (!response.ok ||
+                                    response.redirected) {
+
+                                    throw new Error(
+                                        "Unable to load notification."
+                                    );
+                                }
+
+                                const data =
+                                    await response.json();
+
+                                // Mark the notification card as read.
+
+                                card.dataset.read = "1";
+
+                                card.classList.add("is-read");
+
+                                card.querySelector(".nt-dot")
+                                    ?.remove();
+
+                                card.querySelector(".nt-unread-label")
+                                    ?.remove();
+
+                                if (data.unreadCount === 0) {
+                                    updateUnreadIndicator(0);
+                                }
+
+                                if (requestId !== activeRequest) {
+                                    return;
+                                }
+
+                                detailsTitle.textContent =
+                                    data.title ||
+                                    "Notification Details";
+
+                                detailsBody.textContent = "";
+
+                                // Notification category.
+
+                                detailsBody.appendChild(
+                                    detailRow(
+                                        "Type",
+                                        data.category ||
+                                        "Notification"
+                                    )
+                                );
+
+                                // Display historical event status.
+
+                                if (data.eventStatus) {
+
+                                    const status =
+                                        document.createElement("span");
+
+                                    status.className =
+                                        "nt-event-status " +
+                                        statusClass(data.eventStatus);
+
+                                    status.textContent =
+                                        data.eventStatus;
+
+                                    detailsBody.appendChild(status);
+                                }
+
+                                // Original notification message.
+
+                                const message =
+                                    document.createElement("p");
+
+                                message.className =
+                                    "nt-detail-message";
+
+                                message.textContent =
+                                    data.message || "";
+
+                                detailsBody.appendChild(message);
+
+                                if (data.schedule) {
+
+                                    detailsBody.appendChild(
+                                        detailRow(
+                                            "Schedule",
+                                            data.schedule
+                                        )
+                                    );
+                                }
+
+                                if (data.location) {
+
+                                    detailsBody.appendChild(
+                                        detailRow(
+                                            "Location",
+                                            data.location
+                                        )
+                                    );
+                                }
+
+                                if (data.posted) {
+
+                                    detailsBody.appendChild(
+                                        detailRow(
+                                            "Posted",
+                                            data.posted
+                                        )
+                                    );
+                                }
+
+                                // Historical notification notice.
+
+                                if (data.relatedPageUrl) {
+
+                                    const note =
+                                        document.createElement("p");
+
+                                    note.className =
+                                        "nt-event-note";
+
+                                    note.textContent =
+                                        "This notification records an earlier " +
+                                        "event. Visit My Appointments to see " +
+                                        "the latest status and schedule.";
+
+                                    detailsBody.appendChild(note);
+
+                                    // Link to current appointment history.
+
+                                    const link =
+                                        document.createElement("a");
+
+                                    link.className =
+                                        "nt-related-link";
+
+                                    link.href =
+                                        data.relatedPageUrl;
+
+                                    link.textContent =
+                                        "View My Appointments";
+
+                                    detailsBody.appendChild(link);
+                                }
+
+                            } catch (error) {
+
+                                if (requestId === activeRequest) {
+
+                                    detailsBody.textContent =
+                                        "Unable to load notification details. " +
+                                        "Please try again.";
+                                }
+                            }
+                        }
+                    );
+                });
+
+        })();
+    </script>
+}

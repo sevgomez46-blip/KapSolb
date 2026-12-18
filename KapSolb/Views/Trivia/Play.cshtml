@@ -1,0 +1,408 @@
+﻿
+@model KapSolb.ViewModels.TriviaPlayViewModel
+@using System.Text.Json
+
+@{
+    ViewData["Title"] = "Trivia";
+    Layout = "_UserLayout";
+
+    var jsonOptions = new JsonSerializerOptions(
+        JsonSerializerDefaults.Web
+    );
+
+    var questionsJson = JsonSerializer.Serialize(
+        Model.Questions,
+        jsonOptions
+    );
+
+    var dailyStateJson = JsonSerializer.Serialize(
+        ViewData["TriviaDailyState"],
+        jsonOptions
+    );
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/trivia.css"
+          asp-append-version="true" />
+
+    <style>
+        /* FE-13: Hint popup positioning */
+
+        .tv-hint-anchor {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            flex: 0 0 auto;
+            overflow: visible;
+        }
+
+        .tv-play-right {
+            overflow: visible;
+            min-width: 0;
+        }
+
+        .tv-play #tvHint {
+            position: absolute;
+            top: 50%;
+            right: calc(100% + 18px);
+            left: auto;
+            bottom: auto;
+            transform: translateY(-50%);
+            width: 260px;
+            max-width: calc(100vw - 96px);
+            box-sizing: border-box;
+            margin: 0;
+            padding: 14px 18px;
+            background: var(--u-pink-blob);
+            border: 2px solid var(--u-brown);
+            border-radius: 16px;
+            box-shadow: 4px 4px 0 var(--u-brown);
+            color: var(--u-brown);
+            text-align: left;
+            overflow-wrap: anywhere;
+            z-index: 10;
+        }
+
+        .tv-play #tvHint::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            right: -9px;
+            width: 16px;
+            height: 16px;
+            background: var(--u-pink-blob);
+            border-top: 2px solid var(--u-brown);
+            border-right: 2px solid var(--u-brown);
+            transform: translateY(-50%) rotate(45deg);
+        }
+
+        .tv-play #tvHint strong {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 1.35rem;
+            font-weight: 700;
+        }
+
+        .tv-play #tvHint p {
+            margin: 0;
+            font-size: 1.05rem;
+            line-height: 1.45;
+        }
+
+        .tv-play #tvHint[hidden] {
+            display: none !important;
+        }
+
+        /* FE-14: Selected answer highlighting */
+
+        .tv-play .tv-choice {
+            transition:
+                background-color 0.15s ease,
+                border-color 0.15s ease,
+                box-shadow 0.15s ease;
+        }
+
+        .tv-play .tv-choice.is-selected:not(.is-correct):not(.is-wrong):not(:disabled) {
+            background: #F6B7C6;
+            border: 2px solid var(--u-red);
+            box-shadow: 4px 4px 0 var(--u-red);
+            color: var(--u-brown);
+            font-weight: 700;
+        }
+
+        .tv-play .tv-choice.is-selected:not(.is-correct):not(.is-wrong):not(:disabled)
+        .tv-choice-letter {
+            background: var(--u-red);
+            border-color: var(--u-red);
+            color: var(--u-white);
+            font-weight: 700;
+        }
+
+        .tv-play .tv-choice:focus-visible,
+        .tv-play .tv-btn:focus-visible,
+        .tv-play .tv-exit:focus-visible {
+            outline: 3px solid var(--u-red);
+            outline-offset: 5px;
+        }
+
+        /* FE-16: Daily completion message */
+
+        .tv-daily-complete-message {
+            padding: 14px 18px;
+            margin: 18px 0;
+            background: var(--u-yellow);
+            border: 2px solid var(--u-brown);
+            border-radius: 14px;
+            font-size: 1.05rem;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        .tv-daily-complete-message strong {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 1.25rem;
+        }
+
+        /* Responsive hint popup */
+
+        @@media (max-width: 900px) {
+
+            .tv-play #tvHint {
+                top: auto;
+                right: auto;
+                bottom: calc(100% + 18px);
+                left: 0;
+                transform: none;
+                width: 260px;
+                max-width: calc(100vw - 96px);
+            }
+
+            .tv-play #tvHint::after {
+                top: auto;
+                right: auto;
+                bottom: -9px;
+                left: 28px;
+                border-top: none;
+                border-right: 2px solid var(--u-brown);
+                border-bottom: 2px solid var(--u-brown);
+                transform: rotate(45deg);
+            }
+        }
+
+        @@media (prefers-reduced-motion: reduce) {
+            .tv-play .tv-choice {
+                transition: none;
+            }
+        }
+    </style>
+}
+
+<div class="tv-page tv-play">
+
+    @Html.AntiForgeryToken()
+
+    <header class="tv-head tv-head--play">
+        <h1 class="tv-title">
+            BarangayCare Trivia
+        </h1>
+    </header>
+
+    @if (Model.Questions.Count == 0)
+    {
+        <p class="tv-empty">
+            No questions for today yet.
+
+            <a asp-controller="Trivia"
+               asp-action="Index">
+                Back to Trivia
+            </a>
+        </p>
+    }
+    else
+    {
+        <!-- Exit / Progress / Score -->
+
+        <div class="tv-bar">
+
+            <a class="tv-exit"
+               asp-controller="Trivia"
+               asp-action="Index">
+                Exit Game
+            </a>
+
+            <p class="tv-progress">
+                Question
+                <span id="tvNum">1</span>/@Model.Questions.Count
+            </p>
+
+            <p class="tv-score">
+                Score:
+                <span class="tv-score-line">
+                    <span id="tvScore">0</span> pts
+                </span>
+            </p>
+
+        </div>
+
+        <div class="tv-play-grid">
+
+            <img class="tv-play-mascot"
+                 src="~/images/trivia/mascot-card.png"
+                 alt="" />
+
+            <div class="tv-play-right">
+
+                <!-- Question card -->
+
+                <section class="tv-qcard"
+                         id="tvCard"
+                         aria-live="polite">
+
+                    <h2 class="tv-qcard-title"
+                        id="tvCardTitle">
+                    </h2>
+
+                    <p class="tv-qcard-text"
+                       id="tvCardText">
+                    </p>
+
+                </section>
+
+                <!-- Answer choices -->
+
+                <div class="tv-choices"
+                     id="tvChoices"
+                     role="radiogroup"
+                     aria-label="Answer choices">
+                </div>
+
+                <!-- Before answering -->
+
+                <div class="tv-actions"
+                     id="tvActions">
+
+                    <div class="tv-hint-anchor">
+
+                        <button type="button"
+                                class="tv-btn tv-btn--pink"
+                                id="tvHintBtn"
+                                aria-controls="tvHint"
+                                aria-expanded="false">
+                            Hint
+                        </button>
+
+                        <div class="tv-hint"
+                             id="tvHint"
+                             role="status"
+                             aria-live="polite"
+                             hidden>
+
+                            <strong>
+                                KapSolb Hint
+                            </strong>
+
+                            <p id="tvHintText"></p>
+
+                        </div>
+
+                    </div>
+
+                    <button type="button"
+                            class="tv-btn tv-btn--yellow"
+                            id="tvSkipBtn">
+                        Skip
+                    </button>
+
+                    <button type="button"
+                            class="tv-btn tv-btn--red"
+                            id="tvSubmitBtn">
+                        Submit
+                    </button>
+
+                </div>
+
+                <!-- After answering -->
+
+                <div class="tv-actions tv-actions--next"
+                     id="tvNextWrap"
+                     hidden>
+
+                    <button type="button"
+                            class="tv-btn tv-btn--red"
+                            id="tvNextBtn">
+                        Next Question &gt;
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Assigned daily questions -->
+
+        <script type="application/json"
+                id="tvQuestions">@Html.Raw(questionsJson)</script>
+
+        <!-- FE-16: Saved daily progress -->
+
+        <script type="application/json"
+                id="tvDailyState">@Html.Raw(dailyStateJson)</script>
+    }
+
+</div>
+
+<!-- End game results popup -->
+
+<div class="modal fade tv-end-modal"
+     id="tvEndModal"
+     tabindex="-1"
+     aria-labelledby="tvEndTitle"
+     aria-hidden="true"
+     data-bs-backdrop="static"
+     data-bs-keyboard="false">
+
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+
+        <div class="modal-content">
+
+            <img class="tv-end-mascot"
+                 src="~/images/trivia/mascot-cheer.png"
+                 alt="" />
+
+            <div class="tv-end-info">
+
+                <h2 id="tvEndTitle">
+                    Yehey!!!
+                </h2>
+
+                <p>
+                    SCORE:
+                    <span id="tvEndScore">0</span>
+                </p>
+
+                <p>
+                    Highest Score:
+                    <span id="tvEndHigh">0</span>
+                </p>
+
+                <!-- FE-16: Daily limit message -->
+
+                <div class="tv-daily-complete-message">
+
+                    <strong>
+                        Daily Trivia Completed!
+                    </strong>
+
+                    You have completed your trivia attempt
+                    for today. Come back tomorrow for
+                    another round!
+
+                </div>
+
+                <!-- No Play Again button -->
+
+                <div class="tv-end-actions">
+
+                    <a class="tv-btn tv-btn--red"
+                       asp-controller="Trivia"
+                       asp-action="Index">
+                        Back to Trivia
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <script src="~/js/trivia.js"
+            asp-append-version="true"></script>
+}

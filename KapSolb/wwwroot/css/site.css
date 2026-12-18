@@ -1,31 +1,757 @@
-html {
-  font-size: 14px;
+
+/* ===== KapSolb Global Theme ===== */
+:root {
+    --brown: #3A1F12;
+    --brown-light: #5A3828;
+    --cream: #FDF0CE;
+    --card: #FFF8E7;
+    --pink: #F4A7B9;
+    --pink-light: #F7B9C4;
+    --yellow: #F2B632;
+    --green: #66A860;
+    --green-light: #CFE8C4;
+    --peach: #F7B58E;
+    --red: #D8393B;
+    --muted: #6B5341;
+    --white: #FFFFFF;
+    --text: #3A1F12;
+    --radius: 16px;
+    /* Shared sans-serif typography */
+    --font-main: 'Segoe UI', Arial, sans-serif;
+    --bs-font-sans-serif: var(--font-main);
+    --bs-body-font-family: var(--font-main);
 }
 
-@media (min-width: 768px) {
-  html {
+/* ===== Global Typography ===== */
+
+html {
     font-size: 16px;
-  }
 }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+html, body {
+    margin: 0;
+    font-family: var(--font-main);
+    color: var(--text);
+    background: var(--cream);
+    line-height: 1.5;
 }
 
-html {
-  position: relative;
-  min-height: 100%;
+h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-main);
+    font-weight: 700;
+    color: var(--brown);
+    margin-top: 0;
+    line-height: 1.25;
 }
 
-body {
-  margin-bottom: 60px;
+button,
+input,
+select,
+textarea {
+    font-family: var(--font-main);
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+    button,
+    .btn,
+    [role="button"],
+    input[type="button"],
+    input[type="submit"],
+    input[type="reset"] {
+        font-weight: 700;
+    }
+
+a {
+    color: inherit;
+    text-decoration: none;
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+}
+
+button:disabled,
+input:disabled {
+    cursor: not-allowed;
+}
+
+button:focus-visible,
+a:focus-visible {
+    outline: 3px solid var(--yellow);
+    outline-offset: 3px;
+}
+
+.text-muted-k {
+    color: var(--muted);
+    font-size: .85rem;
+}
+
+/* ===== Page Header ===== */
+
+.k-page-header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+    .k-page-header h1 {
+        font-size: 2rem;
+        margin: 0;
+    }
+
+.k-pill {
+    background: var(--pink);
+    border: 2px solid var(--brown);
+    border-radius: 999px;
+    padding: 3px 14px;
+    font-size: .9rem;
+    font-weight: 600;
+}
+
+/* ===== Buttons ===== */
+
+.k-btn {
+    display: inline-block;
+    border: 2px solid var(--brown);
+    border-radius: 999px;
+    padding: 8px 20px;
+    font-family: var(--font-main);
+    font-size: .95rem;
+    font-weight: 700;
+    line-height: 1.4;
+    text-align: center;
+    cursor: pointer;
+    box-shadow: 0 3px 0 var(--brown);
+    transition: transform .15s ease, box-shadow .15s ease, filter .15s ease;
+}
+
+    .k-btn:hover:not(:disabled):not(.disabled):not([aria-disabled="true"]) {
+        filter: brightness(.96);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 0 var(--brown);
+    }
+
+    .k-btn:active:not(:disabled):not(.disabled):not([aria-disabled="true"]) {
+        transform: translateY(2px);
+        box-shadow: 0 1px 0 var(--brown);
+    }
+
+    .k-btn:disabled,
+    .k-btn.disabled,
+    .k-btn[aria-disabled="true"] {
+        opacity: .6;
+        cursor: not-allowed;
+    }
+
+.k-btn-block {
+    display: block;
+    width: 100%;
+}
+
+.k-btn-sm {
+    padding: 4px 12px;
+    font-size: .8rem;
+    font-weight: 700;
+    box-shadow: none;
+    border-width: 1.5px;
+}
+
+.k-btn-primary {
+    background: var(--brown);
+    color: var(--card);
+}
+
+.k-btn-yellow {
+    background: var(--yellow);
+    color: var(--brown);
+}
+
+.k-btn-pink {
+    background: var(--pink);
+    color: var(--brown);
+}
+
+.k-btn-approve {
+    background: var(--green);
+    color: var(--brown);
+}
+
+.k-btn-reschedule {
+    background: var(--yellow);
+    color: var(--brown);
+}
+
+.k-btn-cancel {
+    background: var(--red);
+    color: var(--white);
+}
+
+.k-btn-view {
+    background: var(--pink);
+    color: var(--brown);
+}
+
+/* ===== Cards ===== */
+
+.k-card {
+    background: var(--card);
+    border: 2px solid var(--brown);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+}
+
+.k-card-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin: 0 0 10px;
+}
+
+.k-item {
+    background: var(--card);
+    border: 2px solid var(--brown);
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-bottom: 8px;
+}
+
+/* ===== Statistics Cards ===== */
+
+.stat-card {
+    border: 2px solid var(--brown);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    min-height: 120px;
+}
+
+    .stat-card .stat-label {
+        font-size: .95rem;
+        font-weight: 600;
+        margin: 0;
+    }
+
+    .stat-card .stat-number {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin: 6px 0 4px;
+        line-height: 1;
+    }
+
+    .stat-card .stat-note {
+        font-size: .8rem;
+        color: var(--muted);
+        margin: 0;
+    }
+
+.stat-pink {
+    background: var(--pink);
+}
+
+.stat-yellow {
+    background: var(--yellow);
+}
+
+.stat-green {
+    background: var(--green-light);
+}
+
+.stat-peach {
+    background: var(--peach);
+}
+
+/* ===== Status Badges ===== */
+
+.k-badge {
+    display: inline-block;
+    border: 1.5px solid var(--brown);
+    border-radius: 999px;
+    padding: 2px 12px;
+    font-size: .75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.badge-pending {
+    background: var(--yellow);
+    color: var(--brown);
+}
+
+.badge-confirmed {
+    background: var(--green);
+    color: var(--brown);
+}
+
+.badge-completed {
+    background: var(--green-light);
+    color: var(--brown);
+}
+
+.badge-cancelled {
+    background: var(--red);
+    color: var(--white);
+}
+
+.badge-instock {
+    background: var(--green-light);
+    color: var(--brown);
+}
+
+.badge-low {
+    background: var(--yellow);
+    color: var(--brown);
+}
+
+.badge-critical {
+    background: var(--red);
+    color: var(--white);
+}
+
+/* ===== Form Inputs ===== */
+
+.k-input,
+.k-select,
+.k-textarea {
+    width: 100%;
+    border: 2px solid var(--brown);
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-family: var(--font-main);
+    font-size: .95rem;
+    background: var(--white);
+    color: var(--text);
+}
+
+.k-textarea {
+    border-radius: 14px;
+    min-height: 90px;
+}
+
+    .k-input:focus,
+    .k-select:focus,
+    .k-textarea:focus {
+        outline: 3px solid var(--pink);
+    }
+
+.k-label {
+    font-weight: 700;
+    margin-bottom: 4px;
+    display: block;
+}
+
+.field-validation-error,
+.text-danger {
+    color: var(--red);
+    font-size: .85rem;
+}
+
+/* ===== Responsive Typography ===== */
+
+@media (max-width: 768px) {
+    .k-page-header {
+        gap: 8px;
+        margin-bottom: 12px;
+    }
+
+        .k-page-header h1 {
+            font-size: 1.65rem;
+        }
+
+    .k-card {
+        padding: 14px;
+    }
+
+    .k-card-title {
+        font-size: 1.15rem;
+    }
+
+    .stat-card .stat-number {
+        font-size: 2.1rem;
+    }
+}
+
+/* ===== RESIDENT APPOINTMENT BUTTON IMPROVEMENTS ===== */
+
+/* My Appointments */
+body .appt-page a.appt-my-btn {
+    background: #C8202A !important;
+    color: #FFFFFF !important;
+    font-size: 20px !important;
+    font-weight: 700 !important;
+    min-width: 240px !important;
+    padding: 14px 24px !important;
+    border: 2px solid #3A1F12 !important;
+    border-radius: 12px !important;
+    box-shadow: 0 4px 0 #3A1F12 !important;
+    cursor: pointer !important;
+    text-align: center;
+}
+
+/* All appointment service buttons */
+body .appt-page .appt-card .appt-card-btn {
+    background: #3A1F12 !important;
+    color: #FFF8E7 !important;
+    font-size: 18px !important;
+    font-weight: 700 !important;
+    padding: 12px 20px !important;
+    min-height: 48px !important;
+    border: 2px solid #3A1F12 !important;
+    border-radius: 10px !important;
+    box-shadow: 0 4px 0 #211006 !important;
+    cursor: pointer !important;
+}
+
+/* Arrow indicator */
+body .appt-page .appt-my-btn::after,
+body .appt-page .appt-card-btn::after {
+    content: " \2192";
+    margin-left: 10px;
+}
+
+/* Hover */
+body .appt-page .appt-my-btn:hover {
+    background: #A91820 !important;
+    transform: translateY(-2px);
+}
+
+body .appt-page .appt-card-btn:hover {
+    background: #5A3828 !important;
+    transform: translateY(-2px);
+}
+
+/* Press effect */
+body .appt-page .appt-my-btn:active,
+body .appt-page .appt-card-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #3A1F12 !important;
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+    body .appt-page .appt-header {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    body .appt-page a.appt-my-btn {
+        width: 100%;
+        min-width: 0 !important;
+    }
+}
+
+/* =========================================
+   APPOINTMENT AND ASSISTANCE MODAL POLISH
+   ========================================= */
+
+/* Consistent modal width */
+
+.modal:has(#bkForm) .modal-dialog,
+.modal:has(#reqForm) .modal-dialog {
+    max-width: 800px !important;
+    width: calc(100% - 32px) !important;
+    margin: 20px auto !important;
+}
+
+/* Consistent modal container */
+
+.modal:has(#bkForm) .modal-content,
+.modal:has(#reqForm) .modal-content {
+    background: #FFF8E7 !important;
+    border: 2px solid #3A1F12 !important;
+    border-radius: 16px !important;
+    box-shadow: 0 4px 0 #3A1F12 !important;
+}
+
+/* Consistent header */
+
+.modal:has(#bkForm) .modal-header,
+.modal:has(#reqForm) .modal-header {
+    background: #F4A7B9 !important;
+    color: #3A1F12 !important;
+    padding: 12px 20px !important;
+    border-bottom: 2px solid #3A1F12 !important;
+}
+
+.modal:has(#bkForm) .modal-title,
+.modal:has(#reqForm) .modal-title {
+    font-size: 1.4rem !important;
+    font-weight: 700 !important;
+}
+
+/* Compact modal content */
+
+.modal:has(#bkForm) .modal-body,
+.modal:has(#reqForm) .modal-body {
+    padding: 18px 20px !important;
+}
+
+#bkForm,
+#reqForm {
+    gap: 10px !important;
+}
+
+    /* Remove excessive request form spacing */
+
+    #reqForm .mb-3,
+    #reqForm .mb-4,
+    #reqForm .req-field,
+    #reqForm .req-group,
+    #reqForm .req-row {
+        margin-bottom: 10px !important;
+    }
+
+    /* Remove distracting request decorations */
+
+    .modal:has(#reqForm) .modal-body svg,
+    .modal:has(#reqForm) .modal-footer svg,
+    #reqForm > svg {
+        display: none !important;
+    }
+
+    /* Consistent form labels */
+
+    #bkForm label,
+    #reqForm label {
+        font-size: 0.95rem !important;
+        font-weight: 600 !important;
+        margin-bottom: 4px !important;
+        color: #3A1F12 !important;
+    }
+
+    /* Consistent inputs */
+
+    #bkForm input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]),
+    #reqForm input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]),
+    #bkForm select,
+    #reqForm select,
+    #bkForm textarea,
+    #reqForm textarea {
+        font-family: "Segoe UI", Arial, sans-serif !important;
+        font-size: 1rem !important;
+        font-weight: 400 !important;
+        border: 1.5px solid #3A1F12 !important;
+        border-radius: 10px !important;
+        padding: 9px 12px !important;
+        background-color: #FFFFFF !important;
+        color: #3A1F12 !important;
+    }
+
+    /* Read-only fields */
+
+    #bkForm input[readonly],
+    #reqForm input[readonly] {
+        background-color: #E5E5E5 !important;
+        border-color: #AAAAAA !important;
+    }
+
+    /* Compact text areas */
+
+    #bkForm textarea,
+    #reqForm textarea {
+        min-height: 60px !important;
+        height: 65px !important;
+        resize: vertical;
+    }
+
+/* Consistent footer */
+
+.modal:has(#bkForm) .modal-footer,
+.modal:has(#reqForm) .modal-footer {
+    padding: 12px 20px 18px !important;
+    display: flex !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    border-top: none !important;
+}
+
+/* Consistent action buttons */
+
+.modal:has(#bkForm) button[type="submit"],
+.modal:has(#reqForm) button[type="submit"],
+.modal:has(#bkForm) button[data-bs-dismiss="modal"],
+.modal:has(#reqForm) button[data-bs-dismiss="modal"] {
+    font-size: 1rem !important;
+    font-weight: 700 !important;
+    min-width: 150px;
+    padding: 10px 20px !important;
+    border-radius: 12px !important;
+}
+
+    /* Disabled confirmation and submission buttons */
+
+    .modal:has(#bkForm) button[type="submit"]:disabled,
+    .modal:has(#reqForm) button[type="submit"]:disabled {
+        opacity: 0.45 !important;
+        cursor: not-allowed !important;
+        box-shadow: none !important;
+        transform: none !important;
+    }
+
+    /* Enabled confirmation and submission buttons */
+
+    .modal:has(#bkForm) button[type="submit"]:enabled,
+    .modal:has(#reqForm) button[type="submit"]:enabled {
+        opacity: 1 !important;
+        cursor: pointer !important;
+    }
+
+/* Mobile responsiveness */
+
+@media (max-width: 600px) {
+
+    .modal:has(#bkForm) .modal-dialog,
+    .modal:has(#reqForm) .modal-dialog {
+        width: calc(100% - 20px) !important;
+        margin: 10px auto !important;
+    }
+
+    .modal:has(#bkForm) .modal-body,
+    .modal:has(#reqForm) .modal-body {
+        padding: 14px !important;
+    }
+
+    .modal:has(#bkForm) button[type="submit"],
+    .modal:has(#reqForm) button[type="submit"] {
+        min-width: 0;
+    }
+}
+
+/* =========================================
+   REQUEST ASSISTANCE - FINAL COMPACT DESIGN
+   ========================================= */
+
+#requestModal .modal-dialog {
+    max-width: 850px !important;
+    width: calc(100% - 32px) !important;
+    margin: 16px auto !important;
+}
+
+#requestModal .modal-content {
+    background: #FFF8E7 !important;
+    border: 2px solid #3A1F12 !important;
+    border-radius: 16px !important;
+    box-shadow: 0 4px 0 #3A1F12 !important;
+}
+
+/* Remove decorative stickers, not button icons */
+
+#requestModal svg:not(button svg):not(a svg) {
+    display: none !important;
+}
+
+#requestModal .modal-header {
+    background: #F4A7B9 !important;
+    padding: 12px 20px !important;
+}
+
+#requestModal .modal-body {
+    padding: 16px 22px !important;
+}
+
+#requestModal #reqForm {
+    gap: 8px !important;
+    margin: 0 !important;
+}
+
+    /* Reduce spacing between fields */
+
+    #requestModal #reqForm > div {
+        margin-bottom: 8px !important;
+    }
+
+    #requestModal #reqForm div:has(> label) {
+        margin-bottom: 8px !important;
+    }
+
+    #requestModal #reqForm .row {
+        row-gap: 6px !important;
+        margin-bottom: 8px !important;
+    }
+
+    #requestModal #reqForm label {
+        display: block;
+        font-size: 0.95rem !important;
+        font-weight: 600 !important;
+        margin-bottom: 4px !important;
+        color: #3A1F12 !important;
+    }
+
+    /* Form controls */
+
+    #requestModal #reqForm input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]),
+    #requestModal #reqForm select,
+    #requestModal #reqForm textarea {
+        font-family: "Segoe UI", Arial, sans-serif !important;
+        font-size: 0.95rem !important;
+        font-weight: 400 !important;
+        border: 1.5px solid #3A1F12 !important;
+        border-radius: 10px !important;
+        background-color: #FFFFFF !important;
+        color: #3A1F12 !important;
+        padding: 8px 12px !important;
+    }
+
+    #requestModal #reqForm select {
+        background-image: none !important;
+        appearance: auto !important;
+        min-height: 40px !important;
+    }
+
+    #requestModal #reqForm textarea {
+        height: 56px !important;
+        min-height: 56px !important;
+        resize: vertical;
+    }
+
+    /* Clearly identify read-only fields */
+
+    #requestModal #reqForm input[readonly],
+    #requestModal #reqForm input:disabled {
+        background: #E5E5E5 !important;
+        border-color: #999999 !important;
+    }
+
+    #requestModal #reqForm small,
+    #requestModal #reqForm .form-text {
+        font-size: 0.8rem !important;
+        margin-top: 3px !important;
+        margin-bottom: 0 !important;
+    }
+
+/* Action buttons */
+
+#requestModal .modal-footer {
+    padding: 10px 22px 16px !important;
+    border: none !important;
+}
+
+#requestModal button[type="submit"],
+#requestModal button[data-bs-dismiss="modal"] {
+    font-size: 1rem !important;
+    font-weight: 700 !important;
+    border-radius: 12px !important;
+    padding: 10px 22px !important;
+    min-width: 140px;
+}
+
+    #requestModal button[type="submit"]:disabled {
+        opacity: 0.45 !important;
+        cursor: not-allowed !important;
+        box-shadow: none !important;
+    }
+
+@media (max-width: 600px) {
+    #requestModal .modal-dialog {
+        width: calc(100% - 20px) !important;
+        margin: 10px auto !important;
+    }
+
+    #requestModal .modal-body {
+        padding: 14px !important;
+    }
+
+    #requestModal button[type="submit"],
+    #requestModal button[data-bs-dismiss="modal"] {
+        min-width: 0;
+    }
 }

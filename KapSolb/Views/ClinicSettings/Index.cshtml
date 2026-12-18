@@ -1,0 +1,319 @@
+﻿@model KapSolb.ViewModels.ClinicSettingsViewModel
+@using KapSolb.Controllers
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Settings";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/settings.css" asp-append-version="true" />
+    <style>
+        .staff-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .btn-staff-delete {
+            background: #D9594C;
+            color: #3B1F12;
+            border: 2px solid #3B1F12;
+            border-radius: 20px;
+            box-shadow: 2px 2px 0 #3B1F12;
+            padding: 3px 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .delete-admin-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+        }
+    </style>
+}
+
+<div class="page-head">
+    <h1>Settings</h1>
+    <p class="sub">Manage clinic details, notifications, and access</p>
+</div>
+
+<form asp-action="Save" method="post" id="settingsForm">
+    <div class="toolbar">
+        <span>Clinic profile and preferences</span>
+        <button type="submit" class="btn-primary">Save changes</button>
+    </div>
+
+    <div class="settings-grid">
+
+        <!-- ===== Clinic details ===== -->
+        <section class="card">
+            <h2>Clinic details</h2>
+
+            <label asp-for="ClinicName">Clinic name</label>
+            <input asp-for="ClinicName" class="field" />
+            <span asp-validation-for="ClinicName" class="error"></span>
+
+            <label asp-for="ContactEmail">Contact email</label>
+            <input asp-for="ContactEmail" class="field" />
+            <span asp-validation-for="ContactEmail" class="error"></span>
+
+            <label asp-for="ContactNumber">Official contact number</label>
+            <input asp-for="ContactNumber" class="field" placeholder="e.g., (02) 8765-4321" />
+            <span asp-validation-for="ContactNumber" class="error"></span>
+
+            <label asp-for="EmergencyNumber">Emergency hotline</label>
+            <input asp-for="EmergencyNumber" class="field" placeholder="e.g., 0912-345-6789" />
+            <span asp-validation-for="EmergencyNumber" class="error"></span>
+
+            <label asp-for="OperatingHours">Operating hours</label>
+            <input asp-for="OperatingHours" class="field" placeholder="e.g., Mon – Sat: 8:00 AM – 5:00 PM" />
+            <span asp-validation-for="OperatingHours" class="error"></span>
+
+            <label asp-for="Address">Address</label>
+            <textarea asp-for="Address" class="field" rows="3"></textarea>
+            <span asp-validation-for="Address" class="error"></span>
+        </section>
+
+        <!-- ===== Notifications & access ===== -->
+        <section class="card">
+            <h2>Notifications &amp; access</h2>
+            <div class="srow">
+                <span>Send appointment reminders</span>
+                <label class="switch"><input type="checkbox" asp-for="SendReminders" /><span class="slider"></span></label>
+            </div>
+            <div class="srow">
+                <span>SMS announcements</span>
+                <label class="switch"><input type="checkbox" asp-for="SmsAnnouncements" /><span class="slider"></span></label>
+            </div>
+            <label class="check"><input type="checkbox" asp-for="RequireStaffConfirmation" /> Require staff confirmation</label>
+
+            <label asp-for="DefaultDuration">Default appointment duration</label>
+            <select asp-for="DefaultDuration" class="field"
+                    asp-items="@(new SelectList(ClinicSettingsController.Durations, "Key", "Value"))"></select>
+            <span asp-validation-for="DefaultDuration" class="error"></span>
+        </section>
+
+        <!-- ===== Admin Access (real admin accounts) ===== -->
+        <section class="card wide">
+            <div class="card-head">
+                <h2>Admin Access</h2>
+                <span class="tag tag-pink">@Model.AdminStaff.Count @(Model.AdminStaff.Count == 1 ? "admin" : "admins")</span>
+            </div>
+
+            <div class="staff-head">
+                <b>Admin accounts</b>
+                <a asp-controller="AdminAccount" asp-action="Register" asp-route-returnUrl="/ClinicSettings"
+                   class="btn-primary" style="text-decoration:none;">+ Add Admin Account</a>
+            </div>
+
+            <div id="staffList">
+                @if (Model.AdminStaff.Count == 0)
+                {
+                    <p>No admin accounts yet.</p>
+                }
+                @foreach (var s in Model.AdminStaff)
+                {
+                    var isMe = s.Id == Model.CurrentAdminId;
+                    <div class="staff-row">
+                        <span><b>@s.Name</b> <em>(ID @s.IdNumber)</em></span>
+                        <span class="staff-right">
+                            <em>@s.Email</em>
+                            @if (isMe)
+                            {
+                                <span class="tag tag-white">You</span>
+                            }
+                            else
+                            {
+                                <button type="button" class="btn-staff-delete" data-delete-admin
+                                        data-id="@s.Id" data-name="@s.Name">
+                                    Delete
+                                </button>
+                            }
+                        </span>
+                    </div>
+                }
+            </div>
+        </section>
+
+        <!-- ===== Notifications, Alerts & Maintenance ===== -->
+        <section class="card wide">
+            <div class="card-head">
+                <h2>Notifications, Alerts &amp; Maintenance</h2>
+                <span class="tag tag-white">System Ops</span>
+            </div>
+
+            <div class="opt">
+                <div>
+                    <div class="opt-title">SMS &amp; Email Appointment Alerts</div>
+                    <div class="opt-sub">Send patient reminders &amp; booking confirmations</div>
+                </div>
+                <label class="tog"><input type="checkbox" asp-for="SmsEmailAlerts" /><span class="tog-ui"><b class="t-on">ON</b><b class="t-off">OFF</b><i></i></span></label>
+            </div>
+            <hr class="sep" />
+
+            <div class="opt">
+                <div>
+                    <div class="opt-title">Low-Stock Warning Popups &amp; Alerts</div>
+                    <div class="opt-sub">Notify pharmacy staff when inventory dips low</div>
+                </div>
+                <label class="tog"><input type="checkbox" asp-for="LowStockAlerts" /><span class="tog-ui"><b class="t-on">ON</b><b class="t-off">OFF</b><i></i></span></label>
+            </div>
+            <div class="opt opt-inline">
+                <b>Alert Priority Level:</b>
+                <select asp-for="AlertPriority" class="field field-auto"
+                        asp-items="@(new SelectList(ClinicSettingsController.AlertPriorities))"></select>
+            </div>
+            <hr class="sep" />
+
+            <div class="opt">
+                <div>
+                    <div class="opt-title">System Maintenance Mode</div>
+                    <div class="opt-sub">Pause online bookings &amp; show notice banner</div>
+                </div>
+                <label class="tog"><input type="checkbox" asp-for="MaintenanceMode" /><span class="tog-ui"><b class="t-on">ON</b><b class="t-off">OFF</b><i></i></span></label>
+            </div>
+
+            <div class="inner">
+                <div class="inner-title">MAINTENANCE NOTICE BANNER</div>
+                <input asp-for="MaintenanceBanner" class="field" />
+                <div class="two-col">
+                    <div>
+                        <label asp-for="MaintenanceStart">Start Window</label>
+                        <input asp-for="MaintenanceStart" class="field" />
+                    </div>
+                    <div>
+                        <label asp-for="MaintenanceEnd">End Window</label>
+                        <input asp-for="MaintenanceEnd" class="field" />
+                        <span asp-validation-for="MaintenanceEnd" class="error"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="backup-row">
+                <span>Last backup: <b>@Model.LastBackup</b></span>
+                <button type="submit" asp-action="Backup" formnovalidate class="btn-danger-lg">Backup Database</button>
+            </div>
+        </section>
+
+
+        <!-- ===== Booking & Stock Rules ===== -->
+        <section class="card wide">
+            <div class="card-head">
+                <h2>Booking &amp; Stock Rules</h2>
+                <span class="tag tag-white">Thresholds</span>
+            </div>
+
+            <div class="opt">
+                <div>
+                    <div class="opt-title">Booking Advance Notice</div>
+                    <div class="opt-sub">Minimum lead time before consultation slot</div>
+                </div>
+                <div class="inline-controls">
+                    <input asp-for="BookingNotice" class="field field-num" min="1" max="720" />
+                    <select asp-for="BookingNoticeUnit" class="field field-auto"
+                            asp-items="@(new SelectList(ClinicSettingsController.NoticeUnits))"></select>
+                </div>
+            </div>
+            <span asp-validation-for="BookingNotice" class="error"></span>
+            <hr class="sep" />
+
+            <div class="opt">
+                <div>
+                    <div class="opt-title">Max Daily Appointments</div>
+                    <div class="opt-sub">Daily patient queue capacity</div>
+                </div>
+                <div class="inline-controls">
+                    <input asp-for="MaxDailyAppointments" class="field field-num" min="1" max="500" />
+                    <span>slots</span>
+                </div>
+            </div>
+            <span asp-validation-for="MaxDailyAppointments" class="error"></span>
+            <hr class="sep" />
+
+            <div class="opt">
+                <div>
+                    <div class="opt-title">Low-Stock Warning Level</div>
+                    <div class="opt-sub">Triggers medicine &amp; supply restock alert</div>
+                </div>
+                <div class="inline-controls">
+                    <button type="button" id="stockMinus" class="btn-round">−</button>
+                    <input asp-for="LowStockLevel" id="stockNum" class="field field-num" min="1" max="100" />
+                    <span>units</span>
+                    <button type="button" id="stockPlus" class="btn-round">+</button>
+                </div>
+            </div>
+            <div class="range-row">
+                <small>1</small>
+                <input type="range" id="stockRange" min="1" max="100" value="@Model.LowStockLevel" />
+                <small>100</small>
+            </div>
+            <span asp-validation-for="LowStockLevel" class="error"></span>
+            <hr class="sep" />
+
+            <div class="opt">
+                <div>
+                    <div class="opt-title">Auto-Approve Routine Check-Ups</div>
+                    <div class="opt-sub">Confirm standard consultations automatically</div>
+                </div>
+                <label class="tog"><input type="checkbox" asp-for="AutoApprove" /><span class="tog-ui"><b class="t-on">ON</b><b class="t-off">OFF</b><i></i></span></label>
+            </div>
+        </section>
+
+    </div>
+</form>
+
+<!-- ===== Delete admin pop-up (outside the settings form) ===== -->
+<div class="overlay" id="deleteAdminModal" style="display:none;">
+    <div class="modal">
+        <h2>Delete admin account?</h2>
+        <p id="deleteAdminText"></p>
+        <p>Their appointments, requests and announcements stay, but won't show their name. This can't be undone.</p>
+        <form asp-action="DeleteAdmin" method="post" class="delete-admin-actions">
+            <input type="hidden" name="id" id="deleteAdminId" />
+            <button type="submit" class="btn-danger-lg">Delete</button>
+            <button type="button" class="btn-primary" id="deleteAdminCancel">Cancel</button>
+        </form>
+    </div>
+</div>
+
+@if (TempData["ModalTitle"] != null)
+{
+    <div class="overlay" id="savedModal">
+        <div class="modal">
+            <h2>@TempData["ModalTitle"]</h2>
+            <p>@TempData["ModalText"]</p>
+            <button type="button" id="savedDone" class="btn-primary">Done</button>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script src="~/js/settings.js" asp-append-version="true"></script>
+    <script>
+        (function () {
+            const modal = document.getElementById('deleteAdminModal');
+
+            function close() { modal.style.display = 'none'; }
+
+            document.querySelectorAll('[data-delete-admin]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    document.getElementById('deleteAdminId').value = btn.dataset.id;
+                    document.getElementById('deleteAdminText').textContent =
+                        'Delete ' + btn.dataset.name + '\'s admin account?';
+                    modal.style.display = 'flex';
+                });
+            });
+
+            document.getElementById('deleteAdminCancel').addEventListener('click', close);
+
+            // Clicking the dark background also closes it
+            modal.addEventListener('click', function (e) {
+                if (e.target === modal) close();
+            });
+        })();
+    </script>
+}

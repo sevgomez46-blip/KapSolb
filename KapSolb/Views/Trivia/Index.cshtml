@@ -1,0 +1,404 @@
+﻿@model KapSolb.ViewModels.TriviaHomeViewModel
+
+@{
+    ViewData["Title"] = "Trivia";
+    Layout = "_UserLayout";
+
+    bool completedToday =
+        ViewData["TriviaCompletedToday"] is true;
+
+    bool hasAttempt =
+        ViewData["TriviaHasAttempt"] is true;
+
+    int todayScore =
+        ViewData["TriviaTodayScore"] is int score
+            ? score
+            : 0;
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/trivia.css"
+          asp-append-version="true" />
+
+    <style>
+        /* FE-16: Daily trivia status */
+
+        .tv-daily-status {
+            width: 100%;
+            max-width: 340px;
+            box-sizing: border-box;
+            padding: 16px 18px;
+            background: var(--u-yellow);
+            border: 3px solid var(--u-brown);
+            border-radius: 16px;
+            box-shadow: 4px 4px 0 var(--u-brown);
+            text-align: center;
+        }
+
+        .tv-daily-status-icon {
+            display: block;
+            width: 42px;
+            height: 42px;
+            margin: 0 auto 8px;
+            color: var(--u-brown);
+        }
+
+        .tv-daily-status-title {
+            margin: 0 0 8px;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .tv-daily-status-message {
+            margin: 0;
+            font-size: 1.1rem;
+            line-height: 1.4;
+        }
+
+        .tv-today-score {
+            margin: 10px 0;
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+            .tv-today-score strong {
+                color: var(--u-red);
+            }
+
+        .tv-btn--completed {
+            background: var(--u-gray);
+            color: var(--u-brown);
+            cursor: not-allowed;
+            opacity: 0.75;
+            font-size: 1.4rem;
+            max-width: 100%;
+        }
+
+        .tv-daily-note {
+            max-width: 340px;
+            margin: 0;
+            font-size: 1rem;
+            line-height: 1.4;
+            text-align: center;
+        }
+
+        .tv-daily-resume {
+            width: 100%;
+            max-width: 340px;
+            box-sizing: border-box;
+            padding: 12px 16px;
+            background: var(--u-pink-bg);
+            border: 2px solid var(--u-brown);
+            border-radius: 14px;
+            font-size: 1.05rem;
+            line-height: 1.4;
+        }
+
+        @@media (max-width: 480px) {
+
+            .tv-daily-status-title {
+                font-size: 1.25rem;
+            }
+
+            .tv-daily-status-message {
+                font-size: 1rem;
+            }
+
+            .tv-btn--completed {
+                font-size: 1.1rem;
+                padding: 8px 20px;
+            }
+        }
+    </style>
+}
+
+<div class="tv-page">
+
+    <header class="tv-head">
+
+        <h1 class="tv-title">
+            BarangayCare Trivia
+        </h1>
+
+        <p class="tv-subtitle">
+            Test your brain and keep the streak alive!
+        </p>
+
+    </header>
+
+    <!-- Featured topic and daily game -->
+
+    <section class="tv-main-card">
+
+        <img class="tv-main-mascot"
+             src="~/images/trivia/mascot-card.png"
+             alt="KapSolb mascot holding a trivia card" />
+
+        <div class="tv-main-info">
+
+            <div class="tv-topic">
+
+                <span class="tv-topic-label">
+                    Today's Featured Topic
+                </span>
+
+                <img class="tv-topic-cards"
+                     src="~/images/trivia/topic-cards.png"
+                     alt="" />
+
+                <p class="tv-topic-name">
+                    @Model.Topic
+                </p>
+
+            </div>
+
+            @if (completedToday)
+            {
+                <!-- FE-16: Already completed today -->
+
+                <div class="tv-daily-status"
+                     role="status">
+
+                    <svg class="tv-daily-status-icon"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+
+                        <circle cx="12"
+                                cy="12"
+                                r="10" />
+
+                        <path d="m8 12 3 3 5-6" />
+
+                    </svg>
+
+                    <h2 class="tv-daily-status-title">
+                        Daily Trivia Completed!
+                    </h2>
+
+                    <p class="tv-today-score">
+                        Today's Score:
+                        <strong>@todayScore pts</strong>
+                    </p>
+
+                    <p class="tv-daily-status-message">
+                        You've finished your trivia attempt
+                        for today. Come back tomorrow for
+                        another round!
+                    </p>
+
+                </div>
+
+                <button type="button"
+                        class="tv-btn tv-btn--completed"
+                        disabled>
+                    PLAY AGAIN TOMORROW
+                </button>
+
+                <p class="tv-daily-note">
+                    Daily trivia resets at 12:00 AM
+                    Philippine time.
+                </p>
+            }
+            else if (Model.QuestionCount > 0)
+            {
+                <p class="tv-meta">
+                    @Model.QuestionCount Quick Questions
+                    &bull; +@Model.TotalPoints pts
+                </p>
+
+                @if (hasAttempt)
+                {
+                    <!-- Resume unfinished game -->
+
+                    <div class="tv-daily-resume"
+                         role="status">
+
+                        <strong>
+                            You have an unfinished game.
+                        </strong>
+
+                        <br />
+
+                        Your submitted answers and earned
+                        points have been saved.
+
+                    </div>
+
+                    <a class="tv-btn tv-btn--red tv-btn--big"
+                       asp-controller="Trivia"
+                       asp-action="Play">
+                        RESUME GAME
+                    </a>
+                }
+                else
+                {
+                    <!-- Start new daily game -->
+
+                    <button type="button"
+                            class="tv-btn tv-btn--red tv-btn--big"
+                            data-bs-toggle="modal"
+                            data-bs-target="#howToPlayModal">
+                        PLAY NOW
+                    </button>
+                }
+
+                <p class="tv-daily-note">
+                    One trivia attempt per day.
+                    Keep playing daily to maintain your streak!
+                </p>
+            }
+            else
+            {
+                <p class="tv-meta">
+                    No questions yet.
+                    Please check back later!
+                </p>
+            }
+
+        </div>
+
+    </section>
+
+    <!-- Highest score and current streak -->
+
+    <div class="tv-stats">
+
+        <section class="tv-stat tv-stat--pink">
+
+            <img class="tv-stat-img"
+                 src="~/images/trivia/trophy.png"
+                 alt="" />
+
+            <h2>
+                Highest Score
+            </h2>
+
+            <p class="tv-stat-value">
+                @Model.HighestScore pts
+            </p>
+
+        </section>
+
+        <section class="tv-stat tv-stat--yellow">
+
+            <img class="tv-stat-img"
+                 src="~/images/trivia/flame.png"
+                 alt="" />
+
+            <h2>
+                Current Streak
+            </h2>
+
+            <p class="tv-stat-value">
+                @Model.CurrentStreak
+                @(Model.CurrentStreak == 1 ? "Day" : "Days")
+            </p>
+
+        </section>
+
+    </div>
+
+</div>
+
+<!-- HOW TO PLAY popup -->
+@if (!completedToday && !hasAttempt && Model.QuestionCount > 0)
+{
+    <div class="modal fade tv-modal"
+         id="howToPlayModal"
+         tabindex="-1"
+         aria-labelledby="howToPlayTitle"
+         aria-hidden="true">
+
+        <div class="modal-dialog modal-dialog-centered">
+
+            <div class="modal-content">
+
+                <button type="button"
+                        class="tv-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Close">
+                    X
+                </button>
+
+                <h2 id="howToPlayTitle">
+                    HOW TO PLAY
+                </h2>
+
+                <ul>
+
+                    <li>
+                        Answer <u>@Model.QuestionCount</u>
+                        health <u>questions</u>.
+                    </li>
+
+                    <li>
+                        Each right answer earns points
+                        (up to @Model.TotalPoints points).
+                    </li>
+
+                    <li>
+                        Click <u>Hint</u> if you're stuck.
+                    </li>
+
+                    <li>
+                        Click <u>Skip</u> to pass.
+                    </li>
+
+                    <li>
+                        Click <u>Submit</u> to check your answer.
+                    </li>
+
+                    <li>
+                        Submitted answers cannot be changed.
+                    </li>
+
+                    <li>
+                        Your progress is saved automatically.
+                    </li>
+
+                    <li>
+                        You can only complete one trivia
+                        attempt per day.
+                    </li>
+
+                    <li>
+                        Confirming Exit Game ends your
+                        daily attempt and saves your score.
+                    </li>
+
+                </ul>
+
+                <a class="tv-btn tv-btn--red tv-btn--big"
+                   asp-controller="Trivia"
+                   asp-action="Play">
+                    PLAY NOW &gt;
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+}
+
+@section Scripts {
+    <script>
+        (function () {
+
+            const modal = document.getElementById(
+                "howToPlayModal"
+            );
+
+            if (modal) {
+                document.body.appendChild(modal);
+            }
+
+        })();
+    </script>
+}

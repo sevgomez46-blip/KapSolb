@@ -1,50 +1,91 @@
-﻿<!DOCTYPE html>
+﻿@inject KapSolb.Services.Interfaces.IClinicInfoService ClinicInfo
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+    var isHome = currentController == "Home" && currentAction == "Index";
+    var footerContact = await ClinicInfo.GetFooterAsync();
+}
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - KapSolb</title>
-    <script type="importmap"></script>
+    <link rel="icon" href="~/favicon.ico" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+    <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet" />
+
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/KapSolb.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/user.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">KapSolb</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
+<body class="public-body">
+
+    <!-- ================= NAVBAR ================= -->
+    <header class="public-header">
+        <a class="public-logo" asp-controller="Home" asp-action="Index">
+            <img src="~/images/logo.png" alt="KapSolb" />
+        </a>
+
+        <nav class="public-nav">
+            <ul class="public-nav-links">
+                <li><a class="@(isHome ? "active" : "")" asp-controller="Home" asp-action="Index">Home</a></li>
+                <li><a href="@Url.Action("Index", "Home")#services">Services</a></li>
+                <li><a href="@Url.Action("Index", "Home")#updates">HealthCare Updates</a></li>
+                <li><a href="@Url.Action("Index", "Home")#about">About Us</a></li>
+            </ul>
+            <a class="btn-login" asp-controller="Account" asp-action="Choose">Log In / Sign up</a>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - KapSolb - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+    <!-- ================= PAGE CONTENT ================= -->
+    <main class="public-main" role="main">
+        @RenderBody()
+    </main>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="public-footer">
+        <div class="footer-grid">
+            <div>
+                <img class="footer-logo" src="~/images/logo.png" alt="KapSolb" />
+                <p class="footer-tagline">Your Friendly Barangay Health Companion</p>
+            </div>
+
+            <div>
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a asp-controller="Home" asp-action="Index">Home</a></li>
+                    <li><a href="@Url.Action("Index", "Home")#services">Services</a></li>
+                    <li><a href="@Url.Action("Index", "Home")#updates">HealthCare Updates</a></li>
+                    <li><a href="@Url.Action("Index", "Home")#about">About Us</a></li>
+                    <li><a asp-controller="Account" asp-action="Choose">Log In / Sign Up</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4>Barangay Health Center</h4>
+                <partial name="~/Views/Shared/Partials/_FooterContact.cshtml" model="footerContact" />
+            </div>
+
+            <div>
+                <h4>Legal &amp; Agreements</h4>
+                <ul>
+                    <li><a asp-controller="Home" asp-action="PrivacyPolicy">Privacy Policy</a></li>
+                    <li><a asp-controller="Home" asp-action="Terms">Terms of Agreement</a></li>
+                </ul>
+            </div>
         </div>
+
+        <div class="footer-copy">© 2026 KapSolb</div>
     </footer>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/user.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

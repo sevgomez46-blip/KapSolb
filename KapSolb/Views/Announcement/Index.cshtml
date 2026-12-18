@@ -1,0 +1,218 @@
+﻿@model KapSolb.ViewModels.AnnouncementsViewModel
+@{
+    ViewData["Title"] = "Announcements / Advisories";
+    Layout = "_AdminLayout";
+    var showForm = (ViewData["ShowModal"] as string) == "form";
+    var isEdit = Model.Form.Id != null;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/announcements.css" asp-append-version="true" />
+}
+
+<div class="an-page">
+    <div class="an-deco an-blob an-blob-top"></div>
+    <div class="an-deco an-blob an-blob-bottom"></div>
+    <img class="an-deco an-mascot" src="~/images/announcements/mascot-cards.png" alt="" />
+
+    <!-- Header -->
+    <div class="an-header">
+        <h1>Announcements / Advisories</h1>
+        <span class="an-count">@Model.ActiveCount Active</span>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="an-alert an-alert-success">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="an-alert an-alert-error" style="background:#f8d7da;color:#842029;border:1px solid #f1aeb5;">@TempData["Error"]</div>
+    }
+
+    <!-- Toolbar -->
+    <form class="an-toolbar" method="get" asp-action="Index">
+        <div class="an-search">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <circle cx="11" cy="11" r="7" />
+                <line x1="16.5" y1="16.5" x2="21" y2="21" />
+            </svg>
+            <input type="text" name="search" value="@Model.Search" placeholder="Search announcements..." />
+        </div>
+
+        <div class="an-dd" id="anTypeDd">
+            <input type="hidden" name="type" value="@Model.Type" />
+            <button type="button" class="an-dd-toggle">
+                <span>@(string.IsNullOrEmpty(Model.Type) ? "All Types" : Model.Type)</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                    <polyline points="6 9 12 15 18 9" />
+                </svg>
+            </button>
+            <ul class="an-dd-menu">
+                <li data-value="" class="@(string.IsNullOrEmpty(Model.Type) ? "active" : "")">All Types</li>
+                @foreach (var t in Model.Types)
+                {
+                    <li data-value="@t" class="@(Model.Type == t ? "active" : "")">@t</li>
+                }
+            </ul>
+        </div>
+
+        <span class="an-spacer"></span>
+        <button type="button" class="an-btn an-btn-dark" id="anNewBtn">+ New Announcement</button>
+    </form>
+
+    <!-- Type filter pills -->
+    <nav class="an-pills" aria-label="Filter by type">
+        <a asp-action="Index" asp-route-search="@Model.Search"
+           class="an-pill @(string.IsNullOrEmpty(Model.Type) ? "active" : "")">All</a>
+        @foreach (var t in Model.Types)
+        {
+            <a asp-action="Index" asp-route-type="@t" asp-route-search="@Model.Search"
+               class="an-pill @(Model.Type == t ? "active" : "")">@t</a>
+        }
+    </nav>
+
+    <!-- Cards -->
+    @if (!Model.Items.Any())
+    {
+        <p>No announcements found.</p>
+    }
+    else
+    {
+        <div class="an-grid">
+            @foreach (var a in Model.Items)
+            {
+                <partial name="~/Views/Shared/Partials/_AnnouncementCard.cshtml" model="a" />
+            }
+        </div>
+    }
+</div>
+
+<!-- ===== New / Edit Announcement pop-up ===== -->
+<div class="modal fade an-modal" id="anFormModal" tabindex="-1" aria-hidden="true" data-show="@(showForm ? "true" : "false")">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <h2 id="anFormTitle">@(isEdit ? "Edit Announcement" : "New Announcement")</h2>
+            <form method="post" asp-action="Save">
+                <input asp-for="Form.Id" type="hidden" />
+
+                <label asp-for="Form.Title" class="an-flabel">Title</label>
+                <input asp-for="Form.Title" class="an-input" placeholder="Free Flu & Booster Drive" />
+                <span asp-validation-for="Form.Title"></span>
+
+                <label asp-for="Form.Type" class="an-flabel">Type</label>
+                <select asp-for="Form.Type" class="an-input" asp-items="@(new SelectList(Model.Types))"></select>
+                <span asp-validation-for="Form.Type"></span>
+
+                <div class="an-two">
+                    <div>
+                        <label asp-for="Form.Schedule" class="an-flabel">When (Schedule)</label>
+                        <input asp-for="Form.Schedule" class="an-input" placeholder="e.g., Every Saturday, 8 AM - 12 PM" />
+                        <span asp-validation-for="Form.Schedule"></span>
+                    </div>
+                    <div>
+                        <label asp-for="Form.Location" class="an-flabel">Where (Location)</label>
+                        <input asp-for="Form.Location" class="an-input" placeholder="e.g., Barangay Health Center" />
+                        <span asp-validation-for="Form.Location"></span>
+                    </div>
+                </div>
+
+                <label asp-for="Form.Message" class="an-flabel">Message</label>
+                <textarea asp-for="Form.Message" class="an-input" placeholder="Write the announcement here..."></textarea>
+                <span asp-validation-for="Form.Message"></span>
+
+                <label class="an-check">
+                    <input asp-for="Form.SendSms" />
+                    <span>Send SMS notification to residents</span>
+                </label>
+
+                <div class="an-modal-actions">
+                    <button type="submit" class="an-btn an-btn-green" id="anFormSubmit">@(isEdit ? "Save" : "Publish")</button>
+                    <button type="button" class="an-btn an-btn-red" data-bs-dismiss="modal">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ===== Delete pop-up ===== -->
+<div class="modal fade an-modal an-modal-sm" id="anDeleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <h2>Delete Announcement?</h2>
+            <p class="an-modal-text">This will permanently remove the announcement from the bulletin. This action can't be undone.</p>
+            <div class="an-modal-actions">
+                <form method="post" asp-action="Delete">
+                    <input type="hidden" name="id" id="anDeleteId" />
+                    <button type="submit" class="an-btn an-btn-red">Delete</button>
+                </form>
+                <button type="button" class="an-btn an-btn-pink" data-bs-dismiss="modal">Keep it</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // @@ts-nocheck
+        (function () {
+            // Type dropdown (custom, like Figma)
+            const dd = document.getElementById('anTypeDd');
+            const ddInput = dd.querySelector('input[name="type"]');
+            dd.querySelector('.an-dd-toggle').addEventListener('click', function () {
+                dd.classList.toggle('open');
+            });
+            dd.querySelectorAll('.an-dd-menu li').forEach(function (item) {
+                item.addEventListener('click', function () {
+                    ddInput.value = item.dataset.value;
+                    dd.closest('form').submit();
+                });
+            });
+            document.addEventListener('click', function (e) {
+                if (!dd.contains(e.target)) dd.classList.remove('open');
+            });
+
+            // New / Edit pop-up
+            const formEl = document.getElementById('anFormModal');
+            const formModal = new bootstrap.Modal(formEl);
+            const fId = document.getElementById('Form_Id');
+            const fTitle = document.getElementById('Form_Title');
+            const fType = document.getElementById('Form_Type');
+            const fSchedule = document.getElementById('Form_Schedule');
+            const fLocation = document.getElementById('Form_Location');
+            const fMessage = document.getElementById('Form_Message');
+            const heading = document.getElementById('anFormTitle');
+            const submit = document.getElementById('anFormSubmit');
+
+            document.getElementById('anNewBtn').addEventListener('click', function () {
+                fId.value = ''; fTitle.value = ''; fType.value = 'Advisory'; fMessage.value = '';
+                fSchedule.value = ''; fLocation.value = '';
+                heading.textContent = 'New Announcement'; submit.textContent = 'Publish';
+                formModal.show();
+            });
+
+            document.querySelectorAll('[data-edit]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    const d = btn.dataset;
+                    fId.value = d.id; fTitle.value = d.title; fType.value = d.type; fMessage.value = d.message;
+                    fSchedule.value = d.schedule || ''; fLocation.value = d.location || '';
+                    heading.textContent = 'Edit Announcement'; submit.textContent = 'Save';
+                    formModal.show();
+                });
+            });
+
+            // Delete pop-up
+            const deleteModal = new bootstrap.Modal(document.getElementById('anDeleteModal'));
+            document.querySelectorAll('[data-delete]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    document.getElementById('anDeleteId').value = btn.dataset.id;
+                    deleteModal.show();
+                });
+            });
+
+            // Re-open the form if it had errors
+            if (formEl.dataset.show === 'true') formModal.show();
+        })();
+    </script>
+}

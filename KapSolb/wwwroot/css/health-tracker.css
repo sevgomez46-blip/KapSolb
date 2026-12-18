@@ -1,0 +1,1346 @@
+﻿/* =========================================================
+   KapSolb — 1:1 Figma-Matched User Health Tracker (1440 x 1024)
+   ========================================================= */
+:root {
+    --ks-cream: #F9E5B9;
+    --ks-cream-inner: #F6DFB0;
+    --ks-yellow: #F9D142;
+    --ks-pink-sidebar: #FCEAE8;
+    --ks-pink-blob: #F7C7CD;
+    --ks-pink-card: #F6BCC3;
+    --ks-coral: #E66C6C;
+    --ks-red: #B81D1D;
+    --ks-gray: #D9D9D9;
+    --ks-dark: #4B2E1E;
+    --ks-shadow-soft: 2px 3px 4px rgba(55, 28, 14, 0.36);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body.ks-shell-body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: #FFFFFF;
+    /* Crisp organic pastel shapes matching Figma canvas */
+    background-image: radial-gradient(circle at 24% 8%, #FDE68A 0 14%, transparent 14.3%), radial-gradient(circle at 92% 40%, #FAD0D5 0 18%, transparent 18.3%), radial-gradient(circle at 25% 47%, #FAD0D5 0 2.6%, transparent 2.8%), radial-gradient(circle at 25% 84%, #FDE68A 0 3.2%, transparent 3.4%), radial-gradient(circle at 60% 72%, #FDE68A 0 24%, transparent 24.3%), radial-gradient(circle at 86% 86%, #FAD0D5 0 18%, transparent 18.3%);
+    color: var(--ks-dark);
+    font-family: "Comic Neue", "Fredoka", "Comic Sans MS", sans-serif;
+}
+
+.ks-app-shell {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* =========================================================
+   Left Sidebar
+   ========================================================= */
+.ks-sidebar {
+    width: 222px;
+    flex-shrink: 0;
+    background: var(--ks-pink-sidebar);
+    border-right: 1.2px solid var(--ks-dark);
+    box-shadow: 2px 0 6px rgba(55, 28, 14, 0.25);
+    padding: 1rem 1rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow: hidden;
+    z-index: 30;
+}
+
+.ks-sidebar-blob {
+    position: absolute;
+    left: -38px;
+    top: 36%;
+    width: 245px;
+    height: 360px;
+    border-radius: 52% 48% 60% 40% / 45% 55% 45% 55%;
+    background: var(--ks-pink-blob);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.ks-sidebar-top,
+.ks-sidebar-bottom {
+    position: relative;
+    z-index: 1;
+}
+
+.ks-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    margin-bottom: 1.65rem;
+}
+
+.ks-brand-img {
+    max-width: 192px;
+    height: auto;
+    display: block;
+}
+
+.ks-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+}
+
+.ks-nav-group {
+    position: relative;
+}
+
+.ks-nav-link {
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.48rem 0.9rem;
+    border-radius: 999px;
+    border: 1.2px solid transparent;
+    background: transparent;
+    color: var(--ks-dark);
+    font-size: 1.15rem;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+    .ks-nav-link:hover {
+        color: var(--ks-dark);
+        background: rgba(255, 255, 255, 0.35);
+    }
+
+    .ks-nav-link.is-active {
+        background: rgba(255, 255, 255, 0.25);
+        border-color: var(--ks-dark);
+    }
+
+.ks-notif-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #E53935;
+    margin-left: 3px;
+    margin-bottom: 12px;
+}
+
+.ks-ht-popover {
+    position: absolute;
+    left: calc(100% + 12px);
+    top: -6px;
+    width: 245px;
+    background: #FFFDF7;
+    border: 1.4px solid var(--ks-dark);
+    border-radius: 18px;
+    box-shadow: var(--ks-shadow-soft);
+    padding: 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    z-index: 60;
+}
+
+    .ks-ht-popover[hidden] {
+        display: none;
+    }
+
+.ks-ht-pop-btn {
+    display: block;
+    text-align: center;
+    padding: 0.5rem 0.85rem;
+    border-radius: 999px;
+    background: var(--ks-coral);
+    border: 1.2px solid var(--ks-dark);
+    box-shadow: 1px 2px 3px rgba(55, 28, 14, 0.32);
+    color: var(--ks-dark);
+    font-weight: 700;
+    font-size: 0.96rem;
+    text-decoration: none;
+}
+
+    .ks-ht-pop-btn:hover,
+    .ks-ht-pop-btn.is-current {
+        background: var(--ks-yellow);
+        color: var(--ks-dark);
+    }
+
+.ks-sidebar-bottom {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.65rem;
+}
+
+.ks-profile-row {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+}
+
+.ks-avatar-circle {
+    width: 66px;
+    height: 66px;
+    border-radius: 50%;
+    border: 1px solid var(--ks-dark);
+    background: #FFFDF7;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.ks-avatar-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.ks-gear-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px;
+}
+
+.ks-gear-img {
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+    display: block;
+}
+
+.ks-logout-btn {
+    width: 76%;
+    text-align: center;
+    padding: 0.22rem 1rem;
+    border-radius: 999px;
+    background: var(--ks-red);
+    border: 1.2px solid #1E0E07;
+    box-shadow: 1px 2px 3px rgba(30, 14, 7, 0.45);
+    color: #1E0E07;
+    font-weight: 700;
+    font-size: 0.92rem;
+    text-decoration: none;
+}
+
+    .ks-logout-btn:hover {
+        color: #FFFDF7;
+    }
+
+/* =========================================================
+   Main Workspace & Cards
+   ========================================================= */
+.ks-main-area {
+    flex: 1;
+    padding: 1.1rem 1.65rem 1.65rem;
+    max-width: 1160px;
+    margin: 0 auto;
+}
+
+.ht-workspace {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.ht-card {
+    position: relative;
+    border: 1.25px solid var(--ks-dark);
+    border-radius: 18px;
+    box-shadow: var(--ks-shadow-soft);
+    padding: 0.95rem 1.4rem;
+}
+
+.ht-card--yellow {
+    background: var(--ks-yellow);
+}
+
+.ht-card--coral {
+    background: var(--ks-coral);
+}
+
+.ht-card--pink {
+    background: var(--ks-pink-card);
+}
+
+.ht-card--cream {
+    background: var(--ks-cream);
+}
+
+.ht-card-heading {
+    margin: 0 0 0.5rem;
+    font-size: clamp(1.36rem, 2vw, 1.62rem);
+    font-weight: 700;
+    color: var(--ks-dark);
+}
+
+.ht-doodle--tr {
+    position: absolute;
+    top: 6px;
+    right: 14px;
+    pointer-events: none;
+}
+
+.ht-doodle--edge-tl {
+    position: absolute;
+    top: -22px;
+    left: -14px;
+    pointer-events: none;
+    z-index: 5;
+}
+
+.ht-doodle--tl {
+    position: absolute;
+    top: 8px;
+    left: 14px;
+    pointer-events: none;
+}
+
+.ht-doodle--bl {
+    position: absolute;
+    bottom: 6px;
+    left: -16px;
+    pointer-events: none;
+    z-index: 5;
+}
+
+/* Sleek Figma Action Pills */
+.ht-btn {
+    min-width: 144px;
+    padding: 0.26rem 1.25rem;
+    border-radius: 999px;
+    border: 1.2px solid var(--ks-dark);
+    box-shadow: 1px 2px 3px rgba(55, 28, 14, 0.35);
+    font-size: 1.04rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.ht-btn--red {
+    background: var(--ks-red);
+    color: #FFFDF7;
+}
+
+.ht-btn--gray {
+    background: var(--ks-gray);
+    color: var(--ks-dark);
+}
+
+/* =========================================================
+   BMI Top Yellow Card (4-Row Figma Alignment)
+   ========================================================= */
+.ht-bmi-grid {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+}
+
+.ht-bmi-inputs {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.52rem;
+    padding-left: 1rem;
+}
+
+.ht-inline-row {
+    display: flex;
+    align-items: center;
+    gap: 2.2rem;
+    flex-wrap: wrap;
+}
+
+.ht-units-row {
+    display: flex;
+    align-items: center;
+}
+
+.ht-underline-field {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 0.45rem;
+    font-size: 1.12rem;
+    font-weight: 700;
+    color: var(--ks-dark);
+    margin: 0;
+}
+
+.ht-line-input-box {
+    display: inline-flex;
+    align-items: flex-end;
+    border-bottom: 1.3px solid var(--ks-dark);
+    padding-bottom: 1px;
+}
+
+.ht-line-input-box--age {
+    width: 112px;
+}
+
+.ht-line-input-box--measure {
+    width: 225px;
+}
+
+.ht-line-input-box input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    text-align: center;
+    font-size: 1.06rem;
+    font-weight: 700;
+    color: var(--ks-dark);
+    padding: 0 0.25rem;
+    outline: none;
+}
+
+.ht-unit-tag {
+    font-style: normal;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: rgba(75, 46, 30, 0.45);
+    padding-left: 4px;
+    white-space: nowrap;
+}
+
+.ht-gender-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.9rem;
+    font-size: 1.12rem;
+    font-weight: 700;
+}
+
+.ht-radio {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    cursor: pointer;
+    margin: 0;
+}
+
+    .ht-radio input {
+        display: none;
+    }
+
+.ht-radio-dot {
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    border: 1.2px solid var(--ks-dark);
+    background: var(--ks-gray);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ht-radio input:checked + .ht-radio-dot::after {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ks-dark);
+}
+
+.ht-unit-dropdown {
+    position: relative;
+    display: inline-block;
+}
+
+.ht-unit-pill {
+    min-width: 172px;
+    padding: 0.14rem 0.95rem;
+    border-radius: 999px;
+    background: var(--ks-gray);
+    border: 1.2px solid var(--ks-dark);
+    color: var(--ks-dark);
+    font-size: 1rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    cursor: pointer;
+}
+
+.ht-caret {
+    font-size: 0.78rem;
+    color: #6B6B6B;
+}
+
+.ht-unit-menu {
+    position: absolute;
+    top: calc(100% + 2px);
+    left: 0;
+    min-width: 205px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    z-index: 40;
+}
+
+    .ht-unit-menu[hidden] {
+        display: none;
+    }
+
+.ht-unit-opt {
+    padding: 0.28rem 0.9rem;
+    border-radius: 999px;
+    background: #FFFDF7;
+    border: 1.2px solid var(--ks-dark);
+    box-shadow: 1px 2px 3px rgba(55, 28, 14, 0.25);
+    color: var(--ks-dark);
+    font-size: 0.92rem;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+}
+
+    .ht-unit-opt:hover {
+        background: var(--ks-pink-card);
+    }
+
+.ht-bmi-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-right: 0.75rem;
+}
+
+/* =========================================================
+   Middle Row: Your Current BMI + BMI Reference
+   ========================================================= */
+.ht-mid-grid {
+    display: grid;
+    grid-template-columns: 0.94fr 1.26fr;
+    gap: 1rem;
+}
+
+.ht-badge-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+}
+
+    .ht-badge-title h2,
+    .ht-badge-title h3 {
+        margin: 0;
+        font-size: 1.28rem;
+        font-weight: 700;
+        color: var(--ks-dark);
+    }
+
+.ht-scale-img {
+    width: 54px;
+    height: 54px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.ht-result-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+.ht-line-item {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.5rem;
+    font-size: 1.12rem;
+    font-weight: 700;
+}
+
+    .ht-line-item strong {
+        flex: 1;
+        border-bottom: 1.3px solid var(--ks-dark);
+        min-height: 1.45rem;
+        text-align: center;
+        font-weight: 700;
+    }
+
+.ht-ref-title {
+    margin: 0 0 0.6rem;
+    text-align: center;
+    font-size: 1.32rem;
+    font-weight: 700;
+}
+
+.ht-ref-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.5rem;
+}
+
+.ht-ref-item {
+    border: 1px solid #6E4B3A;
+    border-radius: 14px;
+    padding: 0.45rem 0.25rem 0.4rem;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ht-ref-item--blue {
+    background: #DCEEF8;
+}
+
+.ht-ref-item--green {
+    background: #DFF2D8;
+}
+
+.ht-ref-item--orange {
+    background: #FCE8D5;
+}
+
+.ht-ref-item--red {
+    background: #FADBD8;
+}
+
+.ht-ref-item--purple {
+    background: #EFE0F5;
+}
+
+.ht-ref-item.is-active {
+    transform: translateY(-3px);
+    box-shadow: 0 3px 5px rgba(55, 28, 14, 0.35);
+    outline: 1.8px solid var(--ks-dark);
+}
+
+.ht-sil-img {
+    width: 56px;
+    height: 98px;
+    object-fit: contain;
+    display: block;
+}
+
+.ht-ref-range {
+    font-size: 0.78rem;
+    font-weight: 700;
+    margin-top: 0.2rem;
+}
+
+.ht-ref-label {
+    font-size: 0.74rem;
+    font-weight: 700;
+}
+
+/* =========================================================
+   Bottom Cream Monthly Statistics & Summary Card
+   ========================================================= */
+.ht-stats-layout {
+    display: grid;
+    grid-template-columns: 1.42fr 1.08fr;
+    gap: 1.15rem;
+    align-items: stretch;
+}
+
+.ht-stats-title {
+    margin: 0 0 0.75rem;
+    text-align: center;
+    font-size: 1.38rem;
+    font-weight: 700;
+}
+
+.ht-chart-area {
+    display: flex;
+    align-items: stretch;
+    gap: 0.6rem;
+    height: 220px;
+    padding-right: 4.5rem;
+}
+
+.ht-y-axis {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    font-size: 0.86rem;
+    font-weight: 700;
+    padding-bottom: 1.35rem;
+}
+
+.ht-bars-wrap {
+    position: relative;
+    flex: 1;
+    border-left: 1.3px solid var(--ks-dark);
+    border-bottom: 1.3px solid var(--ks-dark);
+    margin-bottom: 1.35rem;
+    padding: 0 0.45rem;
+}
+
+.ht-normal-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 48%;
+    border-top: 1.8px dotted var(--ks-dark);
+    pointer-events: none;
+}
+
+.ht-normal-label {
+    position: absolute;
+    right: -4.25rem;
+    top: calc(48% - 17px);
+    width: 3.95rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 1.15;
+    text-align: center;
+    pointer-events: none;
+}
+
+.ht-bars {
+    height: 100%;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: flex-end;
+    gap: 0.5rem;
+}
+
+.ht-bar-col {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    position: relative;
+}
+
+.ht-bar-fill {
+    width: 100%;
+    max-width: 15px;
+    border: 0.8px solid rgba(75, 46, 30, 0.55);
+    border-bottom: none;
+    transition: height 0.25s ease;
+}
+
+.ht-bar-month {
+    position: absolute;
+    bottom: -1.3rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+
+/* Flat Inset Summary Card + Full-Scale Mascot */
+.ht-summary-box {
+    position: relative;
+    background: var(--ks-cream-inner);
+    border: 1.25px solid var(--ks-dark);
+    border-radius: 18px;
+    padding: 0.8rem 9.8rem 1rem 1rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+}
+
+    .ht-summary-box .ht-badge-title h3 {
+        font-size: 1.42rem;
+    }
+
+.ht-summary-metrics {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+}
+
+.ht-summary-item {
+    display: flex;
+    flex-direction: column;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+    .ht-summary-item strong {
+        display: block;
+        width: 100%;
+        border-bottom: 1.2px solid var(--ks-dark);
+        min-height: 1.35rem;
+        font-size: 1.02rem;
+        font-weight: 700;
+        padding-left: 0.4rem;
+    }
+
+.ht-summary-mascot-wrap {
+    position: absolute;
+    right: -2px;
+    bottom: -2px;
+    width: 182px;
+    pointer-events: none;
+}
+
+.ht-summary-mascot-img {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+/* =========================================================
+   Calories Intake Page Shared Styles
+   ========================================================= */
+.ht-cal-top {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+.ht-cal-row {
+    display: flex;
+    align-items: center;
+    gap: 1.75rem;
+    flex-wrap: wrap;
+}
+
+.ht-stacked-label {
+    font-size: 0.96rem;
+    line-height: 1.1;
+    font-weight: 700;
+}
+
+.ht-cal-select-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.28rem;
+}
+
+.ht-select-label {
+    font-size: 1.08rem;
+    font-weight: 700;
+}
+
+.ht-pill-select {
+    position: relative;
+    width: 100%;
+}
+
+.ht-pill-select-btn {
+    width: 100%;
+    background: var(--ks-pink-card);
+    border: 1.25px solid var(--ks-dark);
+    border-radius: 999px;
+    padding: 0.42rem 1.1rem;
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--ks-dark);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    text-align: left;
+}
+
+.ht-pill-select-menu {
+    position: absolute;
+    top: calc(100% + 2px);
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    z-index: 45;
+}
+
+    .ht-pill-select-menu[hidden] {
+        display: none;
+    }
+
+.ht-pill-opt {
+    width: 100%;
+    background: var(--ks-pink-card);
+    border: 1.25px solid var(--ks-dark);
+    border-radius: 999px;
+    box-shadow: 1px 2px 3px rgba(55, 28, 14, 0.28);
+    padding: 0.38rem 1.1rem;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--ks-dark);
+    text-align: left;
+    cursor: pointer;
+}
+
+    .ht-pill-opt:hover {
+        background: var(--ks-coral);
+    }
+
+.ht-cal-actions {
+    display: flex;
+    justify-content: center;
+    gap: 1.25rem;
+    margin-top: 0.35rem;
+}
+
+.ht-cal-result-title {
+    margin: 0 0 1rem;
+    text-align: center;
+    font-size: 1.48rem;
+    font-weight: 700;
+}
+
+.ht-cal-result-grid {
+    display: grid;
+    grid-template-columns: 0.95fr 1.25fr;
+    gap: 1.5rem;
+    align-items: center;
+}
+
+.ht-cal-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.85rem;
+}
+
+.ht-cal-big-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.65rem;
+}
+
+.ht-cal-big-num {
+    min-width: 135px;
+    min-height: 2.6rem;
+    border-bottom: 1.5px solid var(--ks-dark);
+    font-size: 2.35rem;
+    font-weight: 700;
+    line-height: 1;
+    padding-bottom: 4px;
+}
+
+.ht-cal-big-unit {
+    font-size: 1.28rem;
+    font-weight: 700;
+    line-height: 1.15;
+    text-align: left;
+}
+
+.ht-cal-caption {
+    margin: 0;
+    max-width: 260px;
+    font-size: 0.98rem;
+    font-weight: 700;
+}
+
+.ht-cal-breakdown {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+}
+
+.ht-break-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.45rem;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.ht-break-line {
+    flex: 1;
+    border-bottom: 1.3px solid var(--ks-dark);
+    text-align: center;
+    min-height: 1.35rem;
+}
+
+.ht-break-unit {
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+@media (max-width: 960px) {
+    .ht-mid-grid,
+    .ht-stats-layout,
+    .ht-cal-result-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .ht-bmi-actions {
+        flex-direction: row;
+        padding-right: 0;
+    }
+}
+
+/* =========================================================
+   Figma size fixes: stickers + mascot
+   ========================================================= */
+
+/* Weight-scale icons */
+.ht-scale-img {
+    width: 72px;
+    height: 72px;
+}
+
+.ht-summary-box .ht-scale-img {
+    width: 84px;
+    height: 84px;
+}
+
+/* Doodle stickers */
+.ht-doodle--tr { /* sparkles + hearts, top-right of calculator */
+    width: 100px;
+    height: 70px;
+    top: 8px;
+    right: 18px;
+}
+
+.ht-doodle--tl { /* pills, top-left of Monthly Statistics */
+    width: 76px;
+    height: 62px;
+    top: 10px;
+    left: 18px;
+}
+
+.ht-doodle--edge-tl { /* sparkles on the top-left corner edge */
+    width: 62px;
+    height: 62px;
+    top: -32px;
+    left: -22px;
+}
+
+.ht-doodle--bl { /* sparkles on the bottom-left edge */
+    width: 50px;
+    height: 62px;
+    left: -24px;
+}
+
+/* Mascot: bigger, flush with the right edge like Figma */
+.ht-summary-box {
+    padding-right: 11rem;
+}
+
+.ht-summary-mascot-wrap {
+    width: 230px;
+    right: -90px;
+    bottom: 0;
+}
+
+/* =========================================================
+   Calorie page: Figma fixes
+   ========================================================= */
+
+/* Age, Height, Current Weight, Weight Goal -> underlines instead of boxes */
+.ht-cal-top .ht-underline-field input {
+    width: 150px;
+    border: none;
+    border-bottom: 1.3px solid var(--ks-dark);
+    background: transparent;
+    color: var(--ks-dark);
+    font-family: inherit;
+    font-size: 1.06rem;
+    font-weight: 700;
+    text-align: center;
+    outline: none;
+}
+
+.ht-cal-top #calAge {
+    width: 110px;
+}
+
+.ht-cal-top .ht-underline-field input:focus {
+    border-bottom-color: var(--ks-red);
+}
+
+/* Activity Level + Frequency -> full-width gray pills with a triangle */
+.ht-pink-select-wrap {
+    width: 100%;
+}
+
+.ht-pink-select {
+    width: 100%;
+    appearance: none;
+    -webkit-appearance: none;
+    padding: 0.3rem 3rem 0.3rem 1.4rem;
+    background-color: var(--ks-gray);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 14'%3E%3Cpath d='M1 1h18L10 13z' fill='%23808080' stroke='%234B2E1E' stroke-width='1.2'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1.2rem center;
+    background-size: 22px 16px;
+    border: 1.3px solid var(--ks-dark);
+    border-radius: 999px;
+    color: var(--ks-dark);
+    font-family: inherit;
+    font-size: 1.15rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* ---- Calorie result card: Figma details ---- */
+.ht-cal-result-title {
+    font-size: 2rem;
+}
+
+/* dotted divider between left and right side */
+.ht-cal-breakdown {
+    gap: 0;
+    padding-left: 1.25rem;
+    border-left: 2px dotted var(--ks-dark);
+}
+
+/* line under each row */
+.ht-break-row {
+    padding: 0.55rem 0;
+    border-bottom: 1.3px solid var(--ks-dark);
+}
+
+/* the (i) icon + its tooltip */
+.ht-info {
+    position: relative;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    margin-right: 2px;
+    padding: 0;
+    border: 1.2px solid var(--ks-dark);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ks-dark);
+    font-family: inherit;
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: help;
+}
+
+    .ht-info::after {
+        content: attr(data-tip);
+        position: absolute;
+        bottom: calc(100% + 8px);
+        left: 0;
+        z-index: 20;
+        width: 230px;
+        padding: 0.5rem 0.75rem;
+        background: #FFFDF7;
+        border: 1.3px solid var(--ks-dark);
+        border-radius: 12px;
+        box-shadow: var(--ks-shadow-soft);
+        font-size: 0.85rem;
+        font-weight: 700;
+        line-height: 1.25;
+        text-align: left;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.15s ease;
+    }
+
+    .ht-info:hover::after,
+    .ht-info:focus::after {
+        opacity: 1;
+    }
+
+/* pill stickers in the corners */
+.ht-cal-pill {
+    position: absolute;
+    width: 70px;
+    height: auto;
+    pointer-events: none;
+}
+
+.ht-cal-pill--tl {
+    top: 8px;
+    left: 10px;
+}
+
+.ht-cal-pill--bl {
+    bottom: 8px;
+    left: 10px;
+}
+
+@media (max-width: 960px) {
+    .ht-cal-breakdown {
+        padding-left: 0;
+        padding-top: 0.75rem;
+        border-left: none;
+        border-top: 2px dotted var(--ks-dark);
+    }
+
+    .ht-cal-pill {
+        display: none; /* no room for stickers on small screens */
+    }
+}
+
+/* ===== FINAL COMPACT HEALTH TRACKER ===== */
+
+:root {
+    --ks-cream: #FFF8E7;
+    --ks-cream-inner: #FDF0CE;
+    --ks-yellow: #F2B632;
+    --ks-pink-sidebar: #FDF0CE;
+    --ks-pink-blob: #F4A7B9;
+    --ks-pink-card: #F7B9C4;
+    --ks-coral: #F4A7B9;
+    --ks-red: #D8393B;
+    --ks-gray: #E5E5E5;
+    --ks-dark: #3A1F12;
+    --ks-shadow-soft: 0 3px 0 #3A1F12;
+}
+
+body.ks-shell-body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background-color: #FDF0CE;
+    background-image: none;
+}
+
+.ks-main-area {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    padding: 16px 24px;
+}
+
+.ht-workspace {
+    gap: 14px;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.ht-card {
+    border: 2px solid var(--ks-dark);
+    border-radius: 16px;
+    padding: 16px 20px;
+}
+
+.ht-card-heading {
+    font-size: 1.5rem;
+    margin-bottom: 12px;
+}
+
+.ht-bmi-inputs {
+    padding-left: 0;
+    gap: 10px;
+}
+
+.ht-inline-row,
+.ht-cal-row {
+    gap: 12px 24px;
+}
+
+.ht-btn {
+    padding: 8px 22px;
+    font-size: 1rem;
+    font-weight: 700;
+    min-width: 120px;
+    border: 2px solid var(--ks-dark);
+    box-shadow: 0 3px 0 var(--ks-dark);
+}
+
+.ht-mid-grid,
+.ht-stats-layout,
+.ht-cal-result-grid {
+    gap: 16px;
+}
+
+.ht-scale-img,
+.ht-summary-box .ht-scale-img {
+    width: 48px;
+    height: 48px;
+}
+
+.ht-sil-img {
+    width: 48px;
+    height: 76px;
+}
+
+.ht-ref-range,
+.ht-ref-label {
+    font-size: .8rem;
+}
+
+.ht-chart-area {
+    height: 200px;
+}
+
+.ht-summary-box {
+    padding: 14px 100px 14px 16px;
+}
+
+.ht-summary-mascot-wrap {
+    width: 125px;
+    right: -35px;
+}
+
+.ht-cal-top {
+    gap: 12px;
+}
+
+.ht-cal-result-title {
+    font-size: 1.5rem;
+    margin-bottom: 14px;
+}
+
+.ht-cal-big-num {
+    font-size: 2.5rem;
+}
+
+.ht-pink-select {
+    padding-top: 8px;
+    padding-bottom: 8px;
+    background-color: #FFF8E7;
+    font-size: 1rem;
+}
+
+    .ht-pink-select:disabled {
+        opacity: .55;
+        cursor: not-allowed;
+    }
+
+.ht-doodle--tr,
+.ht-doodle--tl,
+.ht-doodle--edge-tl,
+.ht-doodle--bl,
+.ht-cal-pill {
+    display: none;
+}
+
+@media (max-width: 960px) {
+    .ks-main-area {
+        padding: 12px;
+    }
+
+    .ht-card {
+        padding: 14px;
+    }
+
+    .ht-bmi-inputs,
+    .ht-underline-field {
+        min-width: 0;
+    }
+
+    .ht-line-input-box--measure {
+        width: min(225px, 50vw);
+    }
+
+    .ht-summary-box {
+        padding: 16px;
+    }
+
+    .ht-summary-mascot-wrap {
+        display: none;
+    }
+}
+
+@media (max-width: 576px) {
+    .ht-ref-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ht-bmi-actions,
+    .ht-cal-actions {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+}
+

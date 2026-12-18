@@ -1,0 +1,259 @@
+﻿@using System.Security.Claims
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Env
+
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    string Active(string name) => currentController == name ? "active" : "";
+
+    var avatarUrl = Url.Content("~/images/mascot/mascot-avatar.png");
+    var hasPhoto = false;
+
+    if (User.Identity?.AuthenticationType == "AdminCookie"
+        && int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var adminId))
+    {
+        foreach (var ext in new[] { ".jpg", ".jpeg", ".png", ".webp" })
+        {
+            var path = System.IO.Path.Combine(
+                Env.WebRootPath, "uploads", "admins", adminId + ext);
+
+            if (System.IO.File.Exists(path))
+            {
+                avatarUrl = Url.Content($"~/uploads/admins/{adminId}{ext}")
+                    + "?v=" + System.IO.File.GetLastWriteTimeUtc(path).Ticks;
+
+                hasPhoto = true;
+                break;
+            }
+        }
+    }
+
+    var avatarStyle = hasPhoto
+        ? "width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid #fff6e5;"
+        : "";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - KapSolb Admin</title>
+
+    <link rel="icon" href="~/favicon.ico" />
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+
+    @await RenderSectionAsync("Styles", required: false)
+
+    <style>
+        .admin-body {
+            --font-main: 'Segoe UI', Arial, sans-serif;
+            font-family: var(--font-main);
+        }
+
+            .admin-body .admin-nav-link {
+                font-size: 1rem;
+                font-weight: 600;
+            }
+
+            .admin-body button,
+            .admin-body .k-btn,
+            .admin-body .k-btn-sm,
+            .admin-body .btn-logout {
+                font-weight: 700;
+            }
+
+        .admin-nav-link svg {
+            flex-shrink: 0;
+            width: 20px;
+            height: 20px;
+        }
+
+        .admin-nav-link img {
+            flex-shrink: 0;
+        }
+    </style>
+</head>
+
+<body class="admin-body">
+    <div class="admin-shell">
+
+        <!-- SIDEBAR -->
+        <aside class="admin-sidebar">
+
+            <!-- Logo -->
+            <a class="admin-logo"
+               asp-controller="Admin"
+               asp-action="Dashboard">
+                <img src="~/images/logo.png" alt="KapSolb" />
+            </a>
+
+            <!-- ADMIN NAVIGATION -->
+            <nav class="admin-nav">
+
+                <!-- 1. Dashboard -->
+                <a class="admin-nav-link @Active("Admin")"
+                   asp-controller="Admin"
+                   asp-action="Dashboard">
+                    <img src="~/images/icons/dashboard.png" alt="" />
+                    <span>Dashboard</span>
+                </a>
+
+                <!-- 2. Appointments -->
+                <a class="admin-nav-link @Active("AdminAppointment")"
+                   asp-controller="AdminAppointment"
+                   asp-action="Index">
+                    <img src="~/images/icons/appointments.png" alt="" />
+                    <span>Appointments</span>
+                </a>
+
+                <!-- 3. Requests -->
+                <a class="admin-nav-link @Active("AdminRequest")"
+                   asp-controller="AdminRequest"
+                   asp-action="Index">
+
+                    <svg width="24" height="24"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+
+                        <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+                        <rect x="8" y="2" width="8" height="4" rx="1" />
+                        <line x1="9" y1="12" x2="15" y2="12" />
+                        <line x1="9" y1="16" x2="13" y2="16" />
+                    </svg>
+
+                    <span>Requests</span>
+                </a>
+
+                <!-- 4. Doctors Availability -->
+                <a class="admin-nav-link @Active("Doctor")"
+                   asp-controller="Doctor"
+                   asp-action="Index">
+                    <img src="~/images/icons/doctors.png" alt="" />
+                    <span>Doctors Availability</span>
+                </a>
+
+                <!-- 5. Stocks -->
+                <a class="admin-nav-link @Active("Stock")"
+                   asp-controller="Stock"
+                   asp-action="Index">
+                    <img src="~/images/icons/stocks.png" alt="" />
+                    <span>Stocks</span>
+                </a>
+
+                <!-- 6. Announcements / Advisories -->
+                <a class="admin-nav-link @Active("Announcement")"
+                   asp-controller="Announcement"
+                   asp-action="Index">
+                    <img src="~/images/icons/announcements.png" alt="" />
+                    <span>Announcements / Advisories</span>
+                </a>
+
+                <!-- 7. Statistics -->
+                <a class="admin-nav-link @Active("Statistics")"
+                   asp-controller="Statistics"
+                   asp-action="Index">
+                    <img src="~/images/icons/statistics.png" alt="" />
+                    <span>Statistics</span>
+                </a>
+
+                <!-- 8. Trivia -->
+                <a class="admin-nav-link @Active("TriviaManagement")"
+                   asp-controller="TriviaManagement"
+                   asp-action="Index">
+
+                    <svg width="24" height="24"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+                        <line x1="12" y1="17" x2="12.01" y2="17" />
+                    </svg>
+
+                    <span>Trivia</span>
+                </a>
+
+                <!-- 9. Settings -->
+                <a class="admin-nav-link @Active("ClinicSettings")"
+                   asp-controller="ClinicSettings"
+                   asp-action="Index">
+
+                    <svg width="24" height="24"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+
+                        <circle cx="12" cy="12" r="3" />
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                    </svg>
+
+                    <span>Settings</span>
+                </a>
+
+            </nav>
+
+            <!-- PROFILE AND LOGOUT -->
+            <div class="admin-sidebar-bottom">
+
+                <hr />
+
+                <div class="admin-sidebar-tools"
+                     style="justify-content: center;">
+
+                    <a asp-controller="AdminProfile"
+                       asp-action="Index"
+                       title="Profile">
+
+                        <img class="admin-avatar"
+                             src="@avatarUrl"
+                             alt="Profile"
+                             style="@avatarStyle" />
+                    </a>
+                </div>
+
+                <button type="button"
+                        class="btn-logout"
+                        data-bs-toggle="modal"
+                        data-bs-target="#logoutModal">
+                    Log out
+                </button>
+
+            </div>
+        </aside>
+
+        <!-- PAGE CONTENT -->
+        <main class="admin-main">
+            @RenderBody()
+        </main>
+
+    </div>
+
+    <!-- LOGOUT CONFIRMATION -->
+    <partial name="~/Views/Shared/Modals/_LogoutModal.cshtml" />
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/admin.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

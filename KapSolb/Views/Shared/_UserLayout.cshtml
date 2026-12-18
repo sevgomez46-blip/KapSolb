@@ -1,0 +1,398 @@
+﻿@using System.Security.Claims
+@using Microsoft.EntityFrameworkCore
+@using KapSolb.Services
+@inject KapSolb.Data.ApplicationDbContext Db
+
+@{
+    var currentController =
+        ViewContext.RouteData.Values["controller"]?.ToString();
+
+    var currentAction =
+        ViewContext.RouteData.Values["action"]?.ToString();
+
+    string Active(string controller, string? action = null) =>
+        currentController == controller &&
+        (action == null || currentAction == action)
+            ? "active"
+            : "";
+
+    bool hasUnread = false;
+
+    if (User.Identity?.IsAuthenticated == true &&
+        int.TryParse(
+            User.FindFirstValue(ClaimTypes.NameIdentifier),
+            out int residentId))
+    {
+        // Synchronize announcements and daily reminders.
+        // Notifications Index already performs synchronization.
+
+        if (currentController != "Notifications")
+        {
+            await NotificationHelper
+                .EnsureAnnouncementNotificationsAsync(Db, residentId);
+        }
+
+        hasUnread = await Db.Notifications
+            .AsNoTracking()
+            .AnyAsync(n =>
+                n.UserId == residentId &&
+                !n.IsRead);
+    }
+}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="utf-8" />
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0" />
+
+    <title>@ViewData["Title"] - KapSolb</title>
+
+    <link rel="icon" href="~/favicon.ico" />
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com" />
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin="anonymous" />
+
+    <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap"
+          rel="stylesheet" />
+
+    <link rel="stylesheet"
+          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <link rel="stylesheet"
+          href="~/css/site.css"
+          asp-append-version="true" />
+
+    <link rel="stylesheet"
+          href="~/css/user.css"
+          asp-append-version="true" />
+
+    <style>
+        #residentNotificationsLink {
+            position: relative;
+        }
+
+        #residentNotificationsLink .notif-dot {
+            display: inline-block;
+            width: 11px;
+            height: 11px;
+            min-width: 11px;
+            border-radius: 50%;
+            background-color: #E43A3A;
+            border: 1px solid #8B0000;
+            margin-left: 5px;
+            vertical-align: middle;
+        }
+    </style>
+
+    @await RenderSectionAsync("Styles", required: false)
+
+</head>
+
+<body class="user-body">
+
+    <div class="user-shell">
+
+        <aside class="user-sidebar">
+
+            <div class="user-sidebar-header">
+
+                <a class="user-logo"
+                   asp-controller="Dashboard"
+                   asp-action="Index">
+
+                    <img src="~/images/logo.png"
+                         alt="KapSolb" />
+
+                </a>
+
+                <button type="button"
+                        class="user-mobile-toggle"
+                        id="residentMenuToggle"
+                        aria-expanded="false"
+                        aria-controls="residentMenuPanel">
+
+                    <span aria-hidden="true">☰</span>
+                    <span id="residentMenuLabel">Menu</span>
+
+                </button>
+
+            </div>
+
+            <div class="user-sidebar-panel"
+                 id="residentMenuPanel">
+
+                <nav class="user-nav"
+                     aria-label="Resident navigation">
+
+                    <a class="user-nav-link @Active("Dashboard")"
+                       asp-controller="Dashboard"
+                       asp-action="Index">
+                        Dashboard
+                    </a>
+
+                    <!-- Health Tracker -->
+
+                    <div class="user-ht-group">
+
+                        <button type="button"
+                                class="user-nav-link @Active("HealthTracker")"
+                                id="htMenuToggle"
+                                aria-expanded="false"
+                                aria-controls="htSubmenu">
+
+                            Health Tracker
+
+                        </button>
+
+                        <div class="user-ht-popover"
+                             id="htSubmenu"
+                             hidden>
+
+                            <a class="user-ht-pop-btn"
+                               asp-controller="HealthTracker"
+                               asp-action="Bmi">
+
+                                BMI Calculator
+
+                            </a>
+
+                            <a class="user-ht-pop-btn user-ht-pop-btn--sm"
+                               asp-controller="HealthTracker"
+                               asp-action="Calories">
+
+                                Calories Intake Calculator
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Appointments -->
+
+                    <a class="user-nav-link @Active("Appointments")"
+                       asp-controller="Appointments"
+                       asp-action="Index">
+
+                        Appointments
+
+                    </a>
+
+                    <!-- Notifications -->
+
+                    <a class="user-nav-link @Active("Notifications")"
+                       id="residentNotificationsLink"
+                       asp-controller="Notifications"
+                       asp-action="Index">
+
+                        Notifications
+
+                        @if (hasUnread)
+                        {
+                            <span class="notif-dot"
+                                  id="residentNotificationDot"
+                                  role="img"
+                                  aria-label="Unread notifications">
+                            </span>
+                        }
+
+                    </a>
+
+                    <!-- Trivia -->
+
+                    <a class="user-nav-link @Active("Trivia")"
+                       asp-controller="Trivia"
+                       asp-action="Index">
+
+                        Trivia Game
+
+                    </a>
+
+                </nav>
+
+                <!-- Profile, Settings and Logout -->
+
+                <div class="user-sidebar-bottom">
+
+                    <div class="user-sidebar-tools">
+
+                        <a asp-controller="Profile"
+                           asp-action="Index"
+                           title="My Profile">
+
+                            <img class="user-avatar"
+                             src="@Url.Action("Picture", "Profile")"
+                             alt="Profile"
+                             style="object-fit: cover; border-radius: 50%; aspect-ratio: 1 / 1;" />
+
+                        </a>
+
+                        <a class="user-settings"
+                           asp-controller="Settings"
+                           asp-action="Index"
+                           title="Settings">
+
+                            <img src="~/images/icons/settings.png"
+                                 alt="Settings" />
+
+                        </a>
+
+                    </div>
+
+                    <button type="button"
+                            class="btn-user-logout"
+                            data-bs-toggle="modal"
+                            data-bs-target="#userLogoutModal">
+
+                        Log out
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </aside>
+
+        <!-- Page Content -->
+
+        <main class="user-main">
+
+            <div class="user-content">
+                @RenderBody()
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- Logout Confirmation -->
+
+    <div class="modal fade ul-modal"
+         id="userLogoutModal"
+         tabindex="-1"
+         aria-hidden="true">
+
+        <div class="modal-dialog modal-dialog-centered">
+
+            <div class="modal-content">
+
+                <p>
+                    Are you sure you want to<br />
+                    Log Out?
+                </p>
+
+                <div class="ul-modal-actions">
+
+                    <form asp-controller="Account"
+                          asp-action="Logout"
+                          method="post">
+
+                        <button type="submit"
+                                class="ul-btn ul-btn-yes">
+                            Yes
+                        </button>
+
+                    </form>
+
+                    <button type="button"
+                            class="ul-btn ul-btn-no"
+                            data-bs-dismiss="modal">
+                        No
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script src="~/js/site.js"
+            asp-append-version="true"></script>
+
+    <script src="~/js/user.js"
+            asp-append-version="true"></script>
+
+    <script>
+        (function () {
+
+            const sidebar =
+                document.querySelector(".user-sidebar");
+
+            const toggle =
+                document.getElementById("residentMenuToggle");
+
+            const label =
+                document.getElementById("residentMenuLabel");
+
+            if (!(sidebar instanceof HTMLElement) ||
+                !(toggle instanceof HTMLButtonElement)) {
+                return;
+            }
+
+            const mobileScreen =
+                window.matchMedia("(max-width: 1100px)");
+
+            function setMenu(open = false) {
+
+                if (!(sidebar instanceof HTMLElement) ||
+                    !(toggle instanceof HTMLButtonElement)) {
+                    return;
+                }
+
+                sidebar.classList.toggle("is-menu-open", open);
+
+                toggle.setAttribute("aria-expanded", String(open));
+
+                if (label) {
+                    label.textContent = open ? "Close" : "Menu";
+                }
+            }
+
+            sidebar.classList.add("user-menu-enhanced");
+
+            setMenu(false);
+
+            toggle.addEventListener("click", function () {
+                setMenu(
+                    !sidebar.classList.contains("is-menu-open")
+                );
+            });
+
+            mobileScreen.addEventListener("change", function () {
+                setMenu(false);
+            });
+
+            document.addEventListener("keydown", function (event) {
+
+                if (event.key === "Escape" &&
+                    mobileScreen.matches &&
+                    sidebar.classList.contains("is-menu-open")) {
+
+                    setMenu(false);
+                    toggle.focus();
+                }
+            });
+
+        })();
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+
+</html>

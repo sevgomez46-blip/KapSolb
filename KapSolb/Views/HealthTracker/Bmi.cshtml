@@ -1,0 +1,234 @@
+﻿@{
+    ViewData["Title"] = "BMI Calculator";
+    Layout = "_UserLayout";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/health-tracker.css" asp-append-version="true" />
+}
+
+<div class="ht-workspace">
+    @Html.AntiForgeryToken()
+
+    <!-- 1. Top Yellow BMI Calculator Card -->
+
+    <section class="ht-card ht-card--yellow ht-bmi-top" aria-labelledby="bmiCalcHeading">
+        <svg class="ht-doodle ht-doodle--tr" width="76" height="54" viewBox="0 0 76 54" fill="none" aria-hidden="true">
+            <path d="M58 4L60.4 13.5L70 16L60.4 18.5L58 28L55.6 18.5L46 16L55.6 13.5L58 4Z" stroke="#2B1810" stroke-width="1.3" />
+            <path d="M40 6L41.2 10.5L46 11.8L41.2 13.1L40 17.6L38.8 13.1L34 11.8L38.8 10.5L40 6Z" stroke="#2B1810" stroke-width="1.2" />
+            <path d="M22 14C22 12.2 23.4 11 25 11C26 11 26.8 11.5 27.3 12.2C27.8 11.5 28.6 11 29.6 11C31.2 11 32.6 12.2 32.6 14C32.6 16.8 27.3 20 27.3 20C27.3 20 22 16.8 22 14Z" stroke="#2B1810" stroke-width="1.2" />
+            <path d="M35 28C35 26.4 36.2 25.3 37.6 25.3C38.5 25.3 39.2 25.7 39.6 26.4C40 25.7 40.7 25.3 41.6 25.3C43 25.3 44.2 26.4 44.2 28C44.2 30.5 39.6 33.4 39.6 33.4C39.6 33.4 35 30.5 35 28Z" stroke="#2B1810" stroke-width="1.2" />
+        </svg>
+
+        <div class="ht-bmi-grid">
+            <div class="ht-bmi-inputs">
+                <h1 id="bmiCalcHeading" class="ht-card-heading">BMI Calculator</h1>
+
+                <div class="ht-inline-row">
+                    <label class="ht-underline-field" for="bmiAge">
+                        <span>Age:</span>
+                        <span class="ht-line-input-box ht-line-input-box--age">
+                            <input type="number" id="bmiAge" min="2" max="120" />
+                        </span>
+                    </label>
+
+                    <div class="ht-gender-group" role="radiogroup" aria-label="Gender">
+                        <span class="ht-field-label">Gender:</span>
+                        <label class="ht-radio">
+                            <input type="radio" name="bmiGender" value="Male" />
+                            <span class="ht-radio-dot"></span>
+                            <span>Male</span>
+                        </label>
+                        <label class="ht-radio">
+                            <input type="radio" name="bmiGender" value="Female" />
+                            <span class="ht-radio-dot"></span>
+                            <span>Female</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="ht-units-row">
+                    <div class="ht-unit-dropdown" id="bmiUnitDropdown">
+                        <button type="button" class="ht-unit-pill" id="bmiUnitBtn" aria-expanded="false">
+                            <span id="bmiUnitLabel">Units</span>
+                            <span class="ht-caret">▼</span>
+                        </button>
+                        <div class="ht-unit-menu" id="bmiUnitMenu" hidden>
+                            <button type="button" class="ht-unit-opt" data-unit="metric">Metric (cm / kg)</button>
+                            <button type="button" class="ht-unit-opt" data-unit="imperial">Imperial (ft/in / lbs)</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ht-inline-row ht-inline-row--measurements">
+                    <label class="ht-underline-field" for="bmiHeight">
+                        <span>Height:</span>
+                        <span class="ht-line-input-box ht-line-input-box--measure">
+                            <input type="text" id="bmiHeight" inputmode="decimal" />
+                            <em class="ht-unit-tag" id="bmiHeightUnit">units</em>
+                        </span>
+                    </label>
+
+                    <label class="ht-underline-field" for="bmiWeight">
+                        <span>Weight:</span>
+                        <span class="ht-line-input-box ht-line-input-box--measure">
+                            <input type="number" id="bmiWeight" step="0.1" min="1" />
+                            <em class="ht-unit-tag" id="bmiWeightUnit">units</em>
+                        </span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="ht-bmi-actions">
+                <button type="button" class="ht-btn ht-btn--gray" id="bmiClearBtn">Clear</button>
+                <button type="button" class="ht-btn ht-btn--red" id="bmiCalcBtn">Calculate</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. Middle Row: Your Current BMI + BMI Reference -->
+    <div class="ht-mid-grid">
+        <section class="ht-card ht-card--coral ht-current-bmi" aria-labelledby="currentBmiHeading">
+            <div class="ht-badge-title">
+                <img src="~/images/health tracker/bmi sticker.png"
+                     alt=""
+                     class="ht-scale-img" />
+                <h2 id="currentBmiHeading">Your Current BMI</h2>
+            </div>
+
+            <div class="ht-result-lines">
+                <div class="ht-line-item">
+                    <span>Result:</span>
+                    <strong id="bmiResultVal"></strong>
+                </div>
+                <div class="ht-line-item">
+                    <span>Status:</span>
+                    <strong id="bmiStatusVal"></strong>
+                </div>
+                <div class="ht-line-item">
+                    <span>Date:</span>
+                    <strong id="bmiDateVal"></strong>
+                </div>
+            </div>
+        </section>
+
+        <section class="ht-card ht-card--pink ht-ref-card" aria-labelledby="bmiRefHeading">
+            <h2 id="bmiRefHeading" class="ht-ref-title">BMI Reference</h2>
+
+            <div class="ht-ref-grid">
+                <div class="ht-ref-item ht-ref-item--blue" data-category="Underweight">
+                    <img src="~/images/health tracker/under 1.png" alt="Underweight body figure" class="ht-sil-img" />
+                    <span class="ht-ref-range">&lt; 18.5</span>
+                    <span class="ht-ref-label">Underweight</span>
+                </div>
+
+                <div class="ht-ref-item ht-ref-item--green" data-category="Normal">
+                    <img src="~/images/health tracker/normal 1.png" alt="Normal body figure" class="ht-sil-img" />
+                    <span class="ht-ref-range">18.5 - 24.9</span>
+                    <span class="ht-ref-label">Normal</span>
+                </div>
+
+                <div class="ht-ref-item ht-ref-item--orange" data-category="Pre-obesity">
+                    <img src="~/images/health tracker/Pre 1.png" alt="Pre-obesity body figure" class="ht-sil-img" />
+                    <span class="ht-ref-range">25.0 - 29.9</span>
+                    <span class="ht-ref-label">Pre-obesity</span>
+                </div>
+
+                <div class="ht-ref-item ht-ref-item--red" data-category="Obesity">
+                    <img src="~/images/health tracker/obese 1.png" alt="Obesity body figure" class="ht-sil-img" />
+                    <span class="ht-ref-range">30.0 - 34.9</span>
+                    <span class="ht-ref-label">Obesity</span>
+                </div>
+
+                <div class="ht-ref-item ht-ref-item--purple" data-category="Severe Obesity">
+                    <img src="~/images/health tracker/severe 1.png" alt="Severe Obesity body figure" class="ht-sil-img" />
+                    <span class="ht-ref-range">&gt; 35</span>
+                    <span class="ht-ref-label">Severe Obesity</span>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- 3. Bottom Cream Monthly Statistics & Summary Card -->
+    <section class="ht-card ht-card--cream ht-stats-card" aria-labelledby="monthlyStatsHeading">
+        <svg class="ht-doodle ht-doodle--edge-tl" width="46" height="46" viewBox="0 0 46 46" fill="none" aria-hidden="true">
+            <path d="M26 2L28.5 11.5L38 14L28.5 16.5L26 26L23.5 16.5L14 14L23.5 11.5L26 2Z" fill="#FFFDF7" stroke="#2B1810" stroke-width="1.3" />
+            <path d="M10 22L11.6 28L17.5 29.5L11.6 31L10 37L8.4 31L2.5 29.5L8.4 28L10 22Z" fill="#FFFDF7" stroke="#2B1810" stroke-width="1.2" />
+        </svg>
+
+        <svg class="ht-doodle ht-doodle--tl" width="54" height="44" viewBox="0 0 54 44" fill="none" aria-hidden="true">
+            <g transform="rotate(-28 22 16)">
+                <rect x="10" y="10" width="24" height="11" rx="5.5" fill="#FFFDF7" stroke="#2B1810" stroke-width="1.4" />
+                <path d="M22 10H28.5C31.5 10 34 12.5 34 15.5C34 18.5 31.5 21 28.5 21H22V10Z" fill="#D92B2B" stroke="#2B1810" stroke-width="1.4" />
+            </g>
+            <g transform="rotate(24 32 28)">
+                <rect x="20" y="22" width="24" height="11" rx="5.5" fill="#F9B9C3" stroke="#2B1810" stroke-width="1.4" />
+                <path d="M32 22H38.5C41.5 22 44 24.5 44 27.5C44 30.5 41.5 33 38.5 33H32V22Z" fill="#D92B2B" stroke="#2B1810" stroke-width="1.4" />
+            </g>
+        </svg>
+
+        <svg class="ht-doodle ht-doodle--bl" width="38" height="48" viewBox="0 0 38 48" fill="none" aria-hidden="true">
+            <path d="M14 4L16.2 12.5L24 15L16.2 17.5L14 26L11.8 17.5L4 15L11.8 12.5L14 4Z" fill="#FFFDF7" stroke="#2B1810" stroke-width="1.3" />
+            <path d="M11 28L12.5 34L18 35.5L12.5 37L11 43L9.5 37L4 35.5L9.5 34L11 28Z" fill="#FFFDF7" stroke="#2B1810" stroke-width="1.2" />
+        </svg>
+
+        <div class="ht-stats-layout">
+            <div class="ht-chart-box">
+                <h2 id="monthlyStatsHeading" class="ht-stats-title">Monthly Statistics</h2>
+
+                <div class="ht-chart-area">
+                    <div class="ht-y-axis">
+                        <span>35</span>
+                        <span>30</span>
+                        <span>25</span>
+                        <span>20</span>
+                        <span>15</span>
+                    </div>
+
+                    <div class="ht-bars-wrap">
+                        <div class="ht-normal-line"></div>
+                        <span class="ht-normal-label">Normal<br />(18.5 -<br />24.9)</span>
+                        <div class="ht-bars" id="bmiMonthlyBars"></div>
+                    </div>
+                </div>
+            </div>
+
+            <aside class="ht-summary-box">
+                <div class="ht-summary-content">
+                    <div class="ht-badge-title">
+                        <img src="~/images/health tracker/bmi sticker.png"
+                             alt=""
+                             class="ht-scale-img" />
+                        <h3>Summary:</h3>
+                    </div>
+
+                    <div class="ht-summary-metrics">
+                        <div class="ht-summary-item">
+                            <span>Latest BMI:</span>
+                            <strong id="summaryLatestBmi"></strong>
+                        </div>
+                        <div class="ht-summary-item">
+                            <span>Monthly Average:</span>
+                            <strong id="summaryAvgBmi"></strong>
+                        </div>
+                        <div class="ht-summary-item">
+                            <span>30-Day Change:</span>
+                            <strong id="summaryChangeBmi"></strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ht-summary-mascot-wrap">
+                    <img src="~/images/mascot/kapsolb-mascot.png"
+                         alt="KapSolb Mascot"
+                         class="ht-summary-mascot-img" />
+                </div>
+            </aside>
+        </div>
+    </section>
+
+</div>
+
+@section Scripts {
+    <script src="~/js/health-tracker.js" asp-append-version="true"></script>
+}
