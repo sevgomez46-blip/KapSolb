@@ -1759,111 +1759,133 @@ textarea.pf-input {
     }
 }
 
-/* ===== FINAL AUTHENTICATION FONT SIZE ===== */
+/* ===== READABLE AUTHENTICATION TYPOGRAPHY ===== */
 
-/* General typography */
-body {
-    font-size: 18px !important;
+:is(.ua-body, .auth-body) {
+    font-family: "Segoe UI", Arial, sans-serif !important;
+    font-size: 16px !important;
     line-height: 1.5;
 }
 
-/* Left-side welcome headings */
-:is(.ua-left-text, .auth-left-text, .a-left-text) h1 {
-    font-size: clamp(3rem, 5.4vw, 5.8rem) !important;
-    font-weight: 800 !important;
-    line-height: 1.1 !important;
+/* Left-side welcome text */
+
+:is(.ua-left-text, .auth-left-text, .a-left-text) {
+    width: 48% !important;
+    max-width: 48% !important;
 }
 
-/* Left-side descriptions */
-:is(.ua-left-text, .auth-left-text, .a-left-text) p {
-    font-size: clamp(1.25rem, 1.8vw, 1.8rem) !important;
-    font-weight: 500 !important;
-    line-height: 1.5 !important;
-}
+    :is(.ua-left-text, .auth-left-text, .a-left-text) h1 {
+        font-size: clamp(26px, 2.7vw, 46px) !important;
+        font-weight: 800 !important;
+        line-height: 1.15 !important;
+        margin-bottom: 16px !important;
+        color: #3A1F12 !important;
+        word-break: normal !important;
+        overflow-wrap: normal !important;
+        hyphens: none !important;
+    }
+
+    :is(.ua-left-text, .auth-left-text, .a-left-text) p {
+        font-size: clamp(15px, 1.15vw, 18px) !important;
+        font-weight: 500 !important;
+        line-height: 1.6 !important;
+        color: #3A1F12 !important;
+    }
 
 /* Form headings */
-.ua-title,
-.auth-title,
-.a-title,
-form h1,
-form h2 {
-    font-size: 30px !important;
+
+:is(.ua-body, .auth-body) :is(.ua-title, .auth-title, .a-title, form h1, form h2) {
+    font-size: 26px !important;
     font-weight: 700 !important;
+    line-height: 1.3 !important;
+    color: #3A1F12 !important;
 }
 
 /* Form labels */
-.ua-label,
-.auth-label,
-.a-label,
-form label {
-    font-size: 19px !important;
+
+:is(.ua-body, .auth-body) :is(.ua-label, .auth-label, .a-label, form label) {
+    font-size: 16px !important;
     font-weight: 600 !important;
+    color: #3A1F12 !important;
 }
 
-/* Input text */
-input:not([type="checkbox"]):not([type="radio"]),
-select,
-textarea {
-    font-size: 18px !important;
+/* Input fields */
+
+:is(.ua-body, .auth-body) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]), select, textarea) {
+    font-size: 16px !important;
     font-family: inherit !important;
+    color: #3A1F12 !important;
 }
 
-/* Main action buttons */
-.ua-btn,
-.auth-btn,
-.a-btn,
-button[type="submit"],
-input[type="submit"] {
-    font-size: 20px !important;
+/* Readable placeholders */
+
+:is(.ua-body, .auth-body) input::placeholder,
+:is(.ua-body, .auth-body) textarea::placeholder {
+    color: #70635B !important;
+    opacity: 1 !important;
+    font-size: 15px !important;
+}
+
+/* Action buttons */
+
+:is(.ua-body, .auth-body) :is(.ua-btn, .auth-btn, .a-btn, button[type="submit"], input[type="submit"]) {
+    font-size: 16px !important;
     font-weight: 700 !important;
 }
 
 /* Instructions and supporting text */
-.ua-small,
-.ua-lead,
-.ua-links,
-.ua-legal,
-.auth-small,
-.auth-lead,
-.auth-links,
-.a-small,
-.a-links,
-form p {
-    font-size: 18px !important;
-    line-height: 1.5 !important;
+
+:is(.ua-body, .auth-body) :is( .ua-small, .ua-lead, .ua-links, .ua-legal, .auth-small, .auth-lead, .auth-links, .a-small, .a-links, form p ) {
+    font-size: 15px !important;
+    line-height: 1.6 !important;
+    color: #3A1F12 !important;
 }
 
 /* Clickable links */
-.ua-link,
-.auth-link,
-.a-link,
-form a {
-    font-size: 18px !important;
+
+:is(.ua-body, .auth-body) :is(.ua-link, .auth-link, .a-link) {
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    color: #3A1F12 !important;
+}
+
+.ua-link:hover,
+.auth-link:hover {
+    text-decoration: underline !important;
+}
+
+/* Back button */
+
+.ua-back,
+.auth-back,
+.a-back {
+    font-size: 14px !important;
     font-weight: 700 !important;
 }
 
-/* Registration fields */
-.ua-form-compact .ua-label,
-.ua-form-compact .ua-input {
-    font-size: 17px !important;
+/* Compact registration fields */
+
+.ua-body .ua-form-compact .ua-label,
+.ua-body .ua-form-compact .ua-input {
+    font-size: 15px !important;
 }
 
-/* Smaller screens */
-@media (max-width: 1100px) {
-    :is(.ua-left-text, .auth-left-text, .a-left-text) h1 {
-        font-size: clamp(2rem, 4vw, 3.5rem) !important;
-    }
+/* Validation messages */
 
-    :is(.ua-left-text, .auth-left-text, .a-left-text) p {
-        font-size: 19px !important;
-    }
+:is(.ua-body, .auth-body) :is(.field-validation-error, .text-danger) {
+    font-size: 14px !important;
+    color: #B42318 !important;
+    font-weight: 500 !important;
 }
 
-@media (max-width: 768px) {
-    form label,
-    input,
-    .ua-small,
-    .ua-links {
-        font-size: 16px !important;
+/* Responsive typography */
+
+@media (max-width: 576px) {
+    :is(.ua-body, .auth-body) :is(.ua-title, .auth-title, .a-title) {
+        font-size: 23px !important;
+    }
+
+    :is(.ua-body, .auth-body) :is(.ua-small, .ua-links, .ua-lead, .ua-legal) {
+        font-size: 14px !important;
     }
 }
